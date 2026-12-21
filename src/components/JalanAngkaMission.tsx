@@ -1,10 +1,14 @@
 import { useMemo, useState } from "react";
 import {
+  Check,
   CheckCircle2,
   ChevronRight,
+  Eye,
+  EyeOff,
   RotateCcw,
   Shuffle,
   Sparkles,
+  X,
   XCircle,
 } from "lucide-react";
 import {
@@ -13,6 +17,7 @@ import {
   type CarColor,
   type NumberRoadTrack,
 } from "@/data/logicData";
+import { RoadCar3D } from "@/components/three/RoadCar3D";
 import { playLockedSound, playNodeClickSound } from "@/lib/soundEffects";
 
 interface JalanAngkaMissionProps {
@@ -21,12 +26,50 @@ interface JalanAngkaMissionProps {
   onAllSolved: () => void;
 }
 
-const CAR_FILL: Record<CarColor, { body: string; roof: string; badge: string }> = {
-  green: { body: "#22C55E", roof: "#86EFAC", badge: "bg-emerald-100 text-emerald-800" },
-  orange: { body: "#F97316", roof: "#FDBA74", badge: "bg-orange-100 text-orange-800" },
-  pink: { body: "#EC4899", roof: "#F9A8D4", badge: "bg-pink-100 text-pink-800" },
-  yellow: { body: "#EAB308", roof: "#FDE047", badge: "bg-amber-100 text-amber-800" },
-  red: { body: "#EF4444", roof: "#FCA5A5", badge: "bg-rose-100 text-rose-800" },
+const CAR_FILL: Record<
+  CarColor,
+  { body: string; roof: string; badge: string; cardBg: string; softBorder: string; ring: string }
+> = {
+  green: {
+    body: "#22C55E",
+    roof: "#86EFAC",
+    badge: "bg-emerald-100 text-emerald-800",
+    cardBg: "bg-gradient-to-r from-emerald-50/90 to-green-50/70",
+    softBorder: "border-emerald-200",
+    ring: "ring-2 ring-emerald-400 shadow-md",
+  },
+  orange: {
+    body: "#F97316",
+    roof: "#FDBA74",
+    badge: "bg-orange-100 text-orange-800",
+    cardBg: "bg-gradient-to-r from-orange-50/90 to-amber-50/70",
+    softBorder: "border-orange-200",
+    ring: "ring-2 ring-orange-400 shadow-md",
+  },
+  pink: {
+    body: "#EC4899",
+    roof: "#F9A8D4",
+    badge: "bg-pink-100 text-pink-800",
+    cardBg: "bg-gradient-to-r from-pink-50/90 to-rose-50/70",
+    softBorder: "border-pink-200",
+    ring: "ring-2 ring-pink-400 shadow-md",
+  },
+  yellow: {
+    body: "#EAB308",
+    roof: "#FDE047",
+    badge: "bg-amber-100 text-amber-800",
+    cardBg: "bg-gradient-to-r from-amber-50/90 to-yellow-50/70",
+    softBorder: "border-amber-200",
+    ring: "ring-2 ring-amber-400 shadow-md",
+  },
+  red: {
+    body: "#EF4444",
+    roof: "#FCA5A5",
+    badge: "bg-rose-100 text-rose-800",
+    cardBg: "bg-gradient-to-r from-rose-50/90 to-red-50/70",
+    softBorder: "border-rose-200",
+    ring: "ring-2 ring-rose-400 shadow-md",
+  },
 };
 
 const LOGIC_BADGE_STYLE: Record<string, string> = {
@@ -100,12 +143,16 @@ export function JalanAngkaMission({
   const [wrongShakeKey, setWrongShakeKey] = useState(0);
   const [roadHint, setRoadHint] = useState<string | null>(null);
   const [numericInput, setNumericInput] = useState("");
+  const [driveTrigger, setDriveTrigger] = useState(0);
 
   // Stage 2: 6 Logic Questions
   const [logicIdx, setLogicIdx] = useState(0);
   const [selectedLogicId, setSelectedLogicId] = useState<string | null>(null);
   const [logicStatus, setLogicStatus] = useState<"idle" | "correct" | "wrong">("idle");
   const [logicFinished, setLogicFinished] = useState(false);
+  const [showMapPanel, setShowMapPanel] = useState(true);
+  const [logicDriveTrigger, setLogicDriveTrigger] = useState(0);
+  const [stage2CarColor, setStage2CarColor] = useState<CarColor>("green");
 
   const activeTrack = tracks[activeTrackIdx] ?? tracks[0];
   const allTracksSolved = solvedTrackIds.length === tracks.length;
@@ -128,6 +175,7 @@ export function JalanAngkaMission({
       playNodeClickSound(soundMuted);
       setRoadHint(null);
       setNumericInput("");
+      setDriveTrigger((d) => d + 1);
       const nextSolved = [...solvedTrackIds, activeTrack.id];
       setSolvedTrackIds(nextSolved);
 
@@ -161,12 +209,15 @@ export function JalanAngkaMission({
 
   const currentLogicQ = ROAD_LOGIC_QUESTIONS[logicIdx];
 
-  const handleSelectLogicOption = (optId: string) => {
+  const handleSelectLogicOption = (optId: string, optColor?: CarColor) => {
     if (logicStatus === "correct" || logicFinished || !currentLogicQ) return;
     setSelectedLogicId(optId);
+    if (optColor) setStage2CarColor(optColor);
+
     if (optId === currentLogicQ.correctOptionId) {
       playNodeClickSound(soundMuted);
       setLogicStatus("correct");
+      setLogicDriveTrigger((d) => d + 1);
       if (logicIdx === ROAD_LOGIC_QUESTIONS.length - 1) {
         setLogicFinished(true);
         onAllSolved();
@@ -179,32 +230,93 @@ export function JalanAngkaMission({
   };
 
   if (stage === "logic" && currentLogicQ) {
+    const logicProgressPct = Math.round(
+      ((logicIdx + (logicStatus === "correct" ? 1 : 0)) / ROAD_LOGIC_QUESTIONS.length) * 100,
+    );
+
+    const stage2CarNameMap: Record<CarColor, string> = {
+      green: "Mobil Hijau",
+      orange: "Mobil Oranye",
+      pink: "Mobil Pink",
+      yellow: "Mobil Kuning",
+      red: "Mobil Merah",
+    };
+
     return (
       <div className="space-y-4">
-        {/* Top Cheat-Sheet Panel: 5 Completed Car Tracks */}
+        {/* 3D Car Stage in Stage 2 */}
+        <RoadCar3D
+          carColor={stage2CarColor}
+          carName={stage2CarNameMap[stage2CarColor]}
+          driveTrigger={logicDriveTrigger}
+        />
+
+        {/* Top Reference Panel: PETA 5 JALUR MOBIL */}
         <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3">
-          <p className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">
-            Contekan 5 Jalur Mobil
-          </p>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
-            {DEFAULT_ROAD_TRACKS.map((t) => (
-              <div
-                key={t.id}
-                className="flex items-center justify-between gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 shadow-xs sm:flex-col sm:text-center"
-              >
-                <div className="flex items-center gap-1.5">
-                  <MiniCarSvg color={t.color} className="h-5 w-8 shrink-0" />
-                  <span className="text-[11px] font-extrabold text-slate-800">{t.carName}</span>
-                </div>
-                <span className="font-mono text-xs font-extrabold text-indigo-700">
-                  {t.values.join(" → ")}
-                </span>
-              </div>
-            ))}
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">
+              PETA 5 JALUR MOBIL
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowMapPanel((v) => !v)}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-700 shadow-xs ring-1 ring-indigo-200 transition hover:bg-indigo-50"
+            >
+              {showMapPanel ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+              <span>{showMapPanel ? "Sembunyikan Peta Jalur" : "Lihat Peta Jalur"}</span>
+            </button>
           </div>
+
+          {showMapPanel && (
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
+              {DEFAULT_ROAD_TRACKS.map((t) => {
+                const palette = CAR_FILL[t.color];
+                // Hide Soal 1 answer (Mobil Hijau: 2 -> ? -> 4) until Soal 1 is solved
+                const hideMissingOnQ1 =
+                  logicIdx === 0 && logicStatus !== "correct" && t.color === "green";
+
+                // Highlight only colors mentioned/compared in Soal 1-2; never highlight in Soal 3-6
+                const isHighlighted =
+                  (logicIdx === 0 && t.color === "green") ||
+                  (logicIdx === 1 &&
+                    (t.color === "orange" || t.color === "pink" || t.color === "yellow"));
+
+                return (
+                  <div
+                    key={t.id}
+                    className={`flex items-center justify-between gap-1.5 rounded-xl border px-2.5 py-2 transition sm:flex-col sm:text-center ${
+                      palette.cardBg
+                    } ${palette.softBorder} ${isHighlighted ? palette.ring : "shadow-xs"}`}
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <MiniCarSvg color={t.color} className="h-5 w-8 shrink-0" />
+                      <span className="text-[11px] font-extrabold text-slate-800">{t.carName}</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      {t.values.map((val, vIdx) => {
+                        const isMasked = hideMissingOnQ1 && vIdx === t.missingIndex;
+                        return (
+                          <span
+                            key={`${t.id}-ref-${vIdx}`}
+                            className={`inline-flex size-6 items-center justify-center rounded-full font-mono text-[11px] font-extrabold shadow-xs ${
+                              isMasked
+                                ? "animate-pulse bg-amber-100 text-amber-800 ring-1 ring-amber-300"
+                                : "bg-white text-indigo-700 ring-1 ring-slate-200"
+                            }`}
+                          >
+                            {isMasked ? "?" : val}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
 
-        {/* Stage 2 Stepper */}
+        {/* Stage 2 Gradient Stepper */}
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600">
             <span>
@@ -218,19 +330,12 @@ export function JalanAngkaMission({
               {currentLogicQ.logicBadge}
             </span>
           </div>
-          <div className="flex gap-1.5">
-            {ROAD_LOGIC_QUESTIONS.map((item, i) => (
-              <div
-                key={item.id}
-                className={`h-2 flex-1 rounded-full transition ${
-                  i < logicIdx || (i === logicIdx && logicStatus === "correct")
-                    ? "bg-emerald-500"
-                    : i === logicIdx
-                      ? "bg-indigo-600"
-                      : "bg-slate-200"
-                }`}
-              />
-            ))}
+
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+            <div
+              style={{ width: `${logicProgressPct}%` }}
+              className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500 transition-all duration-500"
+            />
           </div>
         </div>
 
@@ -244,15 +349,34 @@ export function JalanAngkaMission({
             {currentLogicQ.options.map((opt) => {
               const isSelected = selectedLogicId === opt.id;
               const isCorrectOpt = opt.id === currentLogicQ.correctOptionId;
+              const isTrueFalse = logicIdx === 0;
 
-              let btnClass =
-                "border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40";
-              if (logicStatus === "correct" && isCorrectOpt) {
-                btnClass = "border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200";
-              } else if (logicStatus === "wrong" && isSelected) {
-                btnClass = "border-amber-500 bg-amber-50 ring-2 ring-amber-200";
-              } else if (isSelected) {
-                btnClass = "border-indigo-500 bg-indigo-50";
+              let btnClass = "";
+              if (isTrueFalse) {
+                const isTrueBtn = opt.id === "true";
+                btnClass = isTrueBtn
+                  ? "border-b-4 border-emerald-700 bg-gradient-to-b from-emerald-400 to-emerald-600 text-white shadow-md"
+                  : "border-b-4 border-rose-700 bg-gradient-to-b from-rose-400 to-rose-500 text-white shadow-md";
+                if (logicStatus === "correct" && isCorrectOpt) {
+                  btnClass += " ring-4 ring-emerald-200";
+                } else if (logicStatus === "wrong" && isSelected) {
+                  btnClass += " ring-4 ring-amber-300";
+                }
+              } else {
+                const carPalette = opt.carColor ? CAR_FILL[opt.carColor] : null;
+                btnClass = `border-2 border-b-4 ${
+                  carPalette
+                    ? `${carPalette.cardBg} ${carPalette.softBorder} border-b-slate-300`
+                    : "border-slate-200 border-b-slate-300 bg-gradient-to-b from-white to-slate-50"
+                } text-slate-900 shadow-md`;
+
+                if (logicStatus === "correct" && isCorrectOpt) {
+                  btnClass =
+                    "border-2 border-emerald-500 border-b-4 border-b-emerald-700 bg-emerald-50 text-emerald-950 ring-4 ring-emerald-200 shadow-md";
+                } else if (logicStatus === "wrong" && isSelected) {
+                  btnClass =
+                    "border-2 border-amber-500 border-b-4 border-b-amber-700 bg-amber-50 text-amber-950 ring-4 ring-amber-200 shadow-md";
+                }
               }
 
               return (
@@ -260,11 +384,19 @@ export function JalanAngkaMission({
                   key={opt.id}
                   type="button"
                   disabled={logicStatus === "correct"}
-                  onClick={() => handleSelectLogicOption(opt.id)}
-                  className={`flex cursor-pointer items-center justify-center gap-3 rounded-2xl border-2 p-4 text-center transition disabled:cursor-default ${btnClass}`}
+                  onClick={() => handleSelectLogicOption(opt.id, opt.carColor)}
+                  className={`flex cursor-pointer items-center justify-center gap-3 rounded-2xl p-4 text-center transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.02] active:translate-y-0.5 active:scale-[0.98] disabled:cursor-default disabled:hover:translate-y-0 disabled:hover:scale-100 ${btnClass}`}
                 >
-                  {opt.carColor && <MiniCarSvg color={opt.carColor} className="h-7 w-11 shrink-0" />}
-                  <span className="text-base font-extrabold text-slate-900">{opt.label}</span>
+                  {isTrueFalse ? (
+                    opt.id === "true" ? (
+                      <Check className="size-5 stroke-[3]" />
+                    ) : (
+                      <X className="size-5 stroke-[3]" />
+                    )
+                  ) : (
+                    opt.carColor && <MiniCarSvg color={opt.carColor} className="h-7 w-11 shrink-0" />
+                  )}
+                  <span className="text-base font-extrabold">{opt.label}</span>
                 </button>
               );
             })}
@@ -370,11 +502,19 @@ export function JalanAngkaMission({
         </span>
       </div>
 
+      {/* 3D Low-Poly Toy Road Stage */}
+      <RoadCar3D
+        carColor={activeTrack.color}
+        carName={activeTrack.carName}
+        driveTrigger={driveTrigger}
+      />
+
       {/* 5 Asphalt Road Track Cards */}
       <div className="space-y-3">
         {tracks.map((track, idx) => {
           const isSolved = solvedTrackIds.includes(track.id);
           const isActive = idx === activeTrackIdx && !isSolved;
+          const palette = CAR_FILL[track.color];
 
           return (
             <div
@@ -385,52 +525,50 @@ export function JalanAngkaMission({
                   setRoadHint(null);
                 }
               }}
-              className={`relative rounded-2xl border-2 p-3 transition sm:p-4 ${
+              className={`relative rounded-2xl border-2 p-3 transition-all sm:p-4 ${
                 isSolved
-                  ? "border-emerald-300 bg-emerald-50/40"
+                  ? "border-emerald-300 bg-gradient-to-r from-emerald-50/80 to-teal-50/60"
                   : isActive
-                    ? "border-indigo-400 bg-white shadow-md ring-2 ring-indigo-100"
-                    : "cursor-pointer border-slate-200 bg-slate-50/70 hover:border-slate-300"
+                    ? `${palette.cardBg} border-indigo-500 shadow-lg ring-4 ring-indigo-200/80`
+                    : `${palette.cardBg} cursor-pointer border-slate-200/90 opacity-90 hover:border-indigo-300 hover:opacity-100`
               }`}
             >
-              <div className="mb-2 flex items-center justify-between">
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
-                    CAR_FILL[track.color].badge
-                  }`}
-                >
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${palette.badge}`}>
                   {track.carName}
                 </span>
                 {isSolved ? (
-                  <span className="inline-flex items-center gap-1 text-xs font-extrabold text-emerald-700">
-                    <CheckCircle2 className="size-4" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-700">
+                    <CheckCircle2 className="size-3.5" />
                     Melaju!
                   </span>
                 ) : isActive ? (
-                  <span className="text-[11px] font-bold text-indigo-600">Pilih angka di bawah</span>
+                  <span className="rounded-full bg-indigo-600 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wide text-white shadow-xs">
+                    Sedang Dipilih
+                  </span>
                 ) : null}
               </div>
 
-              {/* Asphalt Road + 3 Stops + Animated Car */}
-              <div className="relative mx-auto flex max-w-md items-center justify-between py-2">
-                {/* Gray asphalt road with white dashed center line */}
+              {/* Asphalt Road + 3 Stops + Right-facing Cartoon SVG Car */}
+              <div className="relative mx-auto flex max-w-md items-center justify-between pt-5 pb-2">
+                {/* Gray asphalt road h-7 rounded-full with white dashed center line */}
                 <div
                   aria-hidden="true"
-                  className="absolute right-6 left-6 top-1/2 h-7 -translate-y-1/2 rounded-full bg-slate-700 shadow-inner"
+                  className="absolute right-6 left-6 top-[56%] h-7 -translate-y-1/2 rounded-full bg-slate-700 shadow-inner"
                 >
                   <div className="mx-3 mt-3 border-t-2 border-dashed border-white/80" />
                 </div>
 
-                {/* Animated Mini Car */}
+                {/* Cartoon SVG Car facing right, centered in road when idle */}
                 <div
-                  className={`pointer-events-none absolute top-1/2 z-20 -translate-y-[95%] transition-all duration-1000 ease-in-out ${
-                    isSolved ? "left-[78%] sm:left-[82%]" : "left-[6%] sm:left-[8%]"
+                  className={`pointer-events-none absolute top-[56%] z-20 -translate-x-1/2 -translate-y-[105%] transition-all duration-1000 ease-in-out ${
+                    isSolved ? "left-[84%] sm:left-[86%]" : "left-1/2"
                   }`}
                 >
                   <MiniCarSvg color={track.color} className="h-7 w-11 drop-shadow-md" />
                 </div>
 
-                {/* 3 Circular Number Stops */}
+                {/* 3 Glossy 3D Circular Number Stops */}
                 {track.values.map((val, stopIdx) => {
                   const isMissing = stopIdx === track.missingIndex;
                   const showValue = !isMissing || isSolved;
@@ -438,14 +576,14 @@ export function JalanAngkaMission({
                   return (
                     <div
                       key={`${track.id}-stop-${stopIdx}`}
-                      className={`relative z-10 flex size-12 items-center justify-center rounded-full border-2 font-mono text-lg font-extrabold shadow-sm transition sm:size-13 ${
+                      className={`relative z-10 flex size-12 items-center justify-center rounded-full border-2 border-b-4 font-mono text-lg font-extrabold shadow-md transition sm:size-13 ${
                         isMissing && isSolved
-                          ? "scale-110 border-emerald-500 bg-emerald-500 text-white"
+                          ? "scale-110 border-emerald-600 border-b-emerald-800 bg-gradient-to-b from-emerald-400 to-emerald-600 text-white"
                           : isMissing && isActive
-                            ? `${wrongShakeKey > 0 ? "animate-gentle-shake" : ""} border-dashed border-indigo-500 bg-indigo-50 text-indigo-600 ring-2 ring-indigo-200`
+                            ? `${wrongShakeKey > 0 ? "animate-gentle-shake" : "animate-pulse"} border-indigo-400 border-b-indigo-600 bg-gradient-to-b from-white to-indigo-100 text-indigo-700 ring-2 ring-indigo-300`
                             : isMissing
-                              ? "border-dashed border-slate-400 bg-white text-slate-400"
-                              : "border-sky-400 bg-white text-slate-900"
+                              ? "animate-pulse border-slate-300 border-b-slate-400 bg-gradient-to-b from-white to-slate-100 text-slate-400"
+                              : "border-sky-300 border-b-sky-500 bg-gradient-to-b from-white to-sky-50 text-slate-900"
                       }`}
                     >
                       {showValue ? val : "?"}
@@ -463,16 +601,20 @@ export function JalanAngkaMission({
         <p className="text-center text-xs font-bold text-amber-700 sm:text-sm">{roadHint}</p>
       )}
 
-      {/* Coin Choices & Numeric Input when Stage 1 is active */}
+      {/* Sticky Coin Choices & Numeric Input Panel */}
       {!allTracksSolved && (
-        <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 sm:p-4">
-          <div className="flex flex-wrap items-center justify-center gap-2">
+        <div className="sticky bottom-0 z-20 space-y-3 rounded-2xl border border-indigo-200 bg-white/95 p-3 shadow-lg backdrop-blur-md sm:p-4">
+          <p className="text-center text-xs font-extrabold text-indigo-700 sm:text-sm">
+            Pilih angka untuk {activeTrack.carName}:
+          </p>
+
+          <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
             {coinChoices.map((num) => (
               <button
                 key={num}
                 type="button"
                 onClick={() => submitTrackAnswer(num)}
-                className="flex size-11 cursor-pointer items-center justify-center rounded-full border-b-2 border-indigo-800 bg-gradient-to-b from-indigo-500 to-indigo-700 font-mono text-base font-extrabold text-white shadow-sm transition hover:-translate-y-0.5 hover:scale-105 active:scale-95"
+                className="flex h-11 cursor-pointer items-center justify-center rounded-xl border-b-[3px] border-indigo-800 bg-gradient-to-b from-indigo-500 to-indigo-700 font-mono text-base font-extrabold text-white shadow-md transition hover:-translate-y-0.5 hover:scale-105 active:translate-y-0.5 active:scale-95"
               >
                 {num}
               </button>
@@ -490,8 +632,8 @@ export function JalanAngkaMission({
                   submitTrackAnswer(Number(numericInput));
                 }
               }}
-              placeholder="Atau ketik angka"
-              className="h-10 w-36 rounded-xl border border-slate-300 bg-white px-3 text-center font-mono text-sm font-bold text-slate-900 outline-none focus:border-indigo-500"
+              placeholder="Ketik angka..."
+              className="h-10 w-40 rounded-xl border-2 border-slate-300 bg-white px-3 text-center font-mono text-sm font-bold text-slate-900 outline-none focus:border-indigo-500 sm:w-44"
             />
             <button
               type="button"
@@ -500,7 +642,7 @@ export function JalanAngkaMission({
                   submitTrackAnswer(Number(numericInput));
                 }
               }}
-              className="h-10 cursor-pointer rounded-xl bg-indigo-600 px-4 text-xs font-extrabold text-white transition hover:bg-indigo-700"
+              className="h-10 cursor-pointer rounded-xl border-b-2 border-indigo-800 bg-indigo-600 px-4 text-xs font-extrabold text-white shadow-xs transition hover:bg-indigo-700 active:scale-95"
             >
               Cek
             </button>

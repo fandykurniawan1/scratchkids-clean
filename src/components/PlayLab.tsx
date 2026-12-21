@@ -669,7 +669,7 @@ export function PlayLab({
           aria-labelledby="mission-modal-title"
           className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/55 p-2 backdrop-blur-xs sm:items-center sm:p-6"
         >
-          <div className="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:max-h-[calc(100dvh-3rem)] sm:rounded-3xl">
+          <div className="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:max-h-[calc(100dvh-2rem)] sm:rounded-3xl">
             {/* Modal Header (Always Visible / Sticky) */}
             <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 px-3.5 pt-3 pb-2.5 sm:gap-3 sm:px-7 sm:pt-5 sm:pb-4">
               <div className="flex flex-wrap items-center gap-2">
