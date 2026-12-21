@@ -35,6 +35,7 @@ import { SchoolLogicMission } from "@/components/SchoolLogicMission";
 import { FondasiLogikaMission } from "@/components/FondasiLogikaMission";
 import { FruitScaleMission } from "@/components/FruitScaleMission";
 import { JalanAngkaMission } from "@/components/JalanAngkaMission";
+import { SchoolCombinedMission } from "@/components/SchoolCombinedMission";
 import { RewardStar3D } from "@/components/three/RewardStar3D";
 import { SagaBackground } from "@/components/saga/SagaBackground";
 import { SagaMascot } from "@/components/saga/SagaMascot";
@@ -709,6 +710,7 @@ export function PlayLab({
               <CodeTableBar
                 showPythonKeys={activeZone === 3}
                 items={
+                  currentQuestion.type === "school-combined" ||
                   currentQuestion.type === "school-code-fill" ||
                   currentQuestion.type === "school-logic-quiz"
                     ? schoolCodeTable
@@ -717,6 +719,7 @@ export function PlayLab({
                       : undefined
                 }
                 title={
+                  currentQuestion.type === "school-combined" ||
                   currentQuestion.type === "school-code-fill" ||
                   currentQuestion.type === "school-logic-quiz"
                     ? "Tabel Kode Alat Sekolah 1–9"
@@ -800,6 +803,19 @@ export function PlayLab({
             {/* Answer Choices OR Interactive Multi-Step Missions */}
             {currentQuestion.type === "fondasi-quiz" ? (
               <FondasiLogikaMission
+                key={currentQuestion.id}
+                soundMuted={soundMuted}
+                onWrongAttempt={() => {
+                  setWrongAttemptsInRun((c) => c + 1);
+                  onRecordAnswer(activeZone, currentQuestion.id, false, wrongAttemptsInRun);
+                }}
+                onAllSolved={() => {
+                  setAnswerStatus("correct");
+                  onRecordAnswer(activeZone, currentQuestion.id, true, wrongAttemptsInRun);
+                }}
+              />
+            ) : currentQuestion.type === "school-combined" ? (
+              <SchoolCombinedMission
                 key={currentQuestion.id}
                 soundMuted={soundMuted}
                 onWrongAttempt={() => {

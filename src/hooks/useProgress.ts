@@ -60,12 +60,14 @@ function isValidLevelProgress(value: unknown): value is LevelProgress {
 }
 
 const OLD_FONDASI_IDS = ["l1-q1", "l1-q2", "l1-q3", "l1-q4", "l1-q5"];
+const OLD_SCHOOL_IDS = ["l1-q-school", "l1-q-school-logic"];
 
 function migrateLevel1Progress(state: ProgressState): ProgressState {
   const lvl1 = state.levels[1];
   const validL1Ids = new Set(QUESTIONS.filter((q) => q.level === 1).map((q) => q.id));
 
   const hadAllOldFondasi = OLD_FONDASI_IDS.every((id) => lvl1.solvedIds.includes(id));
+  const hadAllOldSchool = OLD_SCHOOL_IDS.every((id) => lvl1.solvedIds.includes(id));
   const nextNodeStars = { ...state.nodeStars };
 
   if (hadAllOldFondasi && !lvl1.solvedIds.includes("l1-fondasi")) {
@@ -79,7 +81,24 @@ function migrateLevel1Progress(state: ProgressState): ProgressState {
     nextNodeStars["l1-fondasi"] = avgStars;
   }
 
-  for (const oldId of OLD_FONDASI_IDS) {
+  if (hadAllOldSchool && !lvl1.solvedIds.includes("l1-school-combined")) {
+    const oldSchoolStars = OLD_SCHOOL_IDS.map((id) => nextNodeStars[id]).filter(
+      (n): n is number => typeof n === "number" && n >= 1 && n <= 3,
+    );
+    const avgSchoolStars =
+      oldSchoolStars.length > 0
+        ? Math.max(
+            1,
+            Math.min(
+              3,
+              Math.round(oldSchoolStars.reduce((a, b) => a + b, 0) / oldSchoolStars.length),
+            ),
+          )
+        : 3;
+    nextNodeStars["l1-school-combined"] = avgSchoolStars;
+  }
+
+  for (const oldId of [...OLD_FONDASI_IDS, ...OLD_SCHOOL_IDS]) {
     delete nextNodeStars[oldId];
   }
   delete nextNodeStars["l1-q6"];
@@ -87,6 +106,9 @@ function migrateLevel1Progress(state: ProgressState): ProgressState {
   const migratedSolvedSet = new Set(lvl1.solvedIds.filter((id) => validL1Ids.has(id)));
   if (hadAllOldFondasi) {
     migratedSolvedSet.add("l1-fondasi");
+  }
+  if (hadAllOldSchool) {
+    migratedSolvedSet.add("l1-school-combined");
   }
 
   const migratedSolvedIds = Array.from(migratedSolvedSet);

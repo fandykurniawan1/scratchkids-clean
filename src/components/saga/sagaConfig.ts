@@ -36,11 +36,10 @@ export const SAGA_NODE_POSITIONS: { xPct: number; yPct: number }[] = [
 ];
 
 export const SAGA_NODE_POSITIONS_ZONA1_MAP: { xPct: number; yPct: number }[] = [
-  { xPct: 38, yPct: 90 },
   { xPct: 72, yPct: 74 },
   { xPct: 42, yPct: 58 },
   { xPct: 64, yPct: 31 },
-  { xPct: 56, yPct: 10 },
+  { xPct: 56, yPct: 12 },
 ];
 
 export const ZONES: Record<LevelId, ZoneConfig> = {
@@ -61,10 +60,9 @@ export const ZONES: Record<LevelId, ZoneConfig> = {
     svgHeight: 1060,
     nodes: [
       { shortTitle: "Fondasi Logika", ...SAGA_NODE_POSITIONS_ZONA1_MAP[0] },
-      { shortTitle: "Kode Alat Sekolah", ...SAGA_NODE_POSITIONS_ZONA1_MAP[1] },
-      { shortTitle: "Logika Alat Sekolah", ...SAGA_NODE_POSITIONS_ZONA1_MAP[2] },
-      { shortTitle: "Timbangan Buah", ...SAGA_NODE_POSITIONS_ZONA1_MAP[3] },
-      { shortTitle: "Jalan Angka", isBoss: true, ...SAGA_NODE_POSITIONS_ZONA1_MAP[4] },
+      { shortTitle: "Alat Sekolah: Kode & Logika", ...SAGA_NODE_POSITIONS_ZONA1_MAP[1] },
+      { shortTitle: "Timbangan Buah", ...SAGA_NODE_POSITIONS_ZONA1_MAP[2] },
+      { shortTitle: "Jalan Angka", isBoss: true, ...SAGA_NODE_POSITIONS_ZONA1_MAP[3] },
     ],
   },
   2: {

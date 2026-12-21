@@ -257,7 +257,8 @@ export type QuestionType =
   | "fondasi-quiz"
   | "fruit-scale"
   | "number-road"
-  | "car-parking";
+  | "car-parking"
+  | "school-combined";
 
 export type ParkingCarColor =
   | "orange"
@@ -737,30 +738,17 @@ export const QUESTIONS: LogicQuestion[] = [
       "Hebat! Kamu telah menuntaskan seluruh rangkaian misi Fondasi Logika dengan cermat!",
   },
   {
-    id: "l1-q-school",
+    id: "l1-school-combined",
     level: 1,
-    type: "school-code-fill",
-    categoryTag: "Kode Alat Sekolah",
-    prompt: "Isilah 3 kotak angka pada setiap kartu sesuai tabel kode Alat Sekolah 1–9!",
+    type: "school-combined",
+    categoryTag: "Alat Sekolah: Kode & Logika",
+    prompt: "Pecahkan 6 kartu kode Alat Sekolah 1–9, lalu jawab 6 soal logikanya!",
     contextBox:
-      "Lihat angka tiap benda alat sekolah di tabel atas, tuliskan di dua kotak pertama, lalu hitung hasilnya.",
+      "Tahap 1: isi 3 kotak angka sesuai tabel alat sekolah di atas. Tahap 2: uji logika matematikamu!",
     choices: [],
     correctChoiceId: "all-solved",
     explanation:
-      "Hebat! Kamu baru saja memakai tabel kode baru dengan aturan yang sama. Di koding, mengganti data tabel seperti ini membuat satu program bisa dipakai untuk banyak tema!",
-  },
-  {
-    id: "l1-q-school-logic",
-    level: 1,
-    type: "school-logic-quiz",
-    categoryTag: "Logika Alat Sekolah",
-    prompt: "Uji logika matematikamu menggunakan Tabel Kode Alat Sekolah 1–9!",
-    contextBox:
-      "Jawab 6 tantangan logika berikut (Cek Fakta, Negasi, DAN, ATAU, dan Tebak Misteri) dengan melihat tabel di atas.",
-    choices: [],
-    correctChoiceId: "all-solved",
-    explanation:
-      "Luar biasa! Kamu berhasil menyelesaikan seluruh tantangan Logika Alat Sekolah dengan cermat!",
+      "Luar biasa! Kamu berhasil menuntaskan Tahap Kode Alat Sekolah dan Tahap Logika Alat Sekolah dengan cermat!",
   },
   {
     id: "l1-timbangan-buah",
