@@ -17,6 +17,7 @@ export interface ProgressState {
   stars: number;
   nodeStars: Record<string, number>;
   activeZone: LevelId;
+  lastCompletedIds: Partial<Record<LevelId, string>>;
   retryCount: number;
   lastUpdated: string;
 }
@@ -42,6 +43,7 @@ function createInitialState(): ProgressState {
     stars: 0,
     nodeStars: {},
     activeZone: 1,
+    lastCompletedIds: {},
     retryCount: 0,
     lastUpdated: new Date().toISOString(),
   };
@@ -188,6 +190,17 @@ function loadProgressFromStorage(): ProgressState {
       base.activeZone = parsed.activeZone;
     }
 
+    if (parsed?.lastCompletedIds && typeof parsed.lastCompletedIds === "object") {
+      const cleanLast: Partial<Record<LevelId, string>> = {};
+      ([1, 2, 3] as LevelId[]).forEach((lvl) => {
+        const val = parsed.lastCompletedIds?.[lvl];
+        if (typeof val === "string") {
+          cleanLast[lvl] = val;
+        }
+      });
+      base.lastCompletedIds = cleanLast;
+    }
+
     if (typeof parsed?.retryCount === "number" && parsed.retryCount >= 0) {
       base.retryCount = parsed.retryCount;
     }
@@ -290,6 +303,9 @@ export function useProgress() {
           earnedBadges: nextBadges,
           stars: prev.stars + earnedQuestionStar + earnedLevelBonus,
           nodeStars: nextNodeStars,
+          lastCompletedIds: isCorrect
+            ? { ...prev.lastCompletedIds, [level]: questionId }
+            : prev.lastCompletedIds,
           lastUpdated: new Date().toISOString(),
         };
       });

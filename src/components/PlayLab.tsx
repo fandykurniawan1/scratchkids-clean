@@ -137,12 +137,40 @@ export function PlayLab({
       ? Math.round((currentLevelProgress.correctAttempts / currentLevelProgress.attempts) * 100)
       : 100;
 
-  // Determine active node (first unsolved mission, or last node if zone completed)
-  const firstUnsolvedIdx = useMemo(
-    () => levelQuestions.findIndex((q) => !currentLevelProgress.solvedIds.includes(q.id)),
-    [levelQuestions, currentLevelProgress.solvedIds],
-  );
-  const activeNodeIdx = firstUnsolvedIdx === -1 ? levelQuestions.length - 1 : firstUnsolvedIdx;
+  const isNodeCompleted = (missionId: string) => currentLevelProgress.solvedIds.includes(missionId);
+
+  const isNodeUnlocked = (idx: number): boolean => {
+    if (idx === 0) return true;
+    const current = levelQuestions[idx];
+    const prev = levelQuestions[idx - 1];
+    if (!current || !prev) return false;
+    return isNodeCompleted(current.id) || isNodeCompleted(prev.id);
+  };
+
+  // Determine active node:
+  // 1) If user just completed a mission (lastCompletedId), prioritize the next unlocked unsolved node
+  // 2) Otherwise, pick the earliest unlocked unsolved node
+  // 3) Fallback to last node if all unlocked/unsolved are done
+  const activeNodeIdx = useMemo(() => {
+    const lastId = progress.lastCompletedIds?.[activeZone];
+    if (lastId) {
+      const lastIdx = levelQuestions.findIndex((q) => q.id === lastId);
+      if (lastIdx !== -1 && lastIdx + 1 < levelQuestions.length) {
+        const nextIdx = lastIdx + 1;
+        const nextQ = levelQuestions[nextIdx];
+        if (nextQ && isNodeUnlocked(nextIdx) && !isNodeCompleted(nextQ.id)) {
+          return nextIdx;
+        }
+      }
+    }
+
+    const earliestUnlockedUnsolved = levelQuestions.findIndex(
+      (q, idx) => isNodeUnlocked(idx) && !isNodeCompleted(q.id),
+    );
+    return earliestUnlockedUnsolved === -1
+      ? Math.max(0, levelQuestions.length - 1)
+      : earliestUnlockedUnsolved;
+  }, [levelQuestions, currentLevelProgress.solvedIds, progress.lastCompletedIds, activeZone]);
 
   const roadPathD = useMemo(
     () =>
@@ -222,6 +250,8 @@ export function PlayLab({
     const isBossNode = zone.nodes[openQuestionIdx]?.isBoss;
     const earnedStars = wrongAttemptsInRun <= 0 ? 3 : wrongAttemptsInRun === 1 ? 2 : 1;
 
+    // Close modal first, then smoothly scroll to the next node after 150ms
+    const nextIdx = Math.min(openQuestionIdx + 1, levelQuestions.length - 1);
     setOpenQuestionIdx(null);
     setSelectedChoiceId(null);
     setAnswerStatus("idle");
@@ -235,11 +265,9 @@ export function PlayLab({
         : `Misi Selesai! +${earnedStars} Bintang Peta`,
     }));
 
-    // Smoothly scroll to the next active node on the map
     window.setTimeout(() => {
-      const nextIdx = Math.min(openQuestionIdx + 1, levelQuestions.length - 1);
       nodeRefs.current[nextIdx]?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 350);
+    }, 150);
   };
 
   const renderChoiceVisual = (choice: ChoiceOption) => {
@@ -502,8 +530,8 @@ export function PlayLab({
               xPct: 50,
               yPct: 50,
             };
-            const isSolved = currentLevelProgress.solvedIds.includes(q.id);
-            const isUnlocked = isSolved || idx <= activeNodeIdx;
+            const isSolved = isNodeCompleted(q.id);
+            const isUnlocked = isNodeUnlocked(idx);
             const isActive = idx === activeNodeIdx && !isSolved;
             const isLocked = !isUnlocked;
             const isBoss = Boolean(nodeMeta.isBoss);
@@ -570,8 +598,8 @@ export function PlayLab({
                         ? "Selesaikan misi sebelumnya dulu ya!"
                         : `${nodeNumber} • ${nodeMeta.shortTitle}`
                     }
-                    className={`group relative flex cursor-pointer items-center justify-center overflow-hidden rounded-full border-b-[5px] font-display font-extrabold shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:scale-110 active:translate-y-1 active:scale-95 active:border-b-2 ${
-                      isBoss ? "size-14 sm:size-[74px]" : "size-12 sm:size-15"
+                    className={`group relative z-20 flex min-h-[52px] min-w-[52px] cursor-pointer scroll-mt-24 scroll-mb-24 items-center justify-center overflow-hidden rounded-full border-b-[5px] font-display font-extrabold shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:scale-110 active:translate-y-1 active:scale-95 active:border-b-2 ${
+                      isBoss ? "size-[60px] sm:size-[74px]" : "size-[54px] sm:size-15"
                     } ${
                       isLocked
                         ? "cursor-not-allowed border-b-slate-500 bg-gradient-to-b from-slate-200 to-slate-300 text-slate-500 opacity-90 ring-4 ring-white/80"
