@@ -1,0 +1,246 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Gamepad2, Lock, Play, Sparkles, Trophy } from "lucide-react";
+import { loadGameBestScores, type GameBestScores, type GameId } from "@/lib/gameScores";
+
+interface GameCardItem {
+  id: GameId;
+  title: string;
+  description: string;
+  focusLabel: string;
+  route?: string;
+  available: boolean;
+  gradient: string;
+}
+
+const GAME_CARDS: GameCardItem[] = [
+  {
+    id: "pipa-gelembung",
+    title: "Pipa Gelembung Kode",
+    description: "Gabungkan dua benda lewat pipa gelembung dan pasang koin angkanya!",
+    focusLabel: "Fokus: Tabel Kode Benda Air 1–9",
+    route: "/game/pipa-gelembung",
+    available: true,
+    gradient: "from-sky-400 via-cyan-400 to-indigo-500",
+  },
+  {
+    id: "packing-tas",
+    title: "Packing Tas Sekolah",
+    description: "Susun perlengkapan sekolah ke dalam tas sesuai aturan kode rahasia!",
+    focusLabel: "Fokus: Kode Alat Sekolah 1–9",
+    available: false,
+    gradient: "from-amber-300 via-orange-300 to-emerald-400",
+  },
+  {
+    id: "gerbang-detektif",
+    title: "Gerbang Detektif",
+    description: "Buka gerbang misteri dengan menyusun saklar logika yang tepat!",
+    focusLabel: "Fokus: Logika DAN, ATAU, Negasi",
+    available: false,
+    gradient: "from-indigo-400 via-violet-400 to-purple-500",
+  },
+];
+
+function GameThumbnailIllustration({ id }: { id: GameId }) {
+  if (id === "pipa-gelembung") {
+    return (
+      <svg className="h-28 w-44 drop-shadow-md" viewBox="0 0 180 110" fill="none">
+        {/* Pipe */}
+        <rect
+          x="35"
+          y="43"
+          width="110"
+          height="24"
+          rx="12"
+          fill="rgba(255,255,255,0.35)"
+          stroke="rgba(255,255,255,0.8)"
+          strokeWidth="3"
+        />
+        {/* Left bubble */}
+        <circle cx="42" cy="55" r="26" fill="white" fillOpacity="0.95" />
+        <text x="42" y="63" textAnchor="middle" fontSize="24">
+          🪣
+        </text>
+        {/* Operator pill */}
+        <circle cx="90" cy="55" r="13" fill="#f59e0b" stroke="white" strokeWidth="2.5" />
+        <text x="90" y="60" textAnchor="middle" fill="white" fontSize="16" fontWeight="bold">
+          +
+        </text>
+        {/* Right bubble */}
+        <circle cx="138" cy="55" r="26" fill="white" fillOpacity="0.95" />
+        <text x="138" y="63" textAnchor="middle" fontSize="24">
+          ☂️
+        </text>
+        {/* Glossy droplets */}
+        <circle cx="72" cy="24" r="6" fill="white" fillOpacity="0.65" />
+        <circle cx="112" cy="20" r="4" fill="white" fillOpacity="0.55" />
+        <circle cx="94" cy="92" r="5" fill="white" fillOpacity="0.6" />
+      </svg>
+    );
+  }
+
+  if (id === "packing-tas") {
+    return (
+      <svg className="h-28 w-44 drop-shadow-md" viewBox="0 0 180 110" fill="none">
+        <circle cx="90" cy="55" r="36" fill="white" fillOpacity="0.9" />
+        <text x="90" y="66" textAnchor="middle" fontSize="34">
+          🎒
+        </text>
+        <circle cx="42" cy="36" r="16" fill="white" fillOpacity="0.85" />
+        <text x="42" y="42" textAnchor="middle" fontSize="16">
+          ✏️
+        </text>
+        <circle cx="138" cy="72" r="16" fill="white" fillOpacity="0.85" />
+        <text x="138" y="78" textAnchor="middle" fontSize="16">
+          📖
+        </text>
+      </svg>
+    );
+  }
+
+  return (
+    <svg className="h-28 w-44 drop-shadow-md" viewBox="0 0 180 110" fill="none">
+      <rect
+        x="52"
+        y="18"
+        width="76"
+        height="76"
+        rx="20"
+        fill="white"
+        fillOpacity="0.22"
+        stroke="white"
+        strokeWidth="3"
+      />
+      <circle cx="90" cy="56" r="24" fill="white" fillOpacity="0.92" />
+      <text x="90" y="65" textAnchor="middle" fontSize="26">
+        🔐
+      </text>
+      <circle cx="38" cy="34" r="6" fill="#fde68a" />
+      <circle cx="144" cy="76" r="5" fill="#a5f3fc" />
+    </svg>
+  );
+}
+
+export function GameHub() {
+  const navigate = useNavigate();
+  const [bestScores] = useState<GameBestScores>(() => loadGameBestScores());
+
+  return (
+    <div className="space-y-6 pb-12">
+      {/* Header Banner */}
+      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-extrabold text-indigo-700 ring-1 ring-indigo-200">
+              <Gamepad2 className="size-3.5" />
+              Arcade Logika NalarKode
+            </span>
+            <h1 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">
+              Pilih Mini-Game Seru
+            </h1>
+            <p className="text-sm text-slate-600">
+              Latih ketangkasan membaca tabel kode dan logika lewat permainan interaktif tanpa
+              mengetik!
+            </p>
+          </div>
+
+          <div className="inline-flex items-center gap-2 rounded-2xl bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-800 ring-1 ring-amber-200">
+            <Sparkles className="size-4 text-amber-500" />
+            <span>Kumpulkan Combo &amp; Pecahkan Rekor Skor!</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Arcade Grid */}
+      <section className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {GAME_CARDS.map((card) => {
+          const best = bestScores[card.id];
+
+          return (
+            <article
+              key={card.id}
+              onClick={() => {
+                if (card.available && card.route) {
+                  navigate(card.route);
+                }
+              }}
+              className={`group flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition ${
+                card.available
+                  ? "cursor-pointer hover:-translate-y-1 hover:border-indigo-300 hover:shadow-lg"
+                  : "opacity-90"
+              }`}
+            >
+              <div>
+                {/* Thumbnail Illustration */}
+                <div
+                  className={`relative flex h-44 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br ${card.gradient} p-4 shadow-inner`}
+                >
+                  <GameThumbnailIllustration id={card.id} />
+
+                  {card.available ? (
+                    <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-orange-500 px-3 py-1 text-[11px] font-extrabold tracking-wide text-white shadow-md ring-2 ring-white/80">
+                      <Play className="size-3 fill-white" />
+                      PLAY
+                    </span>
+                  ) : (
+                    <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-slate-800/75 px-3 py-1 text-[11px] font-bold text-white backdrop-blur-xs">
+                      <Lock className="size-3" />
+                      Segera Hadir
+                    </span>
+                  )}
+                </div>
+
+                {/* Title Row + Play Button */}
+                <div className="mt-4 flex items-center justify-between gap-2">
+                  <h2 className="text-lg font-extrabold text-slate-900">{card.title}</h2>
+
+                  {card.available ? (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (card.route) navigate(card.route);
+                      }}
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-orange-500 px-3.5 py-1.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-orange-600 active:scale-95"
+                    >
+                      <Play className="size-3 fill-white" />
+                      Play
+                    </button>
+                  ) : (
+                    <span className="inline-flex shrink-0 items-center rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-500">
+                      Segera Hadir
+                    </span>
+                  )}
+                </div>
+
+                {/* 1-line description */}
+                <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600 sm:text-sm">
+                  {card.description}
+                </p>
+              </div>
+
+              {/* Focus Pill + Best Score */}
+              <div className="mt-4 space-y-2.5 border-t border-slate-100 pt-3">
+                <span className="inline-block rounded-full bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-800 ring-1 ring-amber-200/80">
+                  {card.focusLabel}
+                </span>
+
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-slate-400">Skor Terbaik</span>
+                  {best !== undefined && best > 0 ? (
+                    <span className="inline-flex items-center gap-1 font-extrabold text-slate-900">
+                      <Trophy className="size-3.5 text-amber-500" />
+                      Best {best}
+                    </span>
+                  ) : (
+                    <span className="font-bold text-sky-600">Belum dimainkan</span>
+                  )}
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </section>
+    </div>
+  );
+}
