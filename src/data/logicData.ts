@@ -725,19 +725,6 @@ export interface LogicQuestion {
 export const QUESTIONS: LogicQuestion[] = [
   // ================= LEVEL 1 =================
   {
-    id: "l1-fondasi",
-    level: 1,
-    type: "fondasi-quiz",
-    categoryTag: "Fondasi Logika",
-    prompt: "Selesaikan 5 tantangan Fondasi Logika menggunakan Tabel Kode 1–9!",
-    contextBox:
-      "Mulai dari Cek Fakta, Negasi, Aturan DAN, Aturan ATAU, hingga Tebak Lampu secara berurutan.",
-    choices: [],
-    correctChoiceId: "all-solved",
-    explanation:
-      "Hebat! Kamu telah menuntaskan seluruh rangkaian misi Fondasi Logika dengan cermat!",
-  },
-  {
     id: "l1-school-combined",
     level: 1,
     type: "school-combined",
@@ -749,6 +736,19 @@ export const QUESTIONS: LogicQuestion[] = [
     correctChoiceId: "all-solved",
     explanation:
       "Luar biasa! Kamu berhasil menuntaskan Tahap Kode Alat Sekolah dan Tahap Logika Alat Sekolah dengan cermat!",
+  },
+  {
+    id: "l1-fondasi",
+    level: 1,
+    type: "fondasi-quiz",
+    categoryTag: "Fondasi Logika",
+    prompt: "Selesaikan 5 tantangan Fondasi Logika menggunakan Tabel Kode 1–9!",
+    contextBox:
+      "Mulai dari Cek Fakta, Negasi, Aturan DAN, Aturan ATAU, hingga Tebak Lampu secara berurutan.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Hebat! Kamu telah menuntaskan seluruh rangkaian misi Fondasi Logika dengan cermat!",
   },
   {
     id: "l1-timbangan-buah",

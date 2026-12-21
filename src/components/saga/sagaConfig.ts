@@ -59,8 +59,8 @@ export const ZONES: Record<LevelId, ZoneConfig> = {
     tabActiveClass: "bg-emerald-600 text-white shadow-sm",
     svgHeight: 1060,
     nodes: [
-      { shortTitle: "Fondasi Logika", ...SAGA_NODE_POSITIONS_ZONA1_MAP[0] },
-      { shortTitle: "Alat Sekolah: Kode & Logika", ...SAGA_NODE_POSITIONS_ZONA1_MAP[1] },
+      { shortTitle: "Alat Sekolah: Kode & Logika", ...SAGA_NODE_POSITIONS_ZONA1_MAP[0] },
+      { shortTitle: "Fondasi Logika", ...SAGA_NODE_POSITIONS_ZONA1_MAP[1] },
       { shortTitle: "Timbangan Buah", ...SAGA_NODE_POSITIONS_ZONA1_MAP[2] },
       { shortTitle: "Jalan Angka", isBoss: true, ...SAGA_NODE_POSITIONS_ZONA1_MAP[3] },
     ],
