@@ -269,7 +269,7 @@ export function PlayLab({
   const activeMascotMeta = zone.nodes[activeNodeIdx] ?? zone.nodes[0];
 
   return (
-    <div className="space-y-3.5 pb-10">
+    <div className="space-y-3 pb-8 sm:space-y-3.5 sm:pb-10">
       {/* 3D REWARD STAR OVERLAY */}
       <RewardStar3D
         key={rewardBurst.key}
@@ -282,7 +282,7 @@ export function PlayLab({
       {lockedToast && (
         <div
           role="status"
-          className="fixed inset-x-0 bottom-6 z-50 flex justify-center px-4 pointer-events-none"
+          className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex justify-center px-4 sm:bottom-6"
         >
           <div className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 text-xs font-bold text-white shadow-xl">
             <Lock className="size-3.5 text-amber-400" />
@@ -291,35 +291,35 @@ export function PlayLab({
         </div>
       )}
 
-      {/* STICKY FLOATING ZONE HEADER */}
-      <header className="sticky top-[68px] z-30 rounded-2xl border border-slate-200/90 bg-white/95 p-3.5 shadow-md backdrop-blur-md sm:p-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+      {/* FLOATING ZONE HEADER (scrolls naturally on mobile, sticky on sm+ desktop) */}
+      <header className="rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-md backdrop-blur-md sm:sticky sm:top-[68px] sm:z-30 sm:p-4">
+        <div className="flex flex-wrap items-start justify-between gap-2.5 sm:gap-3">
           <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <span
-                className={`inline-flex items-center rounded-full px-3 py-0.5 text-[11px] font-extrabold tracking-wide ${zone.pillBg} ${zone.pillText}`}
+                className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-extrabold tracking-wide sm:px-3 sm:text-[11px] ${zone.pillBg} ${zone.pillText}`}
               >
                 {zone.badgePill}
               </span>
-              <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700">
+              <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700 sm:px-2.5 sm:text-[11px]">
                 {zone.targetLabel}
                 {currentLevelProgress.attempts > 0 ? ` (${accuracyPct}%)` : ""}
               </span>
             </div>
-            <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">{zone.title}</h1>
-            <p className="text-xs text-slate-600 sm:text-sm">{zone.subtitle}</p>
+            <h1 className="text-lg font-extrabold text-slate-900 sm:text-2xl">{zone.title}</h1>
+            <p className="text-xs leading-snug text-slate-600 sm:text-sm">{zone.subtitle}</p>
           </div>
 
           {/* Right Progress Pills + Sound Toggle */}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-extrabold text-emerald-700 ring-1 ring-emerald-200">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-700 ring-1 ring-emerald-200 sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs">
               <CheckCircle2 className="size-3.5" />
               <span>
                 {solvedCount}/{totalCount} Tuntas
               </span>
             </span>
 
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-extrabold text-amber-800 ring-1 ring-amber-200">
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-800 ring-1 ring-amber-200 sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs">
               <Star className="size-3.5 fill-amber-400 text-amber-500" />
               <span>{progress.stars}</span>
             </span>
@@ -337,7 +337,7 @@ export function PlayLab({
         </div>
 
         {/* QUICK ZONE SWITCHER TABS */}
-        <div className="mt-3.5 grid grid-cols-3 gap-2">
+        <div className="mt-3 grid grid-cols-3 gap-1.5 sm:mt-3.5 sm:gap-2">
           {LEVELS.map((lvl) => {
             const z = ZONES[lvl.id];
             const isSelected = activeZone === lvl.id;
@@ -370,8 +370,8 @@ export function PlayLab({
       <section
         className={
           activeZone === 1
-            ? "relative w-full overflow-hidden rounded-3xl shadow-xl"
-            : `relative overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-b ${zone.bgGradient} px-3 py-6 shadow-inner sm:px-8 sm:py-8`
+            ? "relative w-full overflow-hidden rounded-2xl shadow-xl sm:rounded-3xl"
+            : `relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-b ${zone.bgGradient} px-2 py-5 shadow-inner sm:rounded-3xl sm:px-8 sm:py-8`
         }
       >
         {activeZone === 1 ? (
@@ -570,7 +570,7 @@ export function PlayLab({
                         : `${nodeNumber} • ${nodeMeta.shortTitle}`
                     }
                     className={`group relative flex cursor-pointer items-center justify-center overflow-hidden rounded-full border-b-[5px] font-display font-extrabold shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:scale-110 active:translate-y-1 active:scale-95 active:border-b-2 ${
-                      isBoss ? "size-16 sm:size-[74px]" : "size-13 sm:size-15"
+                      isBoss ? "size-14 sm:size-[74px]" : "size-12 sm:size-15"
                     } ${
                       isLocked
                         ? "cursor-not-allowed border-b-slate-500 bg-gradient-to-b from-slate-200 to-slate-300 text-slate-500 opacity-90 ring-4 ring-white/80"
@@ -615,7 +615,7 @@ export function PlayLab({
                 </div>
 
                 {/* White semi-transparent pill title below node */}
-                <span className="mt-1 whitespace-nowrap rounded-full bg-white/95 px-2.5 py-0.5 text-center text-[10.5px] leading-tight font-bold text-slate-800 shadow-sm ring-1 ring-slate-200/70 backdrop-blur-sm">
+                <span className="mt-1 whitespace-nowrap rounded-full bg-white/95 px-2 py-0.5 text-center text-[10px] leading-tight font-bold text-slate-800 shadow-sm ring-1 ring-slate-200/70 backdrop-blur-sm sm:px-2.5 sm:text-[10.5px]">
                   {nodeMeta.shortTitle}
                 </span>
               </div>
@@ -666,11 +666,11 @@ export function PlayLab({
           role="dialog"
           aria-modal="true"
           aria-labelledby="mission-modal-title"
-          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/55 p-3 backdrop-blur-xs sm:items-center sm:p-6"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/55 p-2 backdrop-blur-xs sm:items-center sm:p-6"
         >
-          <div className="my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl sm:max-h-[calc(100dvh-3rem)]">
+          <div className="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:max-h-[calc(100dvh-3rem)] sm:rounded-3xl">
             {/* Modal Header (Always Visible / Sticky) */}
-            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 px-5 pt-4 pb-3 sm:px-7 sm:pt-5 sm:pb-4">
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 px-3.5 pt-3 pb-2.5 sm:gap-3 sm:px-7 sm:pt-5 sm:pb-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-extrabold ${zone.pillBg} ${zone.pillText}`}
@@ -701,7 +701,7 @@ export function PlayLab({
             {/* Scrollable Modal Body */}
             <div
               ref={modalBodyRef}
-              className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 py-4 sm:px-7 sm:py-5"
+              className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3.5 py-3 sm:space-y-5 sm:px-7 sm:py-5"
             >
 
             {/* Always-available Code Table inside modal (hidden for number-road which has its own track cheat sheet) */}

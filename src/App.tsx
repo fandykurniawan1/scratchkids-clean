@@ -18,6 +18,12 @@ function getNavLinkClass(isActive: boolean): string {
   }`;
 }
 
+function getMobileBottomNavClass(isActive: boolean): string {
+  return `flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-bold transition-colors ${
+    isActive ? "text-indigo-600" : "text-slate-500 hover:text-slate-900"
+  }`;
+}
+
 export function App() {
   const [selectedLevel, setSelectedLevel] = useState<LevelId>(1);
   const navigate = useNavigate();
@@ -38,29 +44,29 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-slate-50 pb-16 text-slate-900 sm:pb-0">
       {/* TOP NAVIGATION BAR */}
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:flex-wrap sm:gap-3 sm:px-6 sm:py-3">
           {/* Logo */}
-          <Link to="/beranda" className="flex items-center gap-2.5 text-left">
-            <span className="inline-flex size-10 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-sm shadow-indigo-600/30">
-              <Code2 className="size-5" />
+          <Link to="/beranda" className="flex items-center gap-2 text-left sm:gap-2.5">
+            <span className="inline-flex size-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-600/30 sm:size-10 sm:rounded-2xl">
+              <Code2 className="size-4 sm:size-5" />
             </span>
             <div>
-              <span className="block font-display text-xl font-extrabold leading-none text-slate-900">
+              <span className="block font-display text-lg font-extrabold leading-none text-slate-900 sm:text-xl">
                 Nalar<span className="text-indigo-600">Kode</span>
               </span>
-              <span className="text-[11px] font-semibold text-slate-500">
+              <span className="text-[10px] font-semibold text-slate-500 sm:text-[11px]">
                 Logika &amp; Python Interaktif
               </span>
             </div>
           </Link>
 
-          {/* Tab Navigation (URL-based NavLink) */}
+          {/* Desktop Tab Navigation (hidden on mobile; mobile uses bottom app bar) */}
           <nav
             aria-label="Navigasi Utama"
-            className="order-3 flex w-full items-center gap-1.5 rounded-2xl bg-slate-100 p-1 sm:order-2 sm:w-auto"
+            className="hidden items-center gap-1.5 rounded-2xl bg-slate-100 p-1 sm:flex"
           >
             <NavLink to="/beranda" className={({ isActive }) => getNavLinkClass(isActive)}>
               <Home className="size-4" />
@@ -87,7 +93,7 @@ export function App() {
           </nav>
 
           {/* Compact Score Pill & 3D Toggle */}
-          <div className="order-2 flex items-center gap-2 sm:order-3">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={toggle3D}
@@ -97,22 +103,23 @@ export function App() {
                   ? "Animasi 3D otomatis nonaktif mengikuti pengaturan gerak sistem (klik untuk ubah)"
                   : "Aktifkan atau matikan animasi 3D"
               }
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ring-1 transition ${
+              className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-bold ring-1 transition sm:gap-1.5 sm:px-3 sm:text-xs ${
                 is3DEnabled
                   ? "bg-indigo-50 text-indigo-700 ring-indigo-200 hover:bg-indigo-100"
                   : "bg-slate-100 text-slate-600 ring-slate-200 hover:bg-slate-200"
               }`}
             >
               <Box className="size-3.5" />
-              <span>Animasi 3D: {is3DEnabled ? "ON" : "OFF"}</span>
+              <span className="hidden xs:inline sm:inline">Animasi 3D:</span>
+              <span>{is3DEnabled ? "ON" : "OFF"}</span>
             </button>
 
             <Link
               to="/main-belajar"
-              className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-extrabold text-amber-800 ring-1 ring-amber-200 transition hover:bg-amber-100"
+              className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1.5 text-xs font-extrabold text-amber-800 ring-1 ring-amber-200 transition hover:bg-amber-100 sm:gap-1.5 sm:px-3"
               title="Buka Main & Belajar"
             >
-              <Star className="size-4 fill-amber-400 text-amber-500" />
+              <Star className="size-3.5 fill-amber-400 text-amber-500 sm:size-4" />
               <span>{progress.stars}</span>
             </Link>
           </div>
@@ -120,7 +127,7 @@ export function App() {
       </header>
 
       {/* MAIN CONTENT */}
-      <main className="mx-auto max-w-6xl px-4 pt-3 sm:px-6 sm:pt-4">
+      <main className="mx-auto max-w-6xl px-3 pt-3 sm:px-6 sm:pt-4">
         <Routes>
           <Route path="/" element={<Navigate to="/beranda" replace />} />
           <Route path="/beranda" element={<LandingPage onStartPlay={handleStartPlay} />} />
@@ -171,6 +178,75 @@ export function App() {
           </p>
         </div>
       </footer>
+
+      {/* MOBILE BOTTOM APP NAVIGATION BAR (WebView-style) */}
+      <nav
+        aria-label="Navigasi Mobile"
+        className="fixed inset-x-0 bottom-0 z-40 flex items-center border-t border-slate-200/90 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(15,23,42,0.06)] backdrop-blur-md sm:hidden"
+      >
+        <NavLink to="/beranda" className={({ isActive }) => getMobileBottomNavClass(isActive)}>
+          {({ isActive }) => (
+            <>
+              <span
+                className={`inline-flex rounded-full px-3 py-1 transition ${
+                  isActive ? "bg-indigo-50" : ""
+                }`}
+              >
+                <Home className="size-5" />
+              </span>
+              <span>Beranda</span>
+            </>
+          )}
+        </NavLink>
+
+        <NavLink to="/main-belajar" className={({ isActive }) => getMobileBottomNavClass(isActive)}>
+          {({ isActive }) => (
+            <>
+              <span
+                className={`inline-flex rounded-full px-3 py-1 transition ${
+                  isActive ? "bg-indigo-50" : ""
+                }`}
+              >
+                <Gamepad2 className="size-5" />
+              </span>
+              <span>Belajar</span>
+            </>
+          )}
+        </NavLink>
+
+        <NavLink to="/game" className={({ isActive }) => getMobileBottomNavClass(isActive)}>
+          {({ isActive }) => (
+            <>
+              <span
+                className={`inline-flex rounded-full px-3 py-1 transition ${
+                  isActive ? "bg-indigo-50" : ""
+                }`}
+              >
+                <Joystick className="size-5" />
+              </span>
+              <span>Game</span>
+            </>
+          )}
+        </NavLink>
+
+        <NavLink
+          to="/laporan-orang-tua"
+          className={({ isActive }) => getMobileBottomNavClass(isActive)}
+        >
+          {({ isActive }) => (
+            <>
+              <span
+                className={`inline-flex rounded-full px-3 py-1 transition ${
+                  isActive ? "bg-indigo-50" : ""
+                }`}
+              >
+                <BarChart3 className="size-5" />
+              </span>
+              <span>Laporan</span>
+            </>
+          )}
+        </NavLink>
+      </nav>
     </div>
   );
 }
