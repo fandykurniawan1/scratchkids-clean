@@ -11,6 +11,9 @@ import { GameHub } from "@/components/GameHub";
 import { PipeBubbleGame } from "@/components/PipeBubbleGame";
 import { DetektifBedaGame } from "@/components/DetektifBedaGame";
 import { KodingMewarnaiGame } from "@/components/KodingMewarnaiGame";
+import { JalurPolaKucingGame } from "@/components/JalurPolaKucingGame";
+import { KamusWarnaAngkaGame } from "@/components/KamusWarnaAngkaGame";
+import { SandiWarnaKataGame } from "@/components/SandiWarnaKataGame";
 
 function getNavLinkClass(isActive: boolean): string {
   return `flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all duration-200 sm:flex-initial sm:text-sm ${
@@ -161,6 +164,18 @@ export function App() {
           <Route
             path="/game/koding-mewarnai"
             element={<KodingMewarnaiGame />}
+          />
+          <Route
+            path="/game/jalur-pola-kucing"
+            element={<JalurPolaKucingGame />}
+          />
+          <Route
+            path="/game/kamus-warna-angka"
+            element={<KamusWarnaAngkaGame />}
+          />
+          <Route
+            path="/game/sandi-warna-kata"
+            element={<SandiWarnaKataGame />}
           />
           <Route
             path="/laporan-orang-tua"

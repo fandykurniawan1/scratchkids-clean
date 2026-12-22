@@ -23,7 +23,7 @@ const MUTE_STORAGE_KEY = "nalarkode_sound_muted";
 const STAGE_STARS_KEY = "nalarkode_detektif_stage_stars_v1";
 const DEBUG_SHOW_COORDS = false;
 
-type StageId = "semi" | "gugur" | "salju";
+type StageId = "semi" | "gugur" | "salju" | "belanja" | "halloween" | "paskah";
 
 interface DifferenceSpot {
   id: string;
@@ -236,6 +236,216 @@ const STAGES: Record<StageId, StageConfig> = {
         xPct: 86,
         yPct: 89,
         radiusPct: 11,
+      },
+    ],
+  },
+  belanja: {
+    id: "belanja",
+    gameId: "detektif-beda-4",
+    title: "Stage 4: Belanja (7 Beda)",
+    shortTitle: "Stage 4: Belanja",
+    topSrc: "/games/belanja-atas.jpeg",
+    bottomSrc: "/games/belanja-bawah.jpeg",
+    spots: [
+      {
+        id: "window",
+        label: "Jendela",
+        pythonToast: '✓ jendela_atas != jendela_bawah ("biru langit" vs "gelap")',
+        xPct: 14,
+        yPct: 19,
+        radiusPct: 10,
+      },
+      {
+        id: "wall-clock",
+        label: "Jam Dinding",
+        pythonToast: '✓ jam_atas != jam_bawah ("bingkai biru" vs "bingkai merah")',
+        xPct: 50,
+        yPct: 14,
+        radiusPct: 9,
+      },
+      {
+        id: "discount-tag",
+        label: "Label Diskon",
+        pythonToast: '✓ diskon_atas != diskon_bawah ("20%" vs "30%")',
+        xPct: 42,
+        yPct: 33,
+        radiusPct: 8,
+      },
+      {
+        id: "cashier-buyer",
+        label: "Pembeli Kasir",
+        pythonToast: "✓ pembeli_atas != pembeli_bawah (kosong vs ada pembeli)",
+        xPct: 53,
+        yPct: 48,
+        radiusPct: 12,
+      },
+      {
+        id: "yellow-bag",
+        label: "Tas Kuning",
+        pythonToast: "✓ tas_kuning_atas != tas_kuning_bawah (ada vs hilang)",
+        xPct: 29,
+        yPct: 88,
+        radiusPct: 7,
+      },
+      {
+        id: "shopping-cart",
+        label: "Troli Belanja",
+        pythonToast: "✓ troli_atas != troli_bawah (posisi & arah bergeser)",
+        xPct: 55,
+        yPct: 78,
+        bottomXPct: 45,
+        bottomYPct: 78,
+        radiusPct: 11,
+      },
+      {
+        id: "basket-stack",
+        label: "Tumpukan Keranjang",
+        pythonToast: '✓ keranjang_atas != keranjang_bawah ("putih/abu" vs "biru toska")',
+        xPct: 89,
+        yPct: 84,
+        radiusPct: 10,
+      },
+    ],
+  },
+  halloween: {
+    id: "halloween",
+    gameId: "detektif-beda-5",
+    title: "Stage 5: Halloween (7 Beda)",
+    shortTitle: "Stage 5: Halloween",
+    topSrc: "/games/halloween-atas.jpeg",
+    bottomSrc: "/games/halloween-bawah.jpeg",
+    spots: [
+      {
+        id: "witch-moon",
+        label: "Penyihir di Bulan",
+        pythonToast: "✓ penyihir_atas != penyihir_bawah (arah terbang berbeda)",
+        xPct: 48,
+        yPct: 21,
+        radiusPct: 7,
+      },
+      {
+        id: "small-ghost",
+        label: "Hantu Kecil",
+        pythonToast: '✓ hantu_kecil_atas != hantu_kecil_bawah ("putih" vs "toska")',
+        xPct: 39,
+        yPct: 34,
+        radiusPct: 9,
+      },
+      {
+        id: "bat-right",
+        label: "Kelelawar Kanan Atas",
+        pythonToast: "✓ kelelawar_atas != kelelawar_bawah (ada kelelawar tambahan)",
+        xPct: 66,
+        yPct: 23,
+        radiusPct: 8,
+      },
+      {
+        id: "haunted-lamp",
+        label: "Lampu Rumah Hantu",
+        pythonToast: '✓ lampu_rumah_atas != lampu_rumah_bawah ("kuning" vs "toska")',
+        xPct: 51,
+        yPct: 42,
+        radiusPct: 8,
+      },
+      {
+        id: "pumpkin-bucket",
+        label: "Ember Labu Kostum Hantu",
+        pythonToast: "✓ ember_labu_atas != ember_labu_bawah (posisi kiri vs kanan)",
+        xPct: 32,
+        yPct: 84,
+        bottomXPct: 49,
+        bottomYPct: 86,
+        radiusPct: 9,
+      },
+      {
+        id: "costume-eyes",
+        label: "Mata Kostum Hantu",
+        pythonToast: "✓ mata_kostum_atas != mata_kostum_bawah (arah lirikan berbeda)",
+        xPct: 41,
+        yPct: 63,
+        radiusPct: 6,
+      },
+      {
+        id: "fence-grass",
+        label: "Rumput Kiri Bawah Pagar",
+        pythonToast: "✓ rumput_atas != rumput_bawah (ada rumput tambahan)",
+        xPct: 17,
+        yPct: 58,
+        radiusPct: 6,
+      },
+    ],
+  },
+  paskah: {
+    id: "paskah",
+    gameId: "detektif-beda-6",
+    title: "Stage 6: Hari Paskah (8 Beda)",
+    shortTitle: "Stage 6: Hari Paskah",
+    topSrc: "/games/paskah-atas.jpeg",
+    bottomSrc: "/games/paskah-bawah.jpeg",
+    spots: [
+      {
+        id: "sky-sun",
+        label: "Matahari Tersenyum / Awan",
+        pythonToast: '✓ langit_atas != langit_bawah ("awan putih" vs "matahari tersenyum")',
+        xPct: 90,
+        yPct: 25,
+        radiusPct: 9,
+      },
+      {
+        id: "bunting-flag",
+        label: "Bendera Hias",
+        pythonToast: '✓ bendera_atas != bendera_bawah ("kuning" vs "biru")',
+        xPct: 62,
+        yPct: 9,
+        radiusPct: 6,
+      },
+      {
+        id: "left-tulip",
+        label: "Bunga Tulip Kiri",
+        pythonToast: '✓ tulip_atas != tulip_bawah ("biru" vs "kuning-oranye")',
+        xPct: 4,
+        yPct: 61,
+        radiusPct: 7,
+      },
+      {
+        id: "shirt-bunny",
+        label: "Kelinci Merah di Baju",
+        pythonToast: '✓ baju_atas != baju_bawah ("kelinci merah" vs "polos")',
+        xPct: 58,
+        yPct: 50,
+        radiusPct: 7,
+      },
+      {
+        id: "second-egg",
+        label: "Telur Kedua dari Kiri",
+        pythonToast: '✓ telur_atas != telur_bawah ("kuning" vs "pink-oranye")',
+        xPct: 52,
+        yPct: 70,
+        radiusPct: 6,
+      },
+      {
+        id: "striped-egg",
+        label: "Telur Belang Belakang Keranjang",
+        pythonToast: "✓ belakang_keranjang_atas != belakang_keranjang_bawah (kosong vs telur belang)",
+        xPct: 61,
+        yPct: 63,
+        radiusPct: 6,
+      },
+      {
+        id: "bottom-basket-item",
+        label: "Benda Kiri Bawah Keranjang",
+        pythonToast: '✓ benda_atas != benda_bawah ("telur ungu" vs "wortel oranye")',
+        xPct: 45,
+        yPct: 89,
+        radiusPct: 7,
+      },
+      {
+        id: "bunny-hand-egg",
+        label: "Telur di Tangan Kelinci",
+        pythonToast: '✓ tangan_kelinci_atas != tangan_kelinci_bawah ("kosong" vs "telur belang")',
+        xPct: 79,
+        yPct: 83,
+        radiusPct: 7,
       },
     ],
   },
@@ -584,8 +794,9 @@ export function DetektifBedaGame() {
         </div>
 
         {/* STAGE SELECTOR */}
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          {(["semi", "gugur", "salju"] as StageId[]).map((sid) => {
+        <div className="flex flex-wrap gap-2">
+          {(["semi", "gugur", "salju", "belanja", "halloween", "paskah"] as StageId[]).map(
+            (sid) => {
             const cfg = STAGES[sid];
             const isActive = stageId === sid;
             const stars = stageStars[sid] ?? 0;
@@ -595,7 +806,7 @@ export function DetektifBedaGame() {
                 key={sid}
                 type="button"
                 onClick={() => handleSelectStage(sid)}
-                className={`flex min-h-[48px] cursor-pointer items-center justify-between gap-2 rounded-2xl border-2 px-4 py-2 text-left text-xs font-extrabold transition-all sm:text-sm ${
+                className={`flex min-h-[48px] flex-1 basis-[170px] cursor-pointer items-center justify-between gap-2 rounded-2xl border-2 px-3.5 py-2 text-left text-xs font-extrabold transition-all sm:text-sm ${
                   isActive
                     ? "border-indigo-500 bg-indigo-50 text-indigo-900 shadow-xs ring-2 ring-indigo-200"
                     : "border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300 hover:bg-white"
@@ -715,6 +926,36 @@ export function DetektifBedaGame() {
                   className="inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-2xl border-b-4 border-indigo-800 bg-gradient-to-b from-indigo-500 to-indigo-700 px-5 py-2.5 text-sm font-extrabold text-white shadow-md transition hover:-translate-y-0.5 active:translate-y-0.5"
                 >
                   Lanjut ke Stage 3: Musim Salju
+                </button>
+              )}
+
+              {stageId === "salju" && (
+                <button
+                  type="button"
+                  onClick={() => handleSelectStage("belanja")}
+                  className="inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-2xl border-b-4 border-indigo-800 bg-gradient-to-b from-indigo-500 to-indigo-700 px-5 py-2.5 text-sm font-extrabold text-white shadow-md transition hover:-translate-y-0.5 active:translate-y-0.5"
+                >
+                  Lanjut ke Stage 4: Belanja
+                </button>
+              )}
+
+              {stageId === "belanja" && (
+                <button
+                  type="button"
+                  onClick={() => handleSelectStage("halloween")}
+                  className="inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-2xl border-b-4 border-indigo-800 bg-gradient-to-b from-indigo-500 to-indigo-700 px-5 py-2.5 text-sm font-extrabold text-white shadow-md transition hover:-translate-y-0.5 active:translate-y-0.5"
+                >
+                  Lanjut ke Stage 5: Halloween
+                </button>
+              )}
+
+              {stageId === "halloween" && (
+                <button
+                  type="button"
+                  onClick={() => handleSelectStage("paskah")}
+                  className="inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-2xl border-b-4 border-indigo-800 bg-gradient-to-b from-indigo-500 to-indigo-700 px-5 py-2.5 text-sm font-extrabold text-white shadow-md transition hover:-translate-y-0.5 active:translate-y-0.5"
+                >
+                  Lanjut ke Stage 6: Hari Paskah
                 </button>
               )}
 

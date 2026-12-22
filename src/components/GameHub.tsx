@@ -27,8 +27,8 @@ const GAME_CARDS: GameCardItem[] = [
     id: "detektif-beda",
     title: "Detektif Beda (!=)",
     description:
-      "Cari perbedaan antara gambar atas & bawah di Stage 1 (Semi), Stage 2 (Gugur), dan Stage 3 (Salju)!",
-    focusLabel: "Fokus: Operator != & Debugging (3 Stage)",
+      "Cari perbedaan antara gambar atas & bawah di 6 stage seru: Semi, Gugur, Salju, Belanja, Halloween, & Paskah!",
+    focusLabel: "Fokus: Operator != & Debugging (6 Stage)",
     route: "/game/detektif-beda",
     available: true,
     gradient: "from-emerald-400 via-teal-400 to-amber-400",
@@ -41,6 +41,36 @@ const GAME_CARDS: GameCardItem[] = [
     route: "/game/koding-mewarnai",
     available: true,
     gradient: "from-rose-400 via-purple-400 to-amber-400",
+  },
+  {
+    id: "jalur-pola-kucing",
+    title: "Jalur Pola Kucing",
+    description:
+      "Bantu kucing menuju rumah pohon dengan melengkapi jalur pola berulang pola[i % 4]!",
+    focusLabel: "Fokus: Loop for & Modulo (%)",
+    route: "/game/jalur-pola-kucing",
+    available: true,
+    gradient: "from-sky-400 via-emerald-400 to-amber-400",
+  },
+  {
+    id: "kamus-warna-angka",
+    title: "Kamus Warna Angka",
+    description:
+      "Cocokkan angka di grid 2×2 dengan warna dari kamus Python kode_warna[angka]!",
+    focusLabel: "Fokus: Dictionary Python (kode_warna[angka])",
+    route: "/game/kamus-warna-angka",
+    available: true,
+    gradient: "from-amber-400 via-emerald-400 to-sky-500",
+  },
+  {
+    id: "sandi-warna-kata",
+    title: "Sandi Warna Kata",
+    description:
+      "Terjemahkan deretan lingkaran warna menjadi kata menggunakan kamus sandi[warna]!",
+    focusLabel: "Fokus: Decoding & String Python",
+    route: "/game/sandi-warna-kata",
+    available: true,
+    gradient: "from-sky-400 via-purple-400 to-rose-400",
   },
   {
     id: "packing-tas",
@@ -151,6 +181,67 @@ function GameThumbnailIllustration({ id }: { id: GameId }) {
         </text>
         <text x="138" y="62" textAnchor="middle" fontSize="24">
           🐱
+        </text>
+      </svg>
+    );
+  }
+
+  if (id === "jalur-pola-kucing") {
+    return (
+      <svg className="h-28 w-44 drop-shadow-md" viewBox="0 0 180 110" fill="none">
+        <path
+          d="M28 55 H152"
+          stroke="rgba(255,255,255,0.65)"
+          strokeWidth="10"
+          strokeLinecap="round"
+        />
+        <circle cx="34" cy="55" r="14" fill="#7aa5c2" stroke="white" strokeWidth="2.5" />
+        <circle cx="71" cy="55" r="14" fill="#cc3535" stroke="white" strokeWidth="2.5" />
+        <circle cx="109" cy="55" r="14" fill="#e8be59" stroke="white" strokeWidth="2.5" />
+        <circle cx="146" cy="55" r="14" fill="#88a349" stroke="white" strokeWidth="2.5" />
+        <text x="34" y="34" textAnchor="middle" fontSize="20">
+          🐱
+        </text>
+        <text x="146" y="34" textAnchor="middle" fontSize="20">
+          🏡
+        </text>
+      </svg>
+    );
+  }
+
+  if (id === "kamus-warna-angka") {
+    return (
+      <svg className="h-28 w-44 drop-shadow-md" viewBox="0 0 180 110" fill="none">
+        <rect x="28" y="18" width="56" height="34" rx="8" fill="#7ba9c9" stroke="white" strokeWidth="2.5" />
+        <rect x="96" y="18" width="56" height="34" rx="8" fill="#e08335" stroke="white" strokeWidth="2.5" />
+        <rect x="28" y="58" width="56" height="34" rx="8" fill="#e5cc55" stroke="white" strokeWidth="2.5" />
+        <rect x="96" y="58" width="56" height="34" rx="8" fill="#178e4d" stroke="white" strokeWidth="2.5" />
+        <text x="56" y="41" textAnchor="middle" fill="white" fontSize="18" fontWeight="bold">
+          1
+        </text>
+        <text x="124" y="41" textAnchor="middle" fill="white" fontSize="18" fontWeight="bold">
+          2
+        </text>
+        <text x="56" y="81" textAnchor="middle" fill="#1e293b" fontSize="18" fontWeight="bold">
+          3
+        </text>
+        <text x="124" y="81" textAnchor="middle" fill="white" fontSize="18" fontWeight="bold">
+          4
+        </text>
+      </svg>
+    );
+  }
+
+  if (id === "sandi-warna-kata") {
+    return (
+      <svg className="h-28 w-44 drop-shadow-md" viewBox="0 0 180 110" fill="none">
+        <circle cx="38" cy="40" r="14" fill="#c96ee6" stroke="white" strokeWidth="2.5" />
+        <circle cx="72" cy="40" r="14" fill="#f4d034" stroke="white" strokeWidth="2.5" />
+        <circle cx="106" cy="40" r="14" fill="#7bd957" stroke="white" strokeWidth="2.5" />
+        <circle cx="140" cy="40" r="14" fill="#ff8f48" stroke="white" strokeWidth="2.5" />
+        <rect x="42" y="64" width="96" height="26" rx="10" fill="white" fillOpacity="0.92" />
+        <text x="90" y="82" textAnchor="middle" fill="#4f46e5" fontSize="14" fontWeight="bold">
+          l e c i
         </text>
       </svg>
     );

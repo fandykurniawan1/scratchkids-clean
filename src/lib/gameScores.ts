@@ -13,7 +13,13 @@ export type GameId =
   | "detektif-beda"
   | "detektif-beda-2"
   | "detektif-beda-3"
+  | "detektif-beda-4"
+  | "detektif-beda-5"
+  | "detektif-beda-6"
   | "koding-mewarnai"
+  | "jalur-pola-kucing"
+  | "kamus-warna-angka"
+  | "sandi-warna-kata"
   | "packing-tas"
   | "gerbang-detektif";
 
@@ -39,7 +45,13 @@ export function loadGameBestScores(): GameBestScores {
       "detektif-beda",
       "detektif-beda-2",
       "detektif-beda-3",
+      "detektif-beda-4",
+      "detektif-beda-5",
+      "detektif-beda-6",
       "koding-mewarnai",
+      "jalur-pola-kucing",
+      "kamus-warna-angka",
+      "sandi-warna-kata",
       "packing-tas",
       "gerbang-detektif",
     ] as GameId[]) {
