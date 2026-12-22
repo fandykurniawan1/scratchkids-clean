@@ -35,7 +35,54 @@ export const SAGA_NODE_POSITIONS: { xPct: number; yPct: number }[] = [
   { xPct: 52, yPct: 88 },
 ];
 
+export const SAGA_NODE_POSITIONS_7: { xPct: number; yPct: number }[] = [
+  { xPct: 26, yPct: 10 },
+  { xPct: 73, yPct: 23 },
+  { xPct: 27, yPct: 37 },
+  { xPct: 73, yPct: 50 },
+  { xPct: 27, yPct: 64 },
+  { xPct: 72, yPct: 77 },
+  { xPct: 50, yPct: 90 },
+];
+
+export const SAGA_NODE_POSITIONS_8: { xPct: number; yPct: number }[] = [
+  { xPct: 26, yPct: 9 },
+  { xPct: 73, yPct: 20 },
+  { xPct: 27, yPct: 32 },
+  { xPct: 73, yPct: 44 },
+  { xPct: 27, yPct: 56 },
+  { xPct: 73, yPct: 68 },
+  { xPct: 28, yPct: 80 },
+  { xPct: 52, yPct: 91 },
+];
+
+export const SAGA_NODE_POSITIONS_9: { xPct: number; yPct: number }[] = [
+  { xPct: 26, yPct: 8 },
+  { xPct: 73, yPct: 18 },
+  { xPct: 27, yPct: 29 },
+  { xPct: 73, yPct: 39 },
+  { xPct: 27, yPct: 50 },
+  { xPct: 73, yPct: 60 },
+  { xPct: 27, yPct: 71 },
+  { xPct: 72, yPct: 82 },
+  { xPct: 50, yPct: 92 },
+];
+
+export const SAGA_NODE_POSITIONS_10: { xPct: number; yPct: number }[] = [
+  { xPct: 26, yPct: 7 },
+  { xPct: 73, yPct: 16 },
+  { xPct: 27, yPct: 26 },
+  { xPct: 73, yPct: 35 },
+  { xPct: 27, yPct: 45 },
+  { xPct: 73, yPct: 54 },
+  { xPct: 27, yPct: 64 },
+  { xPct: 73, yPct: 73 },
+  { xPct: 28, yPct: 83 },
+  { xPct: 52, yPct: 93 },
+];
+
 export const SAGA_NODE_POSITIONS_ZONA1_MAP: { xPct: number; yPct: number }[] = [
+  { xPct: 38, yPct: 90 },
   { xPct: 72, yPct: 74 },
   { xPct: 42, yPct: 58 },
   { xPct: 64, yPct: 31 },
@@ -59,10 +106,11 @@ export const ZONES: Record<LevelId, ZoneConfig> = {
     tabActiveClass: "bg-emerald-600 text-white shadow-sm",
     svgHeight: 1060,
     nodes: [
-      { shortTitle: "Alat Sekolah: Kode & Logika", ...SAGA_NODE_POSITIONS_ZONA1_MAP[0] },
-      { shortTitle: "Fondasi Logika", ...SAGA_NODE_POSITIONS_ZONA1_MAP[1] },
-      { shortTitle: "Timbangan Buah", ...SAGA_NODE_POSITIONS_ZONA1_MAP[2] },
-      { shortTitle: "Jalan Angka", isBoss: true, ...SAGA_NODE_POSITIONS_ZONA1_MAP[3] },
+      { shortTitle: "Cari Kembaran (==)", ...SAGA_NODE_POSITIONS_ZONA1_MAP[0] },
+      { shortTitle: "Alat Sekolah: Kode & Logika", ...SAGA_NODE_POSITIONS_ZONA1_MAP[1] },
+      { shortTitle: "Fondasi Logika", ...SAGA_NODE_POSITIONS_ZONA1_MAP[2] },
+      { shortTitle: "Timbangan Buah", ...SAGA_NODE_POSITIONS_ZONA1_MAP[3] },
+      { shortTitle: "Jalan Angka", isBoss: true, ...SAGA_NODE_POSITIONS_ZONA1_MAP[4] },
     ],
   },
   2: {
@@ -79,14 +127,18 @@ export const ZONES: Record<LevelId, ZoneConfig> = {
     pillBg: "bg-sky-100",
     pillText: "text-sky-800",
     tabActiveClass: "bg-sky-600 text-white shadow-sm",
-    svgHeight: 820,
+    svgHeight: 1300,
     nodes: [
-      { shortTitle: "Tebak Benda Misterius", ...SAGA_NODE_POSITIONS[0] },
-      { shortTitle: "Aturan ATAU + DAN", ...SAGA_NODE_POSITIONS[1] },
-      { shortTitle: "Aturan Janji (Implikasi)", ...SAGA_NODE_POSITIONS[2] },
-      { shortTitle: "Biimplikasi", ...SAGA_NODE_POSITIONS[3] },
-      { shortTitle: "Debugging Aturan Rusak", ...SAGA_NODE_POSITIONS[4] },
-      { shortTitle: "Boss Lembah", isBoss: true, ...SAGA_NODE_POSITIONS[5] },
+      { shortTitle: "Tebak Benda Misterius", ...SAGA_NODE_POSITIONS_10[0] },
+      { shortTitle: "Aturan ATAU + DAN", ...SAGA_NODE_POSITIONS_10[1] },
+      { shortTitle: "Aturan Janji (Implikasi)", ...SAGA_NODE_POSITIONS_10[2] },
+      { shortTitle: "Biimplikasi", ...SAGA_NODE_POSITIONS_10[3] },
+      { shortTitle: "Debugging Aturan Rusak", ...SAGA_NODE_POSITIONS_10[4] },
+      { shortTitle: "Parkir Mobil 1–20", ...SAGA_NODE_POSITIONS_10[5] },
+      { shortTitle: "Sandi Mobil Kata", ...SAGA_NODE_POSITIONS_10[6] },
+      { shortTitle: "Sandi Cupcake", ...SAGA_NODE_POSITIONS_10[7] },
+      { shortTitle: "Jalur Profesi (Pola & Loop)", ...SAGA_NODE_POSITIONS_10[8] },
+      { shortTitle: "Boss Lembah", isBoss: true, ...SAGA_NODE_POSITIONS_10[9] },
     ],
   },
   3: {
@@ -103,14 +155,16 @@ export const ZONES: Record<LevelId, ZoneConfig> = {
     pillBg: "bg-indigo-100",
     pillText: "text-indigo-800",
     tabActiveClass: "bg-indigo-600 text-white shadow-sm",
-    svgHeight: 820,
+    svgHeight: 1060,
     nodes: [
-      { shortTitle: "Dictionary Python", ...SAGA_NODE_POSITIONS[0] },
-      { shortTitle: "Operator not & !=", ...SAGA_NODE_POSITIONS[1] },
-      { shortTitle: "Operator and / or", ...SAGA_NODE_POSITIONS[2] },
-      { shortTitle: "Tabel Kebenaran", ...SAGA_NODE_POSITIONS[3] },
-      { shortTitle: "Kontraposisi", ...SAGA_NODE_POSITIONS[4] },
-      { shortTitle: "Boss Akhir Python", isBoss: true, ...SAGA_NODE_POSITIONS[5] },
+      { shortTitle: "Dictionary Python", ...SAGA_NODE_POSITIONS_8[0] },
+      { shortTitle: "Operator not & !=", ...SAGA_NODE_POSITIONS_8[1] },
+      { shortTitle: "Operator and / or", ...SAGA_NODE_POSITIONS_8[2] },
+      { shortTitle: "Tabel Kebenaran", ...SAGA_NODE_POSITIONS_8[3] },
+      { shortTitle: "Kontraposisi", ...SAGA_NODE_POSITIONS_8[4] },
+      { shortTitle: "Bentuk & Loop (4×)", ...SAGA_NODE_POSITIONS_8[5] },
+      { shortTitle: "Pola Garis & Simbol", ...SAGA_NODE_POSITIONS_8[6] },
+      { shortTitle: "Boss Akhir Python", isBoss: true, ...SAGA_NODE_POSITIONS_8[7] },
     ],
   },
 };

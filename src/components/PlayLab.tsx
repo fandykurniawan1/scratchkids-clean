@@ -5,9 +5,11 @@ import {
   CheckCircle2,
   ChevronRight,
   Code2,
+  Compass,
   Crown,
   Eye,
   HelpCircle,
+  Lightbulb,
   Lock,
   RotateCcw,
   Sparkles,
@@ -19,34 +21,37 @@ import {
   XCircle,
 } from "lucide-react";
 import {
-  LEVELS,
   fruitWeightTable,
   getCodeItem,
   getQuestionsByLevel,
   schoolCodeTable,
   type ChoiceOption,
   type LevelId,
+  type LogicQuestion,
 } from "@/data/logicData";
 import type { ProgressState } from "@/hooks/useProgress";
 import { CodeIcon } from "@/components/CodeIcon";
 import { CodeTableBar } from "@/components/CodeTableBar";
-import { SchoolCodeMission } from "@/components/SchoolCodeMission";
-import { SchoolLogicMission } from "@/components/SchoolLogicMission";
+import { RewardStar3D } from "@/components/three/RewardStar3D";
+import { WorldAtmosphere3D } from "@/components/three/WorldAtmosphere3D";
+import { SagaBackground } from "@/components/saga/SagaBackground";
+import { SagaMascot } from "@/components/saga/SagaMascot";
+import { ZONES, buildSmoothRoadPath } from "@/components/saga/sagaConfig";
 import { FondasiLogikaMission } from "@/components/FondasiLogikaMission";
 import { FruitScaleMission } from "@/components/FruitScaleMission";
 import { JalanAngkaMission } from "@/components/JalanAngkaMission";
 import { SchoolCombinedMission } from "@/components/SchoolCombinedMission";
-import { RewardStar3D } from "@/components/three/RewardStar3D";
-import { SagaBackground } from "@/components/saga/SagaBackground";
-import { SagaMascot } from "@/components/saga/SagaMascot";
-import { ZONES, buildSmoothRoadPath } from "@/components/saga/sagaConfig";
+import { SandiMobilKataMission } from "@/components/SandiMobilKataMission";
+import { SandiCupcakeMission } from "@/components/SandiCupcakeMission";
+import { ParkirMobilMission } from "@/components/ParkirMobilMission";
+import { CariKembaranMission } from "@/components/CariKembaranMission";
+import { JalurProfesiMission } from "@/components/JalurProfesiMission";
+import { BentukLoopMission } from "@/components/BentukLoopMission";
+import { PolaGarisMission } from "@/components/PolaGarisMission";
 import { playLockedSound, playNodeClickSound, playWinSound } from "@/lib/soundEffects";
 
 const MUTE_STORAGE_KEY = "nalarkode_sound_muted";
-// Ubah ke true saat ingin mengecek koordinat x, y (%) dengan mengklik area peta Zona 1
-const DEBUG_SHOW_COORDS = false;
 
-// 12 partikel cahaya / serbuk sari lembut di seluruh lebar peta Zona 1
 const GARDEN_PARTICLES = [
   { left: "6%", top: "78%", size: 6, dur: "8.5s", delay: "0s" },
   { left: "13%", top: "52%", size: 5, dur: "10s", delay: "1.4s" },
@@ -76,6 +81,53 @@ interface PlayLabProps {
   onOpenParentReport: () => void;
 }
 
+function renderHighlightedKeywords(text: string) {
+  const parts = text.split(/\b(JIKA|MAKA|DAN|ATAU|BUKAN)\b/g);
+  return parts.map((part, idx) => {
+    if (part === "DAN") {
+      return (
+        <span
+          key={idx}
+          className="mx-0.5 inline-block rounded-md bg-indigo-100 px-1.5 py-0.5 font-extrabold text-indigo-800 ring-1 ring-indigo-200"
+        >
+          DAN
+        </span>
+      );
+    }
+    if (part === "ATAU") {
+      return (
+        <span
+          key={idx}
+          className="mx-0.5 inline-block rounded-md bg-sky-100 px-1.5 py-0.5 font-extrabold text-sky-800 ring-1 ring-sky-200"
+        >
+          ATAU
+        </span>
+      );
+    }
+    if (part === "BUKAN") {
+      return (
+        <span
+          key={idx}
+          className="mx-0.5 inline-block rounded-md bg-rose-100 px-1.5 py-0.5 font-extrabold text-rose-800 ring-1 ring-rose-200"
+        >
+          BUKAN
+        </span>
+      );
+    }
+    if (part === "JIKA" || part === "MAKA") {
+      return (
+        <span
+          key={idx}
+          className="mx-0.5 inline-block rounded-md bg-amber-100 px-1.5 py-0.5 font-extrabold text-amber-900 ring-1 ring-amber-200"
+        >
+          {part}
+        </span>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
+
 export function PlayLab({
   initialLevel,
   progress,
@@ -84,11 +136,12 @@ export function PlayLab({
   onChangeZone,
   onOpenParentReport,
 }: PlayLabProps) {
-  const [activeZone, setActiveZoneState] = useState<LevelId>(progress.activeZone || initialLevel);
-  const [openQuestionIdx, setOpenQuestionIdx] = useState<number | null>(null);
+  const [visibleZone, setVisibleZone] = useState<LevelId>(progress.activeZone || initialLevel || 1);
+  const [openMissionId, setOpenMissionId] = useState<string | null>(null);
   const [selectedChoiceId, setSelectedChoiceId] = useState<string | null>(null);
   const [answerStatus, setAnswerStatus] = useState<"idle" | "correct" | "wrong">("idle");
   const [wrongAttemptsInRun, setWrongAttemptsInRun] = useState(0);
+  const [showHint, setShowHint] = useState(false);
   const [lockedToast, setLockedToast] = useState<string | null>(null);
   const [soundMuted, setSoundMuted] = useState<boolean>(() => {
     try {
@@ -102,85 +155,115 @@ export function PlayLab({
     key: 0,
     label: "",
   });
-  const [debugCoord, setDebugCoord] = useState<{ x: number; y: number } | null>(null);
 
-  const nodeRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const nodeRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const zoneRefs = useRef<Record<LevelId, HTMLElement | null>>({ 1: null, 2: null, 3: null });
   const modalBodyRef = useRef<HTMLDivElement | null>(null);
+  const hasAutoScrolledOnMount = useRef(false);
 
-  useEffect(() => {
-    setActiveZoneState(progress.activeZone || initialLevel);
-  }, [initialLevel, progress.activeZone]);
+  // Ordered questions per zone
+  const z1Questions = useMemo(() => getQuestionsByLevel(1), []);
+  const z2Questions = useMemo(() => getQuestionsByLevel(2), []);
+  const z3Questions = useMemo(() => getQuestionsByLevel(3), []);
 
-  useEffect(() => {
-    if (openQuestionIdx === null) return;
+  // Continuous world progression order: Zona 1 -> Zona 2 -> Zona 3
+  const worldMissions = useMemo(
+    () => [...z1Questions, ...z2Questions, ...z3Questions],
+    [z1Questions, z2Questions, z3Questions],
+  );
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+  const isMissionCompleted = (q: LogicQuestion) =>
+    progress.levels[q.level].solvedIds.includes(q.id);
 
-    if (modalBodyRef.current) {
-      modalBodyRef.current.scrollTop = 0;
-    }
-
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [openQuestionIdx]);
-
-  const zone = ZONES[activeZone];
-  const levelQuestions = useMemo(() => getQuestionsByLevel(activeZone), [activeZone]);
-  const currentLevelProgress = progress.levels[activeZone];
-  const solvedCount = currentLevelProgress.solvedIds.length;
-  const totalCount = levelQuestions.length;
-
-  const accuracyPct =
-    currentLevelProgress.attempts > 0
-      ? Math.round((currentLevelProgress.correctAttempts / currentLevelProgress.attempts) * 100)
-      : 100;
-
-  const isNodeCompleted = (missionId: string) => currentLevelProgress.solvedIds.includes(missionId);
-
-  const isNodeUnlocked = (idx: number): boolean => {
-    if (idx === 0) return true;
-    const current = levelQuestions[idx];
-    const prev = levelQuestions[idx - 1];
-    if (!current || !prev) return false;
-    return isNodeCompleted(current.id) || isNodeCompleted(prev.id);
+  const isMissionUnlocked = (worldIdx: number): boolean => {
+    if (worldIdx === 0) return true;
+    const curr = worldMissions[worldIdx];
+    const prev = worldMissions[worldIdx - 1];
+    if (!curr || !prev) return false;
+    return isMissionCompleted(curr) || isMissionCompleted(prev);
   };
 
-  // Determine active node:
-  // 1) If user just completed a mission (lastCompletedId), prioritize the next unlocked unsolved node
-  // 2) Otherwise, pick the earliest unlocked unsolved node
-  // 3) Fallback to last node if all unlocked/unsolved are done
-  const activeNodeIdx = useMemo(() => {
-    const lastId = progress.lastCompletedIds?.[activeZone];
-    if (lastId) {
-      const lastIdx = levelQuestions.findIndex((q) => q.id === lastId);
-      if (lastIdx !== -1 && lastIdx + 1 < levelQuestions.length) {
+  // Active node across the continuous world
+  const activeWorldIdx = useMemo(() => {
+    // Check most recently completed mission across zones
+    const lastIds = Object.values(progress.lastCompletedIds ?? {}).filter(
+      (id): id is string => typeof id === "string",
+    );
+    for (let i = lastIds.length - 1; i >= 0; i--) {
+      const lastIdx = worldMissions.findIndex((q) => q.id === lastIds[i]);
+      if (lastIdx !== -1 && lastIdx + 1 < worldMissions.length) {
         const nextIdx = lastIdx + 1;
-        const nextQ = levelQuestions[nextIdx];
-        if (nextQ && isNodeUnlocked(nextIdx) && !isNodeCompleted(nextQ.id)) {
+        if (isMissionUnlocked(nextIdx) && !isMissionCompleted(worldMissions[nextIdx])) {
           return nextIdx;
         }
       }
     }
 
-    const earliestUnlockedUnsolved = levelQuestions.findIndex(
-      (q, idx) => isNodeUnlocked(idx) && !isNodeCompleted(q.id),
+    const earliest = worldMissions.findIndex(
+      (q, idx) => isMissionUnlocked(idx) && !isMissionCompleted(q),
     );
-    return earliestUnlockedUnsolved === -1
-      ? Math.max(0, levelQuestions.length - 1)
-      : earliestUnlockedUnsolved;
-  }, [levelQuestions, currentLevelProgress.solvedIds, progress.lastCompletedIds, activeZone]);
+    return earliest === -1 ? Math.max(0, worldMissions.length - 1) : earliest;
+  }, [worldMissions, progress.levels, progress.lastCompletedIds]);
 
-  const roadPathD = useMemo(
-    () =>
-      buildSmoothRoadPath(
-        zone.nodes.map((n) => ({ xPct: n.xPct, yPct: n.yPct })),
-        400,
-        zone.svgHeight,
-      ),
-    [zone.nodes, zone.svgHeight],
+  const totalSolvedWorld = useMemo(
+    () => worldMissions.filter((q) => isMissionCompleted(q)).length,
+    [worldMissions, progress.levels],
   );
+
+  // IntersectionObserver to track visible zone while scrolling
+  useEffect(() => {
+    const observers: IntersectionObserver[] = [];
+    ([1, 2, 3] as LevelId[]).forEach((zId) => {
+      const el = zoneRefs.current[zId];
+      if (!el) return;
+      const obs = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              setVisibleZone(zId);
+              onChangeZone?.(zId);
+            }
+          }
+        },
+        { rootMargin: "-35% 0px -35% 0px", threshold: 0.05 },
+      );
+      obs.observe(el);
+      observers.push(obs);
+    });
+    return () => observers.forEach((o) => o.disconnect());
+  }, [onChangeZone]);
+
+  // Initial scroll on mount: jump to active node (or requested initialLevel if 2 or 3)
+  useEffect(() => {
+    if (hasAutoScrolledOnMount.current) return;
+    hasAutoScrolledOnMount.current = true;
+
+    const timer = window.setTimeout(() => {
+      if (initialLevel === 2 || initialLevel === 3) {
+        zoneRefs.current[initialLevel]?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        const activeQ = worldMissions[activeWorldIdx];
+        if (activeQ) {
+          nodeRefs.current[activeQ.id]?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }
+    }, 180);
+
+    return () => window.clearTimeout(timer);
+  }, [initialLevel, activeWorldIdx, worldMissions]);
+
+  // Lock body scroll when modal is open
+  useEffect(() => {
+    if (!openMissionId) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    if (modalBodyRef.current) {
+      modalBodyRef.current.scrollTop = 0;
+    }
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [openMissionId]);
 
   const toggleMute = () => {
     setSoundMuted((prev) => {
@@ -194,15 +277,14 @@ export function PlayLab({
     });
   };
 
-  const handleSelectZone = (lvl: LevelId) => {
+  const handleJumpToZone = (zId: LevelId) => {
     playNodeClickSound(soundMuted);
-    setActiveZoneState(lvl);
-    onChangeZone?.(lvl);
-    setOpenQuestionIdx(null);
-    setLockedToast(null);
+    setVisibleZone(zId);
+    onChangeZone?.(zId);
+    zoneRefs.current[zId]?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const handleNodeClick = (idx: number, isLocked: boolean) => {
+  const handleNodeClick = (q: LogicQuestion, isLocked: boolean) => {
     if (isLocked) {
       playLockedSound(soundMuted);
       setLockedToast("Selesaikan misi sebelumnya dulu ya!");
@@ -215,64 +297,83 @@ export function PlayLab({
     }
 
     playNodeClickSound(soundMuted);
-    setOpenQuestionIdx(idx);
+    setOpenMissionId(q.id);
     setSelectedChoiceId(null);
     setAnswerStatus("idle");
     setWrongAttemptsInRun(0);
+    setShowHint(false);
   };
 
-  const currentQuestion =
-    openQuestionIdx !== null ? (levelQuestions[openQuestionIdx] ?? null) : null;
+  const currentQuestion = useMemo(
+    () => (openMissionId ? (worldMissions.find((q) => q.id === openMissionId) ?? null) : null),
+    [openMissionId, worldMissions],
+  );
 
-  const handleSubmitChoice = (choice: ChoiceOption) => {
+  const currentMissionZone = currentQuestion ? ZONES[currentQuestion.level] : ZONES[visibleZone];
+  const currentMissionIsBoss = useMemo(() => {
+    if (!currentQuestion) return false;
+    const lvlList = getQuestionsByLevel(currentQuestion.level);
+    const idx = lvlList.findIndex((q) => q.id === currentQuestion.id);
+    return Boolean(ZONES[currentQuestion.level].nodes[idx]?.isBoss);
+  }, [currentQuestion]);
+
+  const handleSelectChoice = (choice: ChoiceOption) => {
     if (!currentQuestion || answerStatus === "correct") return;
-
-    const isCorrect = choice.id === currentQuestion.correctChoiceId;
     setSelectedChoiceId(choice.id);
+    if (answerStatus === "wrong") setAnswerStatus("idle");
+  };
+
+  const handleCheckStandardAnswer = () => {
+    if (!currentQuestion || !selectedChoiceId || answerStatus === "correct") return;
+    const isCorrect = selectedChoiceId === currentQuestion.correctChoiceId;
     setAnswerStatus(isCorrect ? "correct" : "wrong");
 
     if (isCorrect) {
-      onRecordAnswer(activeZone, currentQuestion.id, true, wrongAttemptsInRun);
+      playNodeClickSound(soundMuted);
+      onRecordAnswer(currentQuestion.level, currentQuestion.id, true, wrongAttemptsInRun);
     } else {
+      playLockedSound(soundMuted);
       setWrongAttemptsInRun((c) => c + 1);
-      onRecordAnswer(activeZone, currentQuestion.id, false, wrongAttemptsInRun);
+      onRecordAnswer(currentQuestion.level, currentQuestion.id, false, wrongAttemptsInRun);
     }
   };
 
   const handleRetryQuestion = () => {
-    onRecordRetry(activeZone);
+    if (!currentQuestion) return;
+    onRecordRetry(currentQuestion.level);
     setSelectedChoiceId(null);
     setAnswerStatus("idle");
   };
 
   const handleFinishMission = () => {
-    if (openQuestionIdx === null) return;
-    const isBossNode = zone.nodes[openQuestionIdx]?.isBoss;
+    if (!currentQuestion) return;
+    const worldIdx = worldMissions.findIndex((q) => q.id === currentQuestion.id);
+    const nextWorldIdx = Math.min(worldIdx + 1, worldMissions.length - 1);
+    const nextMission = worldMissions[nextWorldIdx];
     const earnedStars = wrongAttemptsInRun <= 0 ? 3 : wrongAttemptsInRun === 1 ? 2 : 1;
 
-    // Close modal first, then smoothly scroll to the next node after 150ms
-    const nextIdx = Math.min(openQuestionIdx + 1, levelQuestions.length - 1);
-    setOpenQuestionIdx(null);
+    setOpenMissionId(null);
     setSelectedChoiceId(null);
     setAnswerStatus("idle");
 
-    playWinSound(soundMuted, isBossNode);
+    playWinSound(soundMuted, currentMissionIsBoss);
     setRewardBurst((prev) => ({
       active: true,
       key: prev.key + 1,
-      label: isBossNode
-        ? `Boss Tuntas! Lencana ${zone.badgeName} Terbuka!`
+      label: currentMissionIsBoss
+        ? `Boss Tuntas! Lencana ${currentMissionZone.badgeName} Terbuka!`
         : `Misi Selesai! +${earnedStars} Bintang Peta`,
     }));
 
-    window.setTimeout(() => {
-      nodeRefs.current[nextIdx]?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 150);
+    if (nextMission) {
+      window.setTimeout(() => {
+        nodeRefs.current[nextMission.id]?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 150);
+    }
   };
 
   const renderChoiceVisual = (choice: ChoiceOption) => {
     if (!choice.codeItemIds || choice.codeItemIds.length === 0) return null;
-
     return (
       <div className="mb-2 flex items-center justify-center gap-1.5">
         {choice.codeItemIds.map((itemId, idx) => {
@@ -295,10 +396,173 @@ export function PlayLab({
     );
   };
 
-  const activeMascotMeta = zone.nodes[activeNodeIdx] ?? zone.nodes[0];
+  // Helper to render a mission node at (xPct, yPct)
+  const renderMissionNode = (q: LogicQuestion, localIdx: number, zoneId: LevelId) => {
+    const zoneCfg = ZONES[zoneId];
+    const nodeMeta = zoneCfg.nodes[localIdx] ?? {
+      shortTitle: q.categoryTag,
+      xPct: 50,
+      yPct: 50,
+    };
+    const worldIdx = worldMissions.findIndex((m) => m.id === q.id);
+    const isSolved = isMissionCompleted(q);
+    const isUnlocked = isMissionUnlocked(worldIdx);
+    const isActive = worldIdx === activeWorldIdx && !isSolved;
+    const isLocked = !isUnlocked;
+    const isBoss = Boolean(nodeMeta.isBoss);
+    const starsForNode = isSolved ? (progress.nodeStars[q.id] ?? 3) : 0;
+    const nodeNumber = String(localIdx + 1).padStart(2, "0");
+
+    return (
+      <div
+        key={q.id}
+        style={{
+          left: `${nodeMeta.xPct}%`,
+          top: `${nodeMeta.yPct}%`,
+        }}
+        className={`absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center ${
+          isActive ? "z-20" : "z-10 hover:z-30"
+        }`}
+      >
+        {/* Mascot placed beside active node without covering LANJUT! */}
+        {isActive && (
+          <div
+            className={`pointer-events-none absolute top-0 z-20 flex -translate-y-1/2 flex-col items-center ${
+              nodeMeta.xPct > 55 ? "right-full mr-2" : "left-full ml-2"
+            }`}
+          >
+            <div className="animate-float">
+              <SagaMascot />
+            </div>
+            <span className="-mt-1 h-2 w-8 rounded-full bg-slate-900/20 blur-[2px]" />
+          </div>
+        )}
+
+        {/* Floating LANJUT! pill */}
+        {isActive && (
+          <span className="animate-float mb-1 rounded-full bg-orange-600 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider text-white shadow-md ring-2 ring-white">
+            LANJUT!
+          </span>
+        )}
+
+        {/* 3 Floating Golden Stars (no dark capsule) */}
+        {isSolved && (
+          <div className="mb-0.5 flex items-end gap-0.5 drop-shadow-[0_2px_3px_rgba(0,0,0,0.45)]">
+            {[1, 2, 3].map((starIdx) => (
+              <Star
+                key={starIdx}
+                className={`size-3.5 ${
+                  starIdx === 1
+                    ? "-rotate-12 translate-y-1"
+                    : starIdx === 2
+                      ? "size-4 -translate-y-0.5"
+                      : "rotate-12 translate-y-1"
+                } ${
+                  starIdx <= starsForNode
+                    ? "fill-amber-400 text-amber-500"
+                    : "fill-slate-300/60 text-slate-400/70"
+                }`}
+              />
+            ))}
+          </div>
+        )}
+
+        <div className="relative flex items-center justify-center">
+          {/* Soft ripple glow behind active node */}
+          {isActive && (
+            <span
+              aria-hidden="true"
+              className="animate-ripple-glow pointer-events-none absolute -inset-2.5 rounded-full bg-amber-400/60"
+            />
+          )}
+
+          <button
+            ref={(el) => {
+              nodeRefs.current[q.id] = el;
+            }}
+            type="button"
+            onClick={() => handleNodeClick(q, isLocked)}
+            title={
+              isLocked
+                ? "Selesaikan misi sebelumnya dulu ya!"
+                : `${nodeNumber} • ${nodeMeta.shortTitle}`
+            }
+            className={`group relative z-20 flex min-h-[52px] min-w-[52px] cursor-pointer scroll-mt-28 scroll-mb-28 items-center justify-center overflow-hidden rounded-full border-b-[5px] font-display font-extrabold shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:scale-110 active:translate-y-1 active:scale-95 active:border-b-2 ${
+              isBoss ? "size-[60px] sm:size-[74px]" : "size-[54px] sm:size-15"
+            } ${
+              isLocked
+                ? "cursor-not-allowed border-b-slate-500 bg-gradient-to-b from-slate-200 to-slate-300 text-slate-500 opacity-90 ring-4 ring-white/80"
+                : isActive
+                  ? "border-b-orange-700 bg-gradient-to-b from-orange-400 to-amber-500 text-white shadow-xl ring-4 ring-orange-200"
+                  : isBoss
+                    ? "border-b-amber-700 bg-gradient-to-b from-amber-300 to-amber-500 text-amber-950 ring-4 ring-amber-100"
+                    : "border-b-emerald-700 bg-gradient-to-b from-emerald-400 to-emerald-600 text-white ring-4 ring-white"
+            }`}
+          >
+            {/* Glossy glass highlight */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1 left-1/2 h-3 w-3/4 -translate-x-1/2 rounded-full bg-white/45 blur-[0.5px]"
+            />
+
+            {isBoss && !isLocked && (
+              <span
+                aria-hidden="true"
+                className="animate-boss-shimmer pointer-events-none absolute -inset-y-4 left-0 w-6 bg-white/50 blur-[1px]"
+              />
+            )}
+
+            {isLocked ? (
+              <div className="relative z-10 flex flex-col items-center">
+                <Lock className="size-4 sm:size-5" />
+                <span className="text-[10px] font-bold">{nodeNumber}</span>
+              </div>
+            ) : isBoss ? (
+              <div className="relative z-10 flex flex-col items-center">
+                <Crown className="size-5 sm:size-6" />
+                <span className="text-[10px] font-extrabold">BOSS</span>
+              </div>
+            ) : (
+              <div className="relative z-10 flex flex-col items-center">
+                <span className="text-base leading-none sm:text-lg">{nodeNumber}</span>
+                {isSolved && <Check className="mt-0.5 size-3.5 stroke-[3]" />}
+              </div>
+            )}
+          </button>
+        </div>
+
+        <span className="mt-1 whitespace-nowrap rounded-full bg-white/95 px-2 py-0.5 text-center text-[10px] leading-tight font-bold text-slate-800 shadow-sm ring-1 ring-slate-200/70 backdrop-blur-sm sm:px-2.5 sm:text-[10.5px]">
+          {nodeMeta.shortTitle}
+        </span>
+      </div>
+    );
+  };
+
+  const visibleZoneCfg = ZONES[visibleZone];
+  const z2RoadPath = useMemo(
+    () =>
+      buildSmoothRoadPath(
+        ZONES[2].nodes.map((n) => ({ xPct: n.xPct, yPct: n.yPct })),
+        400,
+        ZONES[2].svgHeight,
+      ),
+    [],
+  );
+  const z3RoadPath = useMemo(
+    () =>
+      buildSmoothRoadPath(
+        ZONES[3].nodes.map((n) => ({ xPct: n.xPct, yPct: n.yPct })),
+        400,
+        ZONES[3].svgHeight,
+      ),
+    [],
+  );
 
   return (
-    <div className="space-y-3 pb-8 sm:space-y-3.5 sm:pb-10">
+    <div className="space-y-3 pb-24 sm:space-y-4 sm:pb-12">
+      {/* Single World Atmosphere Three.js Canvas (hidden while modal is open to obey max 1 WebGL canvas) */}
+      {!openMissionId && <WorldAtmosphere3D visibleZone={visibleZone} />}
+
       {/* 3D REWARD STAR OVERLAY */}
       <RewardStar3D
         key={rewardBurst.key}
@@ -320,183 +584,107 @@ export function PlayLab({
         </div>
       )}
 
-      {/* FLOATING ZONE HEADER (scrolls naturally on mobile, sticky on sm+ desktop) */}
-      <header className="rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-md backdrop-blur-md sm:sticky sm:top-[68px] sm:z-30 sm:p-4">
-        <div className="flex flex-wrap items-start justify-between gap-2.5 sm:gap-3">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      {/* STICKY WORLD PROGRESS HEADER */}
+      <header className="sticky top-[56px] z-30 rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-md backdrop-blur-md sm:top-[68px] sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <span
-                className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-extrabold tracking-wide sm:px-3 sm:text-[11px] ${zone.pillBg} ${zone.pillText}`}
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold tracking-wide sm:text-[11px] ${visibleZoneCfg.pillBg} ${visibleZoneCfg.pillText}`}
               >
-                {zone.badgePill}
+                <Compass className="size-3" />
+                {visibleZoneCfg.badgePill}
               </span>
-              <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700 sm:px-2.5 sm:text-[11px]">
-                {zone.targetLabel}
-                {currentLevelProgress.attempts > 0 ? ` (${accuracyPct}%)` : ""}
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-700 ring-1 ring-emerald-200 sm:text-[11px]">
+                <CheckCircle2 className="size-3" />
+                {totalSolvedWorld}/{worldMissions.length} Misi
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-800 ring-1 ring-amber-200 sm:text-[11px]">
+                <Star className="size-3 fill-amber-400 text-amber-500" />
+                {progress.stars}
               </span>
             </div>
-            <h1 className="text-lg font-extrabold text-slate-900 sm:text-2xl">{zone.title}</h1>
-            <p className="text-xs leading-snug text-slate-600 sm:text-sm">{zone.subtitle}</p>
+            <h1 className="truncate text-base font-extrabold text-slate-900 sm:text-xl">
+              {visibleZoneCfg.title}
+            </h1>
           </div>
 
-          {/* Right Progress Pills + Sound Toggle */}
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-700 ring-1 ring-emerald-200 sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs">
-              <CheckCircle2 className="size-3.5" />
-              <span>
-                {solvedCount}/{totalCount} Tuntas
-              </span>
-            </span>
-
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-800 ring-1 ring-amber-200 sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs">
-              <Star className="size-3.5 fill-amber-400 text-amber-500" />
-              <span>{progress.stars}</span>
-            </span>
+          {/* Quick-Jump Buttons (Z1, Z2, Z3) + Mute */}
+          <div className="flex items-center gap-1.5">
+            {([1, 2, 3] as LevelId[]).map((zId) => (
+              <button
+                key={zId}
+                type="button"
+                onClick={() => handleJumpToZone(zId)}
+                className={`min-h-[36px] cursor-pointer rounded-xl px-2.5 py-1 text-xs font-extrabold transition-all sm:px-3 ${
+                  visibleZone === zId
+                    ? ZONES[zId].tabActiveClass
+                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                }`}
+              >
+                Z{zId}
+              </button>
+            ))}
 
             <button
               type="button"
               onClick={toggleMute}
               title={soundMuted ? "Nyalakan efek suara" : "Matikan efek suara"}
               aria-label={soundMuted ? "Nyalakan efek suara" : "Matikan efek suara"}
-              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100"
+              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100"
             >
               {soundMuted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
             </button>
           </div>
         </div>
-
-        {/* QUICK ZONE SWITCHER TABS */}
-        <div className="mt-3 grid grid-cols-3 gap-1.5 sm:mt-3.5 sm:gap-2">
-          {LEVELS.map((lvl) => {
-            const z = ZONES[lvl.id];
-            const isSelected = activeZone === lvl.id;
-            const isCompleted = progress.levels[lvl.id].completed;
-            return (
-              <button
-                key={lvl.id}
-                type="button"
-                onClick={() => handleSelectZone(lvl.id)}
-                className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold transition-all duration-200 sm:text-sm ${
-                  isSelected
-                    ? z.tabActiveClass
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
-                }`}
-              >
-                <span aria-hidden="true">{z.badgeEmoji}</span>
-                <span className="truncate">Zona {lvl.id}</span>
-                {isCompleted && (
-                  <CheckCircle2
-                    className={`size-3.5 shrink-0 ${isSelected ? "text-white" : "text-emerald-600"}`}
-                  />
-                )}
-              </button>
-            );
-          })}
-        </div>
       </header>
 
-      {/* SAGA MAP WORLD */}
-      <section
-        className={
-          activeZone === 1
-            ? "relative w-full overflow-hidden rounded-2xl shadow-xl sm:rounded-3xl"
-            : `relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-b ${zone.bgGradient} px-2 py-5 shadow-inner sm:rounded-3xl sm:px-8 sm:py-8`
-        }
-      >
-        {activeZone === 1 ? (
-          <>
-            {/* Ambient full-width blurred backdrop */}
-            <img
-              src="/maps/zona1-taman.jpg.webp"
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full scale-105 select-none object-cover blur-md brightness-95 saturate-110"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-emerald-950/10 via-transparent to-emerald-950/20"
-            />
-            {/* Floating garden pollen / light particles across full card width */}
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-              {GARDEN_PARTICLES.map((p, i) => (
-                <span
-                  key={i}
-                  style={
-                    {
-                      left: p.left,
-                      top: p.top,
-                      width: `${p.size}px`,
-                      height: `${p.size}px`,
-                      animationDelay: p.delay,
-                      "--dur": p.dur,
-                    } as React.CSSProperties
-                  }
-                  className="animate-float-particle absolute rounded-full bg-amber-100/80 shadow-[0_0_8px_rgba(254,243,199,0.9)]"
-                />
-              ))}
-            </div>
-          </>
-        ) : (
-          <SagaBackground zoneId={activeZone} />
-        )}
-
-        {/* Synchronized Responsive Map Canvas */}
-        <div
-          style={activeZone === 1 ? undefined : { aspectRatio: `400 / ${zone.svgHeight}` }}
-          onClick={(e) => {
-            if (!DEBUG_SHOW_COORDS) return;
-            const rect = e.currentTarget.getBoundingClientRect();
-            const x = Math.round(((e.clientX - rect.left) / rect.width) * 100);
-            const y = Math.round(((e.clientY - rect.top) / rect.height) * 100);
-            setDebugCoord({ x, y });
+      {/* CONTINUOUS VERTICAL WORLD MAP (Top: Zona 3 -> Middle: Zona 2 -> Bottom: Zona 1) */}
+      <div className="relative overflow-hidden rounded-3xl border border-slate-200 shadow-2xl">
+        {/* ==================== ZONA 3 • KOTA GALAKSI (TOP) ==================== */}
+        <section
+          ref={(el) => {
+            zoneRefs.current[3] = el;
           }}
-          className={
-            activeZone === 1
-              ? "relative mx-auto aspect-[9/16] w-full max-w-[540px] sm:max-w-[580px] lg:max-w-[640px]"
-              : "relative mx-auto w-full max-w-[500px]"
-          }
+          aria-label="Zona 3 Kota Galaksi"
+          className="relative scroll-mt-28 overflow-hidden bg-gradient-to-b from-indigo-100 via-violet-100/90 to-purple-100/80 px-2 py-8 sm:px-8 sm:py-10"
         >
-          {DEBUG_SHOW_COORDS && debugCoord && (
-            <div className="pointer-events-none absolute top-3 left-3 z-30 rounded-full bg-slate-900/90 px-3 py-1 font-mono text-xs font-bold text-amber-300 shadow">
-              x: {debugCoord.x}, y: {debugCoord.y}
-            </div>
-          )}
+          <SagaBackground zoneId={3} />
 
-          {activeZone === 1 ? (
-            <img
-              src="/maps/zona1-taman.jpg.webp"
-              alt="Peta Zona 1 Taman Hijau"
-              className="pointer-events-none h-full w-full select-none object-cover [mask-image:linear-gradient(to_right,transparent_0%,black_15%,black_85%,transparent_100%)]"
-            />
-          ) : (
-            /* Winding S-Curve Road SVG for Zona 2 & Zona 3 */
+          <div className="relative z-10 mb-3 flex justify-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-4 py-1 text-xs font-extrabold text-indigo-800 shadow-sm ring-1 ring-indigo-200">
+              {ZONES[3].badgeEmoji} {ZONES[3].badgePill}
+            </span>
+          </div>
+
+          <div
+            style={{ aspectRatio: `400 / ${ZONES[3].svgHeight}` }}
+            className="relative mx-auto w-full max-w-[500px]"
+          >
             <svg
-              viewBox={`0 0 400 ${zone.svgHeight}`}
+              viewBox={`0 0 400 ${ZONES[3].svgHeight}`}
               className="pointer-events-none absolute inset-0 h-full w-full"
               aria-hidden="true"
             >
-              {/* Outer dark border */}
               <path
-                d={roadPathD}
+                d={z3RoadPath}
                 fill="none"
-                stroke={zone.roadOuterColor}
+                stroke={ZONES[3].roadOuterColor}
                 strokeWidth={44}
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 opacity={0.9}
               />
-              {/* Main bright road */}
               <path
-                d={roadPathD}
+                d={z3RoadPath}
                 fill="none"
-                stroke={zone.roadInnerColor}
+                stroke={ZONES[3].roadInnerColor}
                 strokeWidth={34}
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
-              {/* White dashed center line */}
               <path
-                d={roadPathD}
+                d={z3RoadPath}
                 fill="none"
                 stroke="rgba(255,255,255,0.88)"
                 strokeWidth={4}
@@ -504,193 +692,170 @@ export function PlayLab({
                 strokeLinecap="round"
               />
             </svg>
-          )}
 
-          {/* Moving Mascot Character cleanly beside active node (never overlapping LANJUT!) */}
-          <div
-            style={{
-              left: `${activeMascotMeta.xPct}%`,
-              top: `${activeMascotMeta.yPct}%`,
+            {z3Questions.map((q, idx) => renderMissionNode(q, idx, 3))}
+          </div>
+        </section>
+
+        {/* Smooth Mist Transition: Zona 3 -> Zona 2 */}
+        <div
+          aria-hidden="true"
+          className="h-14 bg-gradient-to-b from-purple-100/90 via-white/80 to-sky-100/90"
+        />
+
+        {/* ==================== ZONA 2 • LEMBAH BIRU (MIDDLE) ==================== */}
+        <section
+          ref={(el) => {
+            zoneRefs.current[2] = el;
+          }}
+          aria-label="Zona 2 Lembah Biru"
+          className="relative scroll-mt-28 overflow-hidden bg-gradient-to-b from-sky-100/90 via-cyan-50/90 to-blue-100/80 px-2 py-8 sm:px-8 sm:py-10"
+        >
+          {/* Optional Zona 2 illustration image with safe fallback to SVG background */}
+          <img
+            src="/maps/zona2-lembah.jpg"
+            alt=""
+            aria-hidden="true"
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
             }}
-            className={`pointer-events-none absolute z-20 flex -translate-y-[65%] flex-col items-center transition-all duration-700 ease-out ${
-              activeMascotMeta.xPct > 55 ? "-translate-x-[170%]" : "translate-x-[70%]"
-            }`}
+            className="pointer-events-none absolute inset-0 h-full w-full scale-105 select-none object-cover opacity-35 blur-[2px]"
+          />
+          <SagaBackground zoneId={2} />
+
+          <div className="relative z-10 mb-3 flex justify-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-4 py-1 text-xs font-extrabold text-sky-800 shadow-sm ring-1 ring-sky-200">
+              {ZONES[2].badgeEmoji} {ZONES[2].badgePill}
+            </span>
+          </div>
+
+          <div
+            style={{ aspectRatio: `400 / ${ZONES[2].svgHeight}` }}
+            className="relative mx-auto w-full max-w-[500px]"
           >
-            <div className="animate-float">
-              <SagaMascot />
-            </div>
-            {/* Soft oval shadow beneath mascot */}
-            <span className="-mt-1 h-2 w-8 rounded-full bg-emerald-950/25 blur-[2px]" />
+            <svg
+              viewBox={`0 0 400 ${ZONES[2].svgHeight}`}
+              className="pointer-events-none absolute inset-0 h-full w-full"
+              aria-hidden="true"
+            >
+              <path
+                d={z2RoadPath}
+                fill="none"
+                stroke={ZONES[2].roadOuterColor}
+                strokeWidth={44}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                opacity={0.9}
+              />
+              <path
+                d={z2RoadPath}
+                fill="none"
+                stroke={ZONES[2].roadInnerColor}
+                strokeWidth={34}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d={z2RoadPath}
+                fill="none"
+                stroke="rgba(255,255,255,0.88)"
+                strokeWidth={4}
+                strokeDasharray="12 14"
+                strokeLinecap="round"
+              />
+            </svg>
+
+            {z2Questions.map((q, idx) => renderMissionNode(q, idx, 2))}
+          </div>
+        </section>
+
+        {/* Smooth Mist Transition: Zona 2 -> Zona 1 */}
+        <div
+          aria-hidden="true"
+          className="h-14 bg-gradient-to-b from-blue-100/90 via-emerald-50/80 to-emerald-800/35"
+        />
+
+        {/* ==================== ZONA 1 • TAMAN HIJAU (BOTTOM) ==================== */}
+        <section
+          ref={(el) => {
+            zoneRefs.current[1] = el;
+          }}
+          aria-label="Zona 1 Taman Hijau"
+          className="relative w-full scroll-mt-28 overflow-hidden"
+        >
+          {/* Ambient full-width blurred backdrop */}
+          <img
+            src="/maps/zona1-taman.jpg.webp"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full scale-105 select-none object-cover blur-md brightness-95 saturate-110"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-emerald-950/10 via-transparent to-emerald-950/20"
+          />
+          {/* Floating garden pollen particles */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+            {GARDEN_PARTICLES.map((p, i) => (
+              <span
+                key={i}
+                style={
+                  {
+                    left: p.left,
+                    top: p.top,
+                    width: `${p.size}px`,
+                    height: `${p.size}px`,
+                    animationDelay: p.delay,
+                    "--dur": p.dur,
+                  } as React.CSSProperties
+                }
+                className="animate-float-particle absolute rounded-full bg-amber-100/80 shadow-[0_0_8px_rgba(254,243,199,0.9)]"
+              />
+            ))}
           </div>
 
-          {/* Mission Nodes */}
-          {levelQuestions.map((q, idx) => {
-            const nodeMeta = zone.nodes[idx] ?? {
-              shortTitle: q.categoryTag,
-              xPct: 50,
-              yPct: 50,
-            };
-            const isSolved = isNodeCompleted(q.id);
-            const isUnlocked = isNodeUnlocked(idx);
-            const isActive = idx === activeNodeIdx && !isSolved;
-            const isLocked = !isUnlocked;
-            const isBoss = Boolean(nodeMeta.isBoss);
-            const starsForNode = isSolved ? (progress.nodeStars[q.id] ?? 3) : 0;
-            const nodeNumber = String(idx + 1).padStart(2, "0");
+          <div className="relative z-10 pt-4 flex justify-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-4 py-1 text-xs font-extrabold text-emerald-800 shadow-sm ring-1 ring-emerald-200">
+              {ZONES[1].badgeEmoji} {ZONES[1].badgePill}
+            </span>
+          </div>
 
-            return (
-              <div
-                key={q.id}
-                style={{
-                  left: `${nodeMeta.xPct}%`,
-                  top: `${nodeMeta.yPct}%`,
-                }}
-                className={`absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center ${
-                  isActive ? "z-20" : "z-10 hover:z-30"
-                }`}
-              >
-                {/* Floating "LANJUT!" pill for active node */}
-                {isActive && (
-                  <span className="animate-float mb-1 rounded-full bg-orange-600 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider text-white shadow-md ring-2 ring-white">
-                    LANJUT!
-                  </span>
-                )}
+          {/* Synchronized 9:16 Map Canvas */}
+          <div className="relative mx-auto aspect-[9/16] w-full max-w-[540px] sm:max-w-[580px] lg:max-w-[640px]">
+            <img
+              src="/maps/zona1-taman.jpg.webp"
+              alt="Peta Zona 1 Taman Hijau"
+              className="pointer-events-none h-full w-full select-none object-cover [mask-image:linear-gradient(to_right,transparent_0%,black_15%,black_85%,transparent_100%)]"
+            />
 
-                {/* 1-3 Golden Stars curved cleanly along top edge (no dark capsule) */}
-                {isSolved && (
-                  <div className="mb-0.5 flex items-end gap-0.5 drop-shadow-[0_2px_3px_rgba(0,0,0,0.45)]">
-                    {[1, 2, 3].map((starIdx) => (
-                      <Star
-                        key={starIdx}
-                        className={`size-3.5 ${
-                          starIdx === 1
-                            ? "-rotate-12 translate-y-1"
-                            : starIdx === 2
-                              ? "size-4 -translate-y-0.5"
-                              : "rotate-12 translate-y-1"
-                        } ${
-                          starIdx <= starsForNode
-                            ? "fill-amber-400 text-amber-500"
-                            : "fill-slate-300/60 text-slate-400/70"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                )}
+            {z1Questions.map((q, idx) => renderMissionNode(q, idx, 1))}
+          </div>
+        </section>
+      </div>
 
-                <div className="relative flex items-center justify-center">
-                  {/* Soft ripple glow behind active node */}
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="animate-ripple-glow pointer-events-none absolute -inset-2.5 rounded-full bg-amber-400/60"
-                    />
-                  )}
-
-                  <button
-                    ref={(el) => {
-                      nodeRefs.current[idx] = el;
-                    }}
-                    type="button"
-                    onClick={() => handleNodeClick(idx, isLocked)}
-                    title={
-                      isLocked
-                        ? "Selesaikan misi sebelumnya dulu ya!"
-                        : `${nodeNumber} • ${nodeMeta.shortTitle}`
-                    }
-                    className={`group relative z-20 flex min-h-[52px] min-w-[52px] cursor-pointer scroll-mt-24 scroll-mb-24 items-center justify-center overflow-hidden rounded-full border-b-[5px] font-display font-extrabold shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:scale-110 active:translate-y-1 active:scale-95 active:border-b-2 ${
-                      isBoss ? "size-[60px] sm:size-[74px]" : "size-[54px] sm:size-15"
-                    } ${
-                      isLocked
-                        ? "cursor-not-allowed border-b-slate-500 bg-gradient-to-b from-slate-200 to-slate-300 text-slate-500 opacity-90 ring-4 ring-white/80"
-                        : isActive
-                          ? "border-b-orange-700 bg-gradient-to-b from-orange-400 to-amber-500 text-white shadow-xl ring-4 ring-orange-200"
-                          : isBoss
-                            ? "border-b-amber-700 bg-gradient-to-b from-amber-300 to-amber-500 text-amber-950 ring-4 ring-amber-100"
-                            : "border-b-emerald-700 bg-gradient-to-b from-emerald-400 to-emerald-600 text-white ring-4 ring-white"
-                    }`}
-                  >
-                    {/* Glossy curved glass highlight on top of 3D button */}
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute top-1 left-1/2 h-3 w-3/4 -translate-x-1/2 rounded-full bg-white/45 blur-[0.5px]"
-                    />
-
-                    {/* Boss diagonal shimmer */}
-                    {isBoss && !isLocked && (
-                      <span
-                        aria-hidden="true"
-                        className="animate-boss-shimmer pointer-events-none absolute -inset-y-4 left-0 w-6 bg-white/50 blur-[1px]"
-                      />
-                    )}
-
-                    {isLocked ? (
-                      <div className="relative z-10 flex flex-col items-center">
-                        <Lock className="size-4 sm:size-5" />
-                        <span className="text-[10px] font-bold">{nodeNumber}</span>
-                      </div>
-                    ) : isBoss ? (
-                      <div className="relative z-10 flex flex-col items-center">
-                        <Crown className="size-5 sm:size-6" />
-                        <span className="text-[10px] font-extrabold">BOSS</span>
-                      </div>
-                    ) : (
-                      <div className="relative z-10 flex flex-col items-center">
-                        <span className="text-base leading-none sm:text-lg">{nodeNumber}</span>
-                        {isSolved && <Check className="mt-0.5 size-3.5 stroke-[3]" />}
-                      </div>
-                    )}
-                  </button>
-                </div>
-
-                {/* White semi-transparent pill title below node */}
-                <span className="mt-1 whitespace-nowrap rounded-full bg-white/95 px-2 py-0.5 text-center text-[10px] leading-tight font-bold text-slate-800 shadow-sm ring-1 ring-slate-200/70 backdrop-blur-sm sm:px-2.5 sm:text-[10.5px]">
-                  {nodeMeta.shortTitle}
-                </span>
-              </div>
-            );
-          })}
+      {/* ALL-WORLD COMPLETION BANNER */}
+      {totalSolvedWorld >= worldMissions.length && (
+        <div className="mx-auto max-w-xl rounded-3xl border border-emerald-200 bg-white p-5 text-center shadow-md">
+          <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3.5 py-1 text-xs font-extrabold text-emerald-700">
+            <Award className="size-4" />
+            <span>Semua Dunia Selesai!</span>
+          </div>
+          <p className="mt-2 text-sm font-semibold text-slate-700">
+            Luar biasa! Kamu telah menaklukkan Taman Hijau, Lembah Biru, dan Kota Galaksi!
+          </p>
+          <button
+            type="button"
+            onClick={onOpenParentReport}
+            className="mt-4 inline-flex min-h-[48px] cursor-pointer items-center gap-1.5 rounded-2xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 sm:text-sm"
+          >
+            Lihat Laporan Perkembangan
+            <ChevronRight className="size-4" />
+          </button>
         </div>
-
-        {/* ZONE COMPLETION BANNER */}
-        {currentLevelProgress.completed && (
-          <div className="relative z-10 mx-4 mt-4 mb-6 max-w-xl rounded-3xl border border-emerald-200 bg-white/95 p-5 text-center shadow-md sm:mx-auto">
-            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3.5 py-1 text-xs font-extrabold text-emerald-700">
-              <Award className="size-4" />
-              <span>Lencana Terbuka: {zone.badgeName}</span>
-              <span aria-hidden="true">{zone.badgeEmoji}</span>
-            </div>
-            <p className="mt-2 text-sm font-semibold text-slate-700">
-              Semua misi di zona ini telah tuntas! Kamu boleh mengulang misi mana saja untuk meraih
-              3 bintang, atau lanjut ke zona berikutnya.
-            </p>
-            <div className="mt-4 flex flex-wrap justify-center gap-2.5">
-              {activeZone < 3 ? (
-                <button
-                  type="button"
-                  onClick={() => handleSelectZone((activeZone + 1) as LevelId)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-indigo-700 sm:text-sm"
-                >
-                  Lanjut ke Zona {activeZone + 1}
-                  <ChevronRight className="size-4" />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={onOpenParentReport}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 sm:text-sm"
-                >
-                  Lihat Laporan Perkembangan
-                  <ChevronRight className="size-4" />
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-      </section>
+      )}
 
       {/* INTERACTIVE MISSION MODAL */}
-      {currentQuestion && openQuestionIdx !== null && (
+      {currentQuestion && openMissionId !== null && (
         <div
           role="dialog"
           aria-modal="true"
@@ -702,14 +867,14 @@ export function PlayLab({
             <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 px-3.5 pt-3 pb-2.5 sm:gap-3 sm:px-7 sm:pt-5 sm:pb-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span
-                  className={`rounded-full px-3 py-1 text-xs font-extrabold ${zone.pillBg} ${zone.pillText}`}
+                  className={`rounded-full px-3 py-1 text-xs font-extrabold ${currentMissionZone.pillBg} ${currentMissionZone.pillText}`}
                 >
-                  Misi {String(openQuestionIdx + 1).padStart(2, "0")}
+                  {currentMissionZone.badgePill}
                 </span>
                 <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
                   {currentQuestion.categoryTag}
                 </span>
-                {zone.nodes[openQuestionIdx]?.isBoss && (
+                {currentMissionIsBoss && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-extrabold text-amber-800">
                     <Sparkles className="size-3.5" />
                     Misi Boss
@@ -719,7 +884,7 @@ export function PlayLab({
 
               <button
                 type="button"
-                onClick={() => setOpenQuestionIdx(null)}
+                onClick={() => setOpenMissionId(null)}
                 aria-label="Tutup misi"
                 className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200 hover:text-slate-900"
               >
@@ -732,313 +897,557 @@ export function PlayLab({
               ref={modalBodyRef}
               className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3.5 py-3 sm:space-y-5 sm:px-7 sm:py-5"
             >
+              {/* Always-available Code Table inside modal */}
+              {currentQuestion.type !== "number-road" &&
+                currentQuestion.type !== "car-word-cipher" &&
+                currentQuestion.type !== "cupcake-cipher" &&
+                currentQuestion.type !== "car-parking" &&
+                currentQuestion.type !== "twin-match" &&
+                currentQuestion.type !== "profession-path" &&
+                currentQuestion.type !== "shape-loop" &&
+                currentQuestion.type !== "line-symbol" && (
+                  <CodeTableBar
+                    showPythonKeys={currentQuestion.level === 3}
+                    enableSparkle={
+                      currentQuestion.type !== "fondasi-quiz" &&
+                      currentQuestion.type !== "fruit-scale"
+                    }
+                    items={
+                      currentQuestion.type === "school-combined" ||
+                      currentQuestion.type === "school-code-fill" ||
+                      currentQuestion.type === "school-logic-quiz"
+                        ? schoolCodeTable
+                        : currentQuestion.type === "fruit-scale"
+                          ? fruitWeightTable
+                          : undefined
+                    }
+                    title={
+                      currentQuestion.type === "school-combined" ||
+                      currentQuestion.type === "school-code-fill" ||
+                      currentQuestion.type === "school-logic-quiz"
+                        ? "Tabel Kode Alat Sekolah 1–9"
+                        : currentQuestion.type === "fruit-scale"
+                          ? "Tabel Berat Buah"
+                          : undefined
+                    }
+                  />
+                )}
 
-            {/* Always-available Code Table inside modal (hidden for number-road which has its own track cheat sheet) */}
-            {currentQuestion.type !== "number-road" && (
-              <CodeTableBar
-                showPythonKeys={activeZone === 3}
-                enableSparkle={
-                  currentQuestion.type !== "fondasi-quiz" && currentQuestion.type !== "fruit-scale"
-                }
-                items={
-                  currentQuestion.type === "school-combined" ||
-                  currentQuestion.type === "school-code-fill" ||
-                  currentQuestion.type === "school-logic-quiz"
-                    ? schoolCodeTable
-                    : currentQuestion.type === "fruit-scale"
-                      ? fruitWeightTable
-                      : undefined
-                }
-                title={
-                  currentQuestion.type === "school-combined" ||
-                  currentQuestion.type === "school-code-fill" ||
-                  currentQuestion.type === "school-logic-quiz"
-                    ? "Tabel Kode Alat Sekolah 1–9"
-                    : currentQuestion.type === "fruit-scale"
-                      ? "Tabel Berat Buah"
-                      : undefined
-                }
-              />
-            )}
-
-            {/* Question Prompt */}
-            <div className="space-y-3">
-              <h2
-                id="mission-modal-title"
-                className="text-lg font-bold leading-snug text-slate-900 sm:text-2xl"
-              >
-                {currentQuestion.prompt}
-              </h2>
-
-              {currentQuestion.contextBox && (
-                <div className="flex items-start gap-2 rounded-2xl bg-indigo-50/70 px-4 py-3 text-sm text-indigo-900 ring-1 ring-indigo-100">
-                  <HelpCircle className="mt-0.5 size-4 shrink-0 text-indigo-600" />
-                  <p>{currentQuestion.contextBox}</p>
-                </div>
-              )}
-            </div>
-
-            {/* ZONA 3 DUAL-VIEW: Visual Conditions Left + Dark Python Code Right */}
-            {activeZone === 3 &&
-              currentQuestion.visualConditions &&
-              currentQuestion.pythonCode && (
-                <div className="grid gap-4 lg:grid-cols-2">
-                  <div className="space-y-2.5 rounded-2xl border border-indigo-200 bg-indigo-50/40 p-4">
-                    <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-indigo-700">
-                      <Eye className="size-4" />
-                      Kartu Kondisi Visual
-                    </div>
-                    <div className="space-y-2">
-                      {currentQuestion.visualConditions.map((cond) => (
-                        <div
-                          key={cond.label}
-                          className="rounded-xl border border-indigo-100 bg-white p-3 shadow-xs"
-                        >
-                          <p className="text-[11px] font-bold uppercase tracking-wide text-indigo-600">
-                            {cond.label}
-                          </p>
-                          <p className="mt-0.5 text-sm font-bold text-slate-800">
-                            {cond.expression}
-                          </p>
-                          {cond.hint && <p className="mt-1 text-xs text-slate-500">{cond.hint}</p>}
-                        </div>
-                      ))}
-                    </div>
+              {/* Story Rule Box + Short Bold Prompt + Toggleable Hint */}
+              <div className="space-y-3">
+                {currentQuestion.storyRule && (
+                  <div className="rounded-2xl border border-sky-200 bg-sky-50/80 p-3.5 sm:p-4">
+                    <p className="mb-1 text-[11px] font-extrabold uppercase tracking-wider text-sky-700">
+                      ATURAN / CERITA
+                    </p>
+                    <p className="text-sm font-semibold leading-relaxed text-slate-800 sm:text-base">
+                      {renderHighlightedKeywords(currentQuestion.storyRule)}
+                    </p>
                   </div>
+                )}
 
-                  <div className="flex flex-col justify-between overflow-hidden rounded-2xl bg-slate-900 p-4 text-slate-100 shadow-md">
-                    <div>
-                      <div className="mb-3 flex items-center justify-between border-b border-slate-800 pb-2">
-                        <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-amber-300">
-                          <Terminal className="size-3.5" />
-                          misi_logika.py
-                        </span>
-                        <span className="rounded-md bg-slate-800 px-2 py-0.5 font-mono text-[10px] text-slate-300">
-                          Python 3
-                        </span>
-                      </div>
-                      <pre className="overflow-x-auto font-mono text-xs leading-relaxed text-emerald-300 sm:text-sm">
-                        <code>{currentQuestion.pythonCode}</code>
-                      </pre>
-                    </div>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <h2
+                    id="mission-modal-title"
+                    className="text-lg font-extrabold leading-snug text-slate-900 sm:text-2xl"
+                  >
+                    {currentQuestion.prompt}
+                  </h2>
 
-                    <div className="mt-4 rounded-xl bg-slate-800/80 px-3 py-2 text-[11px] text-slate-300">
-                      <span className="font-semibold text-sky-300">Ingat:</span>{" "}
-                      <code className="text-amber-300">kode[&quot;nama&quot;]</code> mengambil
-                      angka dari tabel kode 1–9 di atas.
-                    </div>
-                  </div>
-                </div>
-              )}
-
-            {/* Answer Choices OR Interactive Multi-Step Missions */}
-            {currentQuestion.type === "fondasi-quiz" ? (
-              <FondasiLogikaMission
-                key={currentQuestion.id}
-                soundMuted={soundMuted}
-                onWrongAttempt={() => {
-                  setWrongAttemptsInRun((c) => c + 1);
-                  onRecordAnswer(activeZone, currentQuestion.id, false, wrongAttemptsInRun);
-                }}
-                onAllSolved={() => {
-                  onRecordAnswer(activeZone, currentQuestion.id, true, wrongAttemptsInRun);
-                  handleFinishMission();
-                }}
-              />
-            ) : currentQuestion.type === "school-combined" ? (
-              <SchoolCombinedMission
-                key={currentQuestion.id}
-                soundMuted={soundMuted}
-                onWrongAttempt={() => {
-                  setWrongAttemptsInRun((c) => c + 1);
-                  onRecordAnswer(activeZone, currentQuestion.id, false, wrongAttemptsInRun);
-                }}
-                onAllSolved={() => {
-                  onRecordAnswer(activeZone, currentQuestion.id, true, wrongAttemptsInRun);
-                  handleFinishMission();
-                }}
-              />
-            ) : currentQuestion.type === "number-road" ? (
-              <JalanAngkaMission
-                key={currentQuestion.id}
-                soundMuted={soundMuted}
-                onWrongAttempt={() => {
-                  setWrongAttemptsInRun((c) => c + 1);
-                  onRecordAnswer(activeZone, currentQuestion.id, false, wrongAttemptsInRun);
-                }}
-                onAllSolved={() => {
-                  setAnswerStatus("correct");
-                  onRecordAnswer(activeZone, currentQuestion.id, true, wrongAttemptsInRun);
-                }}
-              />
-            ) : currentQuestion.type === "fruit-scale" ? (
-              <FruitScaleMission
-                key={currentQuestion.id}
-                soundMuted={soundMuted}
-                onWrongAttempt={() => {
-                  setWrongAttemptsInRun((c) => c + 1);
-                  onRecordAnswer(activeZone, currentQuestion.id, false, wrongAttemptsInRun);
-                }}
-                onAllSolved={() => {
-                  onRecordAnswer(activeZone, currentQuestion.id, true, wrongAttemptsInRun);
-                  handleFinishMission();
-                }}
-              />
-            ) : currentQuestion.type === "school-code-fill" ? (
-              <SchoolCodeMission
-                key={currentQuestion.id}
-                soundMuted={soundMuted}
-                onWrongAttempt={() => {
-                  setWrongAttemptsInRun((c) => c + 1);
-                  onRecordAnswer(activeZone, currentQuestion.id, false, wrongAttemptsInRun);
-                }}
-                onAllSolved={() => {
-                  setAnswerStatus("correct");
-                  onRecordAnswer(activeZone, currentQuestion.id, true, wrongAttemptsInRun);
-                }}
-              />
-            ) : currentQuestion.type === "school-logic-quiz" ? (
-              <SchoolLogicMission
-                key={currentQuestion.id}
-                soundMuted={soundMuted}
-                onWrongAttempt={() => {
-                  setWrongAttemptsInRun((c) => c + 1);
-                  onRecordAnswer(activeZone, currentQuestion.id, false, wrongAttemptsInRun);
-                }}
-                onAllSolved={() => {
-                  setAnswerStatus("correct");
-                  onRecordAnswer(activeZone, currentQuestion.id, true, wrongAttemptsInRun);
-                }}
-              />
-            ) : (
-              <div className="grid gap-3 sm:grid-cols-2">
-                {currentQuestion.choices.map((choice) => {
-                  const isSelected = selectedChoiceId === choice.id;
-                  const isCorrectChoice = choice.id === currentQuestion.correctChoiceId;
-
-                  let buttonStyle =
-                    "border-slate-200 bg-slate-50/70 hover:border-indigo-400 hover:bg-indigo-50/40";
-                  if (answerStatus === "correct" && isCorrectChoice) {
-                    buttonStyle = "border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200";
-                  } else if (answerStatus === "wrong" && isSelected) {
-                    buttonStyle = "border-amber-500 bg-amber-50 ring-2 ring-amber-200";
-                  } else if (isSelected) {
-                    buttonStyle = "border-indigo-500 bg-indigo-50";
-                  }
-
-                  return (
+                  {currentQuestion.contextBox && (
                     <button
-                      key={choice.id}
                       type="button"
-                      disabled={answerStatus === "correct"}
-                      onClick={() => handleSubmitChoice(choice)}
-                      className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 p-4 text-center transition disabled:cursor-default ${buttonStyle}`}
+                      onClick={() => setShowHint((v) => !v)}
+                      className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-extrabold text-amber-800 shadow-xs transition hover:bg-amber-100"
                     >
-                      {renderChoiceVisual(choice)}
-                      <span
-                        className={`text-base font-extrabold text-slate-900 ${
-                          activeZone === 3 ? "font-mono text-lg" : ""
-                        }`}
-                      >
-                        {choice.label}
-                      </span>
-                      {choice.sublabel && (
-                        <span className="mt-0.5 text-xs font-medium text-slate-500">
-                          {choice.sublabel}
-                        </span>
-                      )}
+                      <Lightbulb className="size-3.5 text-amber-600" />
+                      <span>{showHint ? "Tutup Petunjuk" : "Lihat Petunjuk"}</span>
                     </button>
-                  );
-                })}
-              </div>
-            )}
+                  )}
+                </div>
 
-            {/* Instant Feedback & Explanation */}
-            {answerStatus !== "idle" && (
-              <div
-                className={`rounded-2xl border p-4 sm:p-5 ${
-                  answerStatus === "correct"
-                    ? "border-emerald-200 bg-emerald-50/80"
-                    : "border-amber-200 bg-amber-50/80"
-                }`}
-              >
-                <div className="flex items-start gap-3">
-                  {answerStatus === "correct" ? (
-                    <CheckCircle2 className="mt-0.5 size-6 shrink-0 text-emerald-600" />
-                  ) : (
-                    <XCircle className="mt-0.5 size-6 shrink-0 text-amber-600" />
+                {currentQuestion.contextBox && (showHint || !currentQuestion.storyRule) && (
+                  <div className="flex items-start gap-2 rounded-2xl bg-indigo-50/70 px-4 py-3 text-sm text-indigo-900 ring-1 ring-indigo-100">
+                    <HelpCircle className="mt-0.5 size-4 shrink-0 text-indigo-600" />
+                    <p>{currentQuestion.contextBox}</p>
+                  </div>
+                )}
+              </div>
+
+              {/* ZONA 3 DUAL-VIEW */}
+              {currentQuestion.level === 3 &&
+                currentQuestion.visualConditions &&
+                currentQuestion.pythonCode && (
+                  <div className="grid gap-4 lg:grid-cols-2">
+                    <div className="space-y-2.5 rounded-2xl border border-indigo-200 bg-indigo-50/40 p-4">
+                      <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-indigo-700">
+                        <Eye className="size-4" />
+                        Kartu Kondisi Visual
+                      </div>
+                      <div className="space-y-2">
+                        {currentQuestion.visualConditions.map((cond) => (
+                          <div
+                            key={cond.label}
+                            className="rounded-xl border border-indigo-100 bg-white p-3 shadow-xs"
+                          >
+                            <p className="text-[11px] font-bold uppercase tracking-wide text-indigo-600">
+                              {cond.label}
+                            </p>
+                            <p className="mt-0.5 text-sm font-bold text-slate-800">
+                              {cond.expression}
+                            </p>
+                            {cond.hint && <p className="mt-1 text-xs text-slate-500">{cond.hint}</p>}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col justify-between overflow-hidden rounded-2xl bg-slate-900 p-4 text-slate-100 shadow-md">
+                      <div>
+                        <div className="mb-3 flex items-center justify-between border-b border-slate-800 pb-2">
+                          <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-amber-300">
+                            <Terminal className="size-3.5" />
+                            misi_logika.py
+                          </span>
+                          <span className="rounded-md bg-slate-800 px-2 py-0.5 font-mono text-[10px] text-slate-300">
+                            Python 3
+                          </span>
+                        </div>
+                        <pre className="overflow-x-auto font-mono text-xs leading-relaxed text-emerald-300 sm:text-sm">
+                          <code>{currentQuestion.pythonCode}</code>
+                        </pre>
+                      </div>
+
+                      <div className="mt-4 rounded-xl bg-slate-800/80 px-3 py-2 text-[11px] text-slate-300">
+                        <span className="font-semibold text-sky-300">Ingat:</span>{" "}
+                        <code className="text-amber-300">kode[&quot;nama&quot;]</code> mengambil
+                        angka dari tabel kode 1–9 di atas.
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+              {/* Interactive Mission Content */}
+              {currentQuestion.type === "profession-path" ? (
+                <JalurProfesiMission
+                  key={currentQuestion.id}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : currentQuestion.type === "shape-loop" ? (
+                <BentukLoopMission
+                  key={currentQuestion.id}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : currentQuestion.type === "line-symbol" ? (
+                <PolaGarisMission
+                  key={currentQuestion.id}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : currentQuestion.type === "twin-match" ? (
+                <CariKembaranMission
+                  key={currentQuestion.id}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : currentQuestion.type === "fondasi-quiz" ? (
+                <FondasiLogikaMission
+                  key={currentQuestion.id}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : currentQuestion.type === "school-combined" ? (
+                <SchoolCombinedMission
+                  key={currentQuestion.id}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : currentQuestion.type === "number-road" ? (
+                <JalanAngkaMission
+                  key={currentQuestion.id}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : currentQuestion.type === "car-word-cipher" ? (
+                <SandiMobilKataMission
+                  key={currentQuestion.id}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : currentQuestion.type === "cupcake-cipher" ? (
+                <SandiCupcakeMission
+                  key={currentQuestion.id}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : currentQuestion.type === "car-parking" ? (
+                <ParkirMobilMission
+                  key={currentQuestion.id}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : currentQuestion.type === "fruit-scale" ? (
+                <FruitScaleMission
+                  key={currentQuestion.id}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : (
+                <div className="space-y-4">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {currentQuestion.choices.map((choice) => {
+                      const isSelected = selectedChoiceId === choice.id;
+                      const isCorrectChoice = choice.id === currentQuestion.correctChoiceId;
+
+                      let buttonStyle =
+                        "border-2 border-slate-200 border-b-4 border-b-slate-300 bg-gradient-to-b from-white to-slate-50 text-slate-900 hover:border-indigo-400";
+                      if (answerStatus === "correct" && isCorrectChoice) {
+                        buttonStyle =
+                          "border-2 border-emerald-500 border-b-4 border-b-emerald-700 bg-emerald-50 text-emerald-950 ring-4 ring-emerald-200";
+                      } else if (answerStatus === "wrong" && isSelected) {
+                        buttonStyle =
+                          "border-2 border-amber-500 border-b-4 border-b-amber-700 bg-amber-50 text-amber-950 ring-4 ring-amber-200";
+                      } else if (isSelected) {
+                        buttonStyle =
+                          "border-2 border-indigo-500 border-b-4 border-b-indigo-700 bg-indigo-50 text-indigo-950 ring-4 ring-indigo-200";
+                      }
+
+                      return (
+                        <button
+                          key={choice.id}
+                          type="button"
+                          disabled={answerStatus === "correct"}
+                          onClick={() => handleSelectChoice(choice)}
+                          className={`flex min-h-[48px] cursor-pointer flex-col items-center justify-center rounded-2xl p-4 text-center shadow-sm transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0.5 active:scale-[0.98] disabled:cursor-default disabled:hover:translate-y-0 ${buttonStyle}`}
+                        >
+                          {renderChoiceVisual(choice)}
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`text-base font-extrabold ${
+                                currentQuestion.level === 3 ? "font-mono text-lg" : ""
+                              }`}
+                            >
+                              {choice.label}
+                            </span>
+                            {answerStatus === "correct" && isCorrectChoice && (
+                              <Check className="size-5 stroke-[3] text-emerald-600" />
+                            )}
+                          </div>
+                          {choice.sublabel && (
+                            <span className="mt-0.5 text-xs font-medium text-slate-500">
+                              {choice.sublabel}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {answerStatus !== "idle" && (
+                    <div
+                      className={`rounded-2xl border p-4 sm:p-5 ${
+                        answerStatus === "correct"
+                          ? "border-emerald-200 bg-emerald-50/85"
+                          : "border-amber-200 bg-amber-50/85"
+                      }`}
+                    >
+                      <div className="flex items-start gap-3">
+                        {answerStatus === "correct" ? (
+                          <CheckCircle2 className="mt-0.5 size-6 shrink-0 text-emerald-600" />
+                        ) : (
+                          <XCircle className="mt-0.5 size-6 shrink-0 text-amber-600" />
+                        )}
+
+                        <div className="min-w-0 flex-1 space-y-3">
+                          <div>
+                            <h3
+                              className={`text-base font-extrabold ${
+                                answerStatus === "correct" ? "text-emerald-900" : "text-amber-900"
+                              }`}
+                            >
+                              {answerStatus === "correct"
+                                ? "Mantap! Jawabanmu Benar! 🎉"
+                                : "Belum tepat — yuk simak langkah berpikirnya! 💡"}
+                            </h3>
+                            <p
+                              className={`mt-1 text-sm leading-relaxed ${
+                                answerStatus === "correct"
+                                  ? "text-emerald-900/90"
+                                  : "text-amber-900/90"
+                              }`}
+                            >
+                              {currentQuestion.explanation}
+                            </p>
+                          </div>
+
+                          {answerStatus === "wrong" &&
+                            currentQuestion.explanationSteps &&
+                            currentQuestion.explanationSteps.length > 0 && (
+                              <div className="rounded-xl border border-amber-200 bg-white p-3.5">
+                                <ol className="space-y-1.5 text-xs font-semibold text-slate-700 sm:text-sm">
+                                  {currentQuestion.explanationSteps.map((step) => (
+                                    <li key={step}>{step}</li>
+                                  ))}
+                                </ol>
+                              </div>
+                            )}
+
+                          {currentQuestion.evaluationSteps &&
+                            currentQuestion.evaluationSteps.length > 0 && (
+                              <div className="rounded-xl border border-emerald-200 bg-white p-3.5">
+                                <p className="mb-2 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-indigo-700">
+                                  <Code2 className="size-4" />
+                                  Evaluasi Langkah demi Langkah
+                                </p>
+                                <ol className="space-y-1.5">
+                                  {currentQuestion.evaluationSteps.map((step, i) => (
+                                    <li
+                                      key={step}
+                                      className="flex items-start gap-2 font-mono text-xs text-slate-700"
+                                    >
+                                      <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-sans text-[11px] font-bold text-indigo-700">
+                                        {i + 1}
+                                      </span>
+                                      <span className="pt-0.5">{step}</span>
+                                    </li>
+                                  ))}
+                                </ol>
+                              </div>
+                            )}
+                        </div>
+                      </div>
+                    </div>
                   )}
 
-                  <div className="min-w-0 flex-1 space-y-3">
-                    <div>
-                      <h3
-                        className={`text-base font-extrabold ${
-                          answerStatus === "correct" ? "text-emerald-900" : "text-amber-900"
-                        }`}
-                      >
-                        {answerStatus === "correct"
-                          ? "Mantap! Jawabanmu Benar! 🎉"
-                          : "Belum tepat, ini penjelasan logikanya — yuk coba lagi! 💡"}
-                      </h3>
-                      <p
-                        className={`mt-1 text-sm leading-relaxed ${
-                          answerStatus === "correct" ? "text-emerald-900/90" : "text-amber-900/90"
-                        }`}
-                      >
-                        {currentQuestion.explanation}
-                      </p>
-                    </div>
-
-                    {currentQuestion.evaluationSteps &&
-                      currentQuestion.evaluationSteps.length > 0 && (
-                        <div className="rounded-xl border border-emerald-200 bg-white p-3.5">
-                          <p className="mb-2 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-indigo-700">
-                            <Code2 className="size-4" />
-                            Evaluasi Langkah demi Langkah
+                  {/* Single Sticky Primary CTA */}
+                  <div className="sticky bottom-0 z-20 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur-md">
+                    {answerStatus === "idle" ? (
+                      <div className="space-y-1.5">
+                        {!selectedChoiceId && (
+                          <p className="text-center text-xs font-semibold text-slate-500">
+                            Pilih salah satu jawaban di atas dulu ya!
                           </p>
-                          <ol className="space-y-1.5">
-                            {currentQuestion.evaluationSteps.map((step, i) => (
-                              <li
-                                key={step}
-                                className="flex items-start gap-2 font-mono text-xs text-slate-700"
-                              >
-                                <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-sans text-[11px] font-bold text-indigo-700">
-                                  {i + 1}
-                                </span>
-                                <span className="pt-0.5">{step}</span>
-                              </li>
-                            ))}
-                          </ol>
-                        </div>
-                      )}
-
-                    <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                      {answerStatus === "wrong" && (
+                        )}
                         <button
                           type="button"
-                          onClick={handleRetryQuestion}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-amber-600"
+                          disabled={!selectedChoiceId}
+                          onClick={handleCheckStandardAnswer}
+                          className="flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-xl border-b-4 border-indigo-800 bg-gradient-to-b from-indigo-500 to-indigo-700 px-5 py-2.5 text-sm font-extrabold text-white shadow-md transition-all hover:-translate-y-0.5 active:translate-y-0.5 disabled:cursor-not-allowed disabled:border-slate-300 disabled:from-slate-200 disabled:to-slate-300 disabled:text-slate-500 disabled:shadow-none"
                         >
-                          <RotateCcw className="size-3.5" />
-                          Coba Jawab Lagi
+                          Cek Jawaban
                         </button>
-                      )}
-
-                      {answerStatus === "correct" && (
-                        <button
-                          type="button"
-                          onClick={handleFinishMission}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700"
-                        >
-                          Lanjut ke Peta
-                          <ChevronRight className="size-4" />
-                        </button>
-                      )}
-                    </div>
+                      </div>
+                    ) : answerStatus === "wrong" ? (
+                      <button
+                        type="button"
+                        onClick={handleRetryQuestion}
+                        className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-b-4 border-amber-700 bg-gradient-to-b from-amber-400 to-amber-600 px-5 py-2.5 text-sm font-extrabold text-white shadow-md transition-all hover:-translate-y-0.5 active:translate-y-0.5"
+                      >
+                        <RotateCcw className="size-4" />
+                        Coba Jawab Lagi
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleFinishMission}
+                        className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-b-4 border-emerald-800 bg-gradient-to-b from-emerald-500 to-emerald-700 px-5 py-2.5 text-sm font-extrabold text-white shadow-md transition-all hover:-translate-y-0.5 active:translate-y-0.5"
+                      >
+                        Lanjut Soal Berikutnya
+                        <ChevronRight className="size-4" />
+                      </button>
+                    )}
                   </div>
                 </div>
-              </div>
-            )}
+              )}
             </div>
           </div>
         </div>

@@ -258,7 +258,613 @@ export type QuestionType =
   | "fruit-scale"
   | "number-road"
   | "car-parking"
-  | "school-combined";
+  | "school-combined"
+  | "car-word-cipher"
+  | "cupcake-cipher"
+  | "twin-match"
+  | "profession-path"
+  | "shape-loop"
+  | "line-symbol";
+
+export type LoopShapeKind =
+  | "circle"
+  | "square"
+  | "triangle"
+  | "heart"
+  | "star"
+  | "chevron"
+  | "loop-knot"
+  | "left-wave"
+  | "c-arc"
+  | "slash";
+
+export interface ShapeLoopRow {
+  id: string;
+  shape: LoopShapeKind;
+  name: string;
+  desc: string;
+  repeatCount: number;
+  hex: string;
+  pastelFill: string;
+  badgeClass: string;
+}
+
+export const SHAPE_LOOP_ROWS: ShapeLoopRow[] = [
+  {
+    id: "sr-circle",
+    shape: "circle",
+    name: "Lingkaran",
+    desc: "Tanpa sudut",
+    repeatCount: 4,
+    hex: "#ef4444",
+    pastelFill: "#fee2e2",
+    badgeClass: "bg-rose-100 text-rose-800 ring-1 ring-rose-200",
+  },
+  {
+    id: "sr-square",
+    shape: "square",
+    name: "Persegi",
+    desc: "Empat sisi dan sudut",
+    repeatCount: 4,
+    hex: "#fb923c",
+    pastelFill: "#ffedd5",
+    badgeClass: "bg-orange-100 text-orange-800 ring-1 ring-orange-200",
+  },
+  {
+    id: "sr-triangle",
+    shape: "triangle",
+    name: "Segitiga",
+    desc: "Tiga sisi dan sudut",
+    repeatCount: 4,
+    hex: "#4ade80",
+    pastelFill: "#dcfce7",
+    badgeClass: "bg-emerald-100 text-emerald-800 ring-1 ring-emerald-200",
+  },
+  {
+    id: "sr-heart",
+    shape: "heart",
+    name: "Hati",
+    desc: "Simetris dan berujung bawah",
+    repeatCount: 4,
+    hex: "#06b6d4",
+    pastelFill: "#cffafe",
+    badgeClass: "bg-cyan-100 text-cyan-800 ring-1 ring-cyan-200",
+  },
+  {
+    id: "sr-star",
+    shape: "star",
+    name: "Bintang",
+    desc: "Lima ujung lancip",
+    repeatCount: 4,
+    hex: "#a855f7",
+    pastelFill: "#f3e8ff",
+    badgeClass: "bg-purple-100 text-purple-800 ring-1 ring-purple-200",
+  },
+];
+
+export const LINE_SYMBOL_ROWS: ShapeLoopRow[] = [
+  {
+    id: "ls-chevron",
+    shape: "chevron",
+    name: "Chevron (<)",
+    desc: "8× sudut lancip kiri",
+    repeatCount: 8,
+    hex: "#ef4444",
+    pastelFill: "#fee2e2",
+    badgeClass: "bg-rose-100 text-rose-800 ring-1 ring-rose-200",
+  },
+  {
+    id: "ls-knot",
+    shape: "loop-knot",
+    name: "Simpul Loop",
+    desc: "6× simpul bersilang",
+    repeatCount: 6,
+    hex: "#fb923c",
+    pastelFill: "#ffedd5",
+    badgeClass: "bg-orange-100 text-orange-800 ring-1 ring-orange-200",
+  },
+  {
+    id: "ls-wave",
+    shape: "left-wave",
+    name: "Gelombang Kiri",
+    desc: "8× gelombang kurva kiri",
+    repeatCount: 8,
+    hex: "#4ade80",
+    pastelFill: "#dcfce7",
+    badgeClass: "bg-emerald-100 text-emerald-800 ring-1 ring-emerald-200",
+  },
+  {
+    id: "ls-carc",
+    shape: "c-arc",
+    name: "Lengkungan C",
+    desc: "8× lengkungan huruf C",
+    repeatCount: 8,
+    hex: "#06b6d4",
+    pastelFill: "#cffafe",
+    badgeClass: "bg-cyan-100 text-cyan-800 ring-1 ring-cyan-200",
+  },
+  {
+    id: "ls-slash",
+    shape: "slash",
+    name: "Garis Miring (/)",
+    desc: "8× garis diagonal",
+    repeatCount: 8,
+    hex: "#a855f7",
+    pastelFill: "#f3e8ff",
+    badgeClass: "bg-purple-100 text-purple-800 ring-1 ring-purple-200",
+  },
+];
+
+export const LINE_SYMBOL_LOGIC_QUESTIONS: {
+  id: string;
+  logicBadge: string;
+  prompt: string;
+  options: { id: string; label: string }[];
+  correctOptionId: string;
+  explanation: string;
+}[] = [
+  {
+    id: "lsq-1",
+    logicBadge: "Cek Jumlah Loop",
+    prompt: "Baris manakah yang memiliki pengulangan paling sedikit?",
+    options: [
+      { id: "red", label: "Merah" },
+      { id: "orange", label: "Oranye" },
+      { id: "purple", label: "Ungu" },
+    ],
+    correctOptionId: "orange",
+    explanation: "Baris Oranye (Simpul Loop) diulang 6×, lebih sedikit daripada Merah dan Ungu (8×)!",
+  },
+  {
+    id: "lsq-2",
+    logicBadge: "Simbol Matematika",
+    prompt: "Apa arti simbol < dalam matematika dan Python?",
+    options: [
+      { id: "lt", label: "Kurang dari" },
+      { id: "gt", label: "Lebih dari" },
+      { id: "eq", label: "Sama dengan" },
+    ],
+    correctOptionId: "lt",
+    explanation: "Simbol < berarti 'Kurang dari', misalnya 3 < 5 bernilai True!",
+  },
+  {
+    id: "lsq-3",
+    logicBadge: "Aturan DAN",
+    prompt: "Baris yang berpola lurus tanpa lengkungan DAN digunakan untuk pembagian /?",
+    options: [
+      { id: "teal", label: "Toska" },
+      { id: "green", label: "Hijau" },
+      { id: "purple", label: "Ungu" },
+    ],
+    correctOptionId: "purple",
+    explanation: "Baris Ungu berisi garis lurus diagonal / yang dipakai untuk pembagian di Python!",
+  },
+  {
+    id: "lsq-4",
+    logicBadge: "Cek Fakta",
+    prompt:
+      "Benar atau Salah: Baris Toska (C) dan Merah (<) sama-sama diulang 8× tetapi bentuknya berbeda?",
+    options: [
+      { id: "true", label: "Benar" },
+      { id: "false", label: "Salah" },
+    ],
+    correctOptionId: "true",
+    explanation: "Keduanya sama-sama diulang 8×, namun Toska berbentuk lengkung C dan Merah berbentuk sudut tajam <!",
+  },
+];
+
+export const SHAPE_LOOP_LOGIC_QUESTIONS: {
+  id: string;
+  logicBadge: string;
+  prompt: string;
+  options: { id: string; label: string }[];
+  correctOptionId: string;
+  explanation: string;
+}[] = [
+  {
+    id: "slq-1",
+    logicBadge: "Aturan DAN",
+    prompt: "Bentuk dengan tiga sudut DAN bingkai hijau?",
+    options: [
+      { id: "circle", label: "Lingkaran" },
+      { id: "square", label: "Persegi" },
+      { id: "triangle", label: "Segitiga" },
+    ],
+    correctOptionId: "triangle",
+    explanation: "Segitiga memiliki tiga sudut dan berada di baris bingkai hijau!",
+  },
+  {
+    id: "slq-2",
+    logicBadge: "Negasi • BUKAN",
+    prompt: "Bentuk yang tidak memiliki sudut lancip?",
+    options: [
+      { id: "circle-red", label: "Lingkaran Merah" },
+      { id: "triangle-green", label: "Segitiga Hijau" },
+      { id: "star-purple", label: "Bintang Ungu" },
+    ],
+    correctOptionId: "circle-red",
+    explanation:
+      "Segitiga Hijau dan Bintang Ungu memiliki sudut lancip, sedangkan Lingkaran Merah melengkung tanpa sudut!",
+  },
+  {
+    id: "slq-3",
+    logicBadge: "Cek Fakta",
+    prompt:
+      "Benar atau Salah: Bintang Ungu memiliki lima ujung, lebih banyak daripada empat sudut Persegi Oranye?",
+    options: [
+      { id: "true", label: "Benar" },
+      { id: "false", label: "Salah" },
+    ],
+    correctOptionId: "true",
+    explanation: "5 ujung Bintang lebih banyak daripada 4 sudut Persegi (5 > 4). Benar!",
+  },
+  {
+    id: "slq-4",
+    logicBadge: "Kaitan Loop Python",
+    prompt: "Apa arti perintah Python: for i in range(4): gambar(bintang)?",
+    options: [
+      { id: "draw-4", label: "Gambar 4 bintang berurutan" },
+      { id: "draw-1", label: "Gambar 1 bintang ungu" },
+      { id: "del-4", label: "Hapus 4 bintang" },
+    ],
+    correctOptionId: "draw-4",
+    explanation:
+      "range(4) mengulang perintah gambar(bintang) sebanyak 4 kali secara berurutan!",
+  },
+];
+
+export type ProfessionPattern = "square" | "zigzag";
+
+export interface ProfessionTrack {
+  id: string;
+  title: string;
+  characterEmoji: string;
+  vehicleEmoji: string;
+  vehicleName: string;
+  pattern: ProfessionPattern;
+  patternLabel: string;
+  hex: string;
+  badgeClass: string;
+  cardBg: string;
+}
+
+export const PROFESSION_TRACKS: ProfessionTrack[] = [
+  {
+    id: "pilot",
+    title: "Pilot",
+    characterEmoji: "👨‍✈️",
+    vehicleEmoji: "✈️",
+    vehicleName: "Pesawat",
+    pattern: "square",
+    patternLabel: "Pola Kotak (→ ↑ → ↓)",
+    hex: "#3B82F6",
+    badgeClass: "bg-blue-100 text-blue-800 ring-1 ring-blue-200",
+    cardBg: "from-blue-50/90 to-sky-50/70 border-blue-200",
+  },
+  {
+    id: "firefighter",
+    title: "Pemadam Kebakaran",
+    characterEmoji: "👩‍🚒",
+    vehicleEmoji: "🚒",
+    vehicleName: "Mobil Pemadam",
+    pattern: "zigzag",
+    patternLabel: "Pola Zig-Zag (↘ ↗)",
+    hex: "#EF4444",
+    badgeClass: "bg-rose-100 text-rose-800 ring-1 ring-rose-200",
+    cardBg: "from-rose-50/90 to-red-50/70 border-rose-200",
+  },
+  {
+    id: "doctor",
+    title: "Dokter",
+    characterEmoji: "👨‍⚕️",
+    vehicleEmoji: "🚑",
+    vehicleName: "Ambulans",
+    pattern: "square",
+    patternLabel: "Pola Kotak (→ ↑ → ↓)",
+    hex: "#14B8A6",
+    badgeClass: "bg-teal-100 text-teal-800 ring-1 ring-teal-200",
+    cardBg: "from-teal-50/90 to-emerald-50/70 border-teal-200",
+  },
+  {
+    id: "police",
+    title: "Polisi",
+    characterEmoji: "👮",
+    vehicleEmoji: "🚓",
+    vehicleName: "Mobil Polisi",
+    pattern: "zigzag",
+    patternLabel: "Pola Zig-Zag (↘ ↗)",
+    hex: "#6366F1",
+    badgeClass: "bg-indigo-100 text-indigo-800 ring-1 ring-indigo-200",
+    cardBg: "from-indigo-50/90 to-violet-50/70 border-indigo-200",
+  },
+];
+
+export const PROFESSION_LOGIC_QUESTIONS: {
+  id: string;
+  logicBadge: string;
+  prompt: string;
+  options: { id: string; label: string }[];
+  correctOptionId: string;
+  explanation: string;
+}[] = [
+  {
+    id: "pl-1",
+    logicBadge: "Cek Pola Sama",
+    prompt: "Pola jalur Pilot sama dengan siapa?",
+    options: [
+      { id: "firefighter", label: "Pemadam Kebakaran" },
+      { id: "doctor", label: "Dokter" },
+      { id: "police", label: "Polisi" },
+    ],
+    correctOptionId: "doctor",
+    explanation: "Pilot dan Dokter sama-sama memakai pola kotak (→ ↑ → ↓) berulang!",
+  },
+  {
+    id: "pl-2",
+    logicBadge: "Aturan Loop",
+    prompt: "Perintah ↘ ↗ yang diulang terus-menerus disebut apa?",
+    options: [
+      { id: "loop", label: "Loop (Perulangan)" },
+      { id: "variable", label: "Variabel" },
+      { id: "negation", label: "Negasi" },
+    ],
+    correctOptionId: "loop",
+    explanation: "Mengulang perintah yang sama berkali-kali dalam koding disebut Loop (Perulangan)!",
+  },
+  {
+    id: "pl-3",
+    logicBadge: "Cek Fakta",
+    prompt: "Benar atau Salah: Dokter dan Polisi memakai pola jalur yang sama?",
+    options: [
+      { id: "true", label: "Benar" },
+      { id: "false", label: "Salah" },
+    ],
+    correctOptionId: "false",
+    explanation: "Dokter memakai pola kotak (→ ↑ → ↓), sedangkan Polisi memakai pola zig-zag (↘ ↗).",
+  },
+  {
+    id: "pl-4",
+    logicBadge: "Aturan DAN",
+    prompt: "Pilih pasangan yang berpola zig-zag DAN memiliki sirine di atap:",
+    options: [
+      { id: "pilot", label: "Pilot & Pesawat" },
+      { id: "police", label: "Polisi & Mobil Polisi" },
+      { id: "doctor", label: "Dokter & Ambulans" },
+    ],
+    correctOptionId: "police",
+    explanation:
+      "Pilot tidak bersirine dan Dokter berpola kotak. Hanya Polisi & Mobil Polisi yang berpola zig-zag DAN memiliki sirine!",
+  },
+];
+
+export type AnimalShape = "chick" | "turtle" | "hedgehog" | "bird" | "caterpillar";
+export type AnimalColor = "yellow" | "green" | "brown" | "pink" | "blue" | "orange" | "purple";
+
+export interface TwinAnimalItem {
+  id: string;
+  name: string;
+  shape: AnimalShape;
+  color: AnimalColor;
+  emoji?: string;
+}
+
+export const TWIN_ANIMALS: Record<string, TwinAnimalItem> = {
+  chick: { id: "chick", name: "Ayam Kuning", shape: "chick", color: "yellow", emoji: "🐤" },
+  turtle: { id: "turtle", name: "Kura-kura Hijau", shape: "turtle", color: "green", emoji: "🐢" },
+  hedgehog: { id: "hedgehog", name: "Landak Cokelat", shape: "hedgehog", color: "brown", emoji: "🦔" },
+  "pink-bird": { id: "pink-bird", name: "Burung Pink", shape: "bird", color: "pink" },
+  caterpillar: {
+    id: "caterpillar",
+    name: "Ulat Hijau",
+    shape: "caterpillar",
+    color: "green",
+    emoji: "🐛",
+  },
+  // Same-shape different-color decoys for Extra Challenge
+  "blue-bird": { id: "blue-bird", name: "Burung Biru", shape: "bird", color: "blue" },
+  "blue-chick": { id: "blue-chick", name: "Ayam Biru", shape: "chick", color: "blue", emoji: "🐤" },
+  "orange-turtle": {
+    id: "orange-turtle",
+    name: "Kura-kura Oranye",
+    shape: "turtle",
+    color: "orange",
+    emoji: "🐢",
+  },
+  "purple-caterpillar": {
+    id: "purple-caterpillar",
+    name: "Ulat Ungu",
+    shape: "caterpillar",
+    color: "purple",
+    emoji: "🐛",
+  },
+};
+
+export interface TwinMatchRow {
+  id: string;
+  targetId: string;
+  optionIds: string[];
+}
+
+export const TWIN_MATCH_ROWS: TwinMatchRow[] = [
+  {
+    id: "tm-1",
+    targetId: "chick",
+    optionIds: ["hedgehog", "pink-bird", "chick", "turtle", "caterpillar"],
+  },
+  {
+    id: "tm-2",
+    targetId: "turtle",
+    optionIds: ["pink-bird", "turtle", "hedgehog", "caterpillar", "chick"],
+  },
+  {
+    id: "tm-3",
+    targetId: "hedgehog",
+    optionIds: ["chick", "turtle", "caterpillar", "pink-bird", "hedgehog"],
+  },
+  {
+    id: "tm-4",
+    targetId: "pink-bird",
+    optionIds: ["hedgehog", "caterpillar", "pink-bird", "turtle", "chick"],
+  },
+  {
+    id: "tm-5",
+    targetId: "caterpillar",
+    optionIds: ["turtle", "pink-bird", "hedgehog", "chick", "caterpillar"],
+  },
+];
+
+export type CupcakeCipherLetter = "a" | "b" | "c" | "k" | "u" | "r" | "s" | "m";
+
+export const CUPCAKE_CIPHER_TABLE: { letter: CupcakeCipherLetter; label: string }[] = [
+  { letter: "a", label: "Cupcake Stroberi" },
+  { letter: "b", label: "Cupcake Biskuit" },
+  { letter: "c", label: "Cupcake Blueberry" },
+  { letter: "k", label: "Cupcake Ceri" },
+  { letter: "u", label: "Cupcake Wafer Pink" },
+  { letter: "r", label: "Cupcake Mawar Pink" },
+  { letter: "s", label: "Cupcake Sedotan Pink" },
+  { letter: "m", label: "Cupcake Karamel" },
+];
+
+export const CUPCAKE_WORD_CHALLENGES: {
+  id: string;
+  letters: CupcakeCipherLetter[];
+  word: string;
+}[] = [
+  { id: "cc-1", letters: ["a", "k", "u"], word: "aku" },
+  { id: "cc-2", letters: ["s", "u", "k", "a"], word: "suka" },
+  { id: "cc-3", letters: ["b", "a", "c", "a"], word: "baca" },
+  { id: "cc-4", letters: ["b", "u", "k", "u"], word: "buku" },
+  { id: "cc-5", letters: ["s", "a", "m", "a"], word: "sama" },
+  { id: "cc-6", letters: ["m", "a", "m", "a"], word: "mama" },
+];
+
+export const CUPCAKE_BONUS_QUESTIONS: {
+  id: string;
+  logicBadge: string;
+  prompt: string;
+  options: { id: string; label: string }[];
+  correctOptionId: string;
+  explanation: string;
+}[] = [
+  {
+    id: "ccb-1",
+    logicBadge: "Negasi • Cek Fakta",
+    prompt: "Apakah huruf r dipakai dalam kalimat 'aku suka baca buku sama mama'?",
+    options: [
+      { id: "true", label: "Benar" },
+      { id: "false", label: "Salah" },
+    ],
+    correctOptionId: "false",
+    explanation:
+      "Cupcake mawar pink (r) adalah pengecoh dan tidak dipakai dalam kalimat tersebut!",
+  },
+  {
+    id: "ccb-2",
+    logicBadge: "Aturan DAN",
+    prompt: "Kata mana yang memiliki 4 huruf DAN berakhiran u?",
+    options: [
+      { id: "suka", label: "suka" },
+      { id: "buku", label: "buku" },
+      { id: "mama", label: "mama" },
+    ],
+    correctOptionId: "buku",
+    explanation: "'suka' dan 'mama' berakhiran a. Hanya 'buku' yang punya 4 huruf DAN berakhiran u!",
+  },
+  {
+    id: "ccb-3",
+    logicBadge: "Pola Huruf",
+    prompt: "Kata mana yang berpola huruf A-B-A-B?",
+    options: [
+      { id: "baca", label: "baca" },
+      { id: "sama", label: "sama" },
+      { id: "mama", label: "mama" },
+    ],
+    correctOptionId: "mama",
+    explanation: "Pada kata 'mama', huruf ke-1 & ke-3 sama (m) dan huruf ke-2 & ke-4 sama (a) → pola A-B-A-B!",
+  },
+];
+
+export type CipherCarLetter = "a" | "d" | "g" | "i" | "l" | "m" | "t" | "u";
+
+export interface CipherCarEntry {
+  letter: CipherCarLetter;
+  label: string;
+}
+
+export const CIPHER_CAR_TABLE: CipherCarEntry[] = [
+  { letter: "a", label: "Hatchback Hijau Mint" },
+  { letter: "d", label: "SUV Biru" },
+  { letter: "g", label: "Pikap Dongker" },
+  { letter: "i", label: "Mobil Mungil Abu" },
+  { letter: "l", label: "Sedan Ungu" },
+  { letter: "m", label: "Sedan Kuning" },
+  { letter: "t", label: "Pikap Toska" },
+  { letter: "u", label: "Pikap Ungu" },
+];
+
+export interface CipherWordChallenge {
+  id: string;
+  letters: [CipherCarLetter, CipherCarLetter, CipherCarLetter, CipherCarLetter];
+  word: string;
+}
+
+export const CIPHER_WORD_CHALLENGES: CipherWordChallenge[] = [
+  { id: "cw-1", letters: ["m", "a", "d", "u"], word: "madu" },
+  { id: "cw-2", letters: ["g", "u", "l", "a"], word: "gula" },
+  { id: "cw-3", letters: ["d", "a", "d", "u"], word: "dadu" },
+  { id: "cw-4", letters: ["m", "a", "t", "a"], word: "mata" },
+  { id: "cw-5", letters: ["t", "i", "g", "a"], word: "tiga" },
+  { id: "cw-6", letters: ["g", "i", "g", "i"], word: "gigi" },
+];
+
+export interface CipherBonusQuestion {
+  id: string;
+  logicBadge: "Cek Fakta" | "Aturan DAN" | "Pola Huruf";
+  prompt: string;
+  options: { id: string; label: string }[];
+  correctOptionId: string;
+  explanation: string;
+}
+
+export const CIPHER_BONUS_QUESTIONS: CipherBonusQuestion[] = [
+  {
+    id: "cb-1",
+    logicBadge: "Cek Fakta",
+    prompt: "Benar atau Salah: madu dan dadu memiliki huruf terakhir sama (u).",
+    options: [
+      { id: "true", label: "Benar" },
+      { id: "false", label: "Salah" },
+    ],
+    correctOptionId: "true",
+    explanation: "Kata 'madu' dan 'dadu' sama-sama diakhiri huruf 'u'. Jadi jawabannya Benar!",
+  },
+  {
+    id: "cb-2",
+    logicBadge: "Aturan DAN",
+    prompt: "Pilih kata yang berawalan huruf g DAN berakhiran huruf a:",
+    options: [
+      { id: "gula", label: "gula" },
+      { id: "gigi", label: "gigi" },
+      { id: "tiga", label: "tiga" },
+    ],
+    correctOptionId: "gula",
+    explanation:
+      "'gigi' berawalan g tapi berakhiran i, 'tiga' berakhiran a tapi berawalan t. Hanya 'gula' yang berawalan g DAN berakhiran a!",
+  },
+  {
+    id: "cb-3",
+    logicBadge: "Pola Huruf",
+    prompt: "Manakah kata yang memiliki pola huruf A-B-A-B?",
+    options: [
+      { id: "mata", label: "mata" },
+      { id: "gigi", label: "gigi" },
+      { id: "dadu", label: "dadu" },
+    ],
+    correctOptionId: "gigi",
+    explanation: "Pada kata 'gigi', huruf ke-1 & ke-3 sama (g) dan huruf ke-2 & ke-4 sama (i) → pola A-B-A-B!",
+  },
+];
 
 export type ParkingCarColor =
   | "orange"
@@ -712,11 +1318,13 @@ export interface LogicQuestion {
   level: LevelId;
   type: QuestionType;
   categoryTag: string;
+  storyRule?: string;
   prompt: string;
   contextBox?: string;
   choices: ChoiceOption[];
   correctChoiceId: string;
   explanation: string;
+  explanationSteps?: string[];
   visualConditions?: VisualConditionCard[];
   pythonCode?: string;
   evaluationSteps?: string[];
@@ -724,6 +1332,19 @@ export interface LogicQuestion {
 
 export const QUESTIONS: LogicQuestion[] = [
   // ================= LEVEL 1 =================
+  {
+    id: "l1-cari-kembaran",
+    level: 1,
+    type: "twin-match",
+    categoryTag: "Cari Kembaran (==)",
+    prompt: "Temukan hewan yang bentuk DAN warnanya sama persis dengan TARGET!",
+    contextBox:
+      "Dalam koding Python, operator == bernilai True hanya jika bentuk DAN warna sama persis.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Keren! Mencari gambar yang sama persis di dalam barisan seperti ini di Python ditulis dengan operator ==, misalnya if hewan == target:.",
+  },
   {
     id: "l1-school-combined",
     level: 1,
@@ -776,95 +1397,124 @@ export const QUESTIONS: LogicQuestion[] = [
     explanation:
       "Hebat! Kamu menuntaskan urutan angka (konsep Loop/range di Python) dan seluruh tantangan logika Jalan Angka!",
   },
-  // ================= LEVEL 2 (Usia 9-12 th) =================
+  // ================= LEVEL 2 =================
   {
     id: "l2-q1",
     level: 2,
     type: "mystery-choice",
     categoryTag: "Tebak Benda (DAN)",
-    prompt: "Hasil Handuk - Gayung, DAN bukan benda hijau, DAN angka > 4. Siapa aku?",
-    contextBox: "Aturan DAN mengharuskan SEMUA syarat terpenuhi sekaligus.",
+    storyRule:
+      "Hasil pengurangan Handuk − Gayung. Syarat: kodenya lebih besar dari 4 DAN warnanya BUKAN hijau.",
+    prompt: "Benda apakah aku?",
+    contextBox: "Hitung dulu Handuk − Gayung menggunakan tabel kode, lalu cek warnanya.",
     choices: [
-      { id: "item-3", label: "Gayung", sublabel: "Kode 3", codeItemIds: [3] },
-      { id: "item-5", label: "Selang", sublabel: "Kode 5", codeItemIds: [5] },
-      { id: "item-6", label: "Bola", sublabel: "Kode 6", codeItemIds: [6] },
-      { id: "item-8", label: "Handuk", sublabel: "Kode 8", codeItemIds: [8] },
+      { id: "item-3", label: "Gayung", codeItemIds: [3] },
+      { id: "item-5", label: "Selang", codeItemIds: [5] },
+      { id: "item-6", label: "Bola", codeItemIds: [6] },
+      { id: "item-8", label: "Handuk", codeItemIds: [8] },
     ],
     correctChoiceId: "item-5",
     explanation:
-      "Handuk (8) - Gayung (3) = 5. Benda bernomor 5 adalah Selang merah (bukan hijau) dan 5 > 4. Semua syarat DAN terpenuhi!",
+      "Handuk (8) − Gayung (3) = 5. Benda bernomor 5 adalah Selang merah (lebih dari 4 dan bukan hijau).",
+    explanationSteps: [
+      "Langkah 1: Handuk (8) − Gayung (3) = 5.",
+      "Langkah 2: Kode 5 adalah Selang merah (lebih dari 4 dan bukan hijau).",
+      "Kesimpulan: Jawabannya adalah Selang.",
+    ],
   },
   {
     id: "l2-q2",
     level: 2,
     type: "mystery-choice",
     categoryTag: "Aturan ATAU + DAN",
-    prompt:
-      "Angkaku adalah (Payung + Ember) ATAU (Bebek - Payung), DAN aku angka genap. Siapa aku?",
-    contextBox: "Hitung dua kandidat dari aturan ATAU, lalu saring dengan syarat angka genap.",
+    storyRule:
+      "Pilih hasil dari Payung + Ember ATAU Bebek − Payung, DAN angkanya harus genap.",
+    prompt: "Benda manakah yang tepat?",
+    contextBox:
+      "Hitung kedua penjumlahan dan pengurangan tersebut, lalu pilih angka yang genap.",
     choices: [
-      { id: "item-3", label: "Gayung", sublabel: "Kode 3", codeItemIds: [3] },
-      { id: "item-4", label: "Jas Hujan", sublabel: "Kode 4", codeItemIds: [4] },
-      { id: "item-8", label: "Handuk", sublabel: "Kode 8", codeItemIds: [8] },
-      { id: "item-9", label: "Bebek", sublabel: "Kode 9", codeItemIds: [9] },
+      { id: "item-3", label: "Gayung", codeItemIds: [3] },
+      { id: "item-4", label: "Jas Hujan", codeItemIds: [4] },
+      { id: "item-8", label: "Handuk", codeItemIds: [8] },
+      { id: "item-9", label: "Bebek", codeItemIds: [9] },
     ],
     correctChoiceId: "item-8",
     explanation:
-      "Kandidat pertama: Payung (1) + Ember (2) = 3 (ganjil). Kandidat kedua: Bebek (9) - Payung (1) = 8 (genap). Karena harus angka genap, jawabannya adalah 8 = Handuk!",
+      "Payung (1) + Ember (2) = 3 (ganjil), sedangkan Bebek (9) − Payung (1) = 8 (genap). Jadi jawabannya Handuk.",
+    explanationSteps: [
+      "Langkah 1: Payung (1) + Ember (2) = 3 (ganjil).",
+      "Langkah 2: Bebek (9) − Payung (1) = 8 (genap).",
+      "Kesimpulan: Karena harus genap, jawabannya adalah Handuk.",
+    ],
   },
   {
     id: "l2-q3",
     level: 2,
     type: "true-false",
     categoryTag: "Uji Janji (Jika–Maka)",
-    prompt:
-      'Aturan Janji: "JIKA angka benda > 6, MAKA benda tersebut dipakai untuk mandi (Shower atau Handuk)." Apakah janji ini TETAP BENAR untuk Bebek (9)?',
+    storyRule: "JIKA angka benda lebih dari 6, MAKA benda itu adalah Shower atau Handuk.",
+    prompt: "Apakah aturan ini ditepati oleh Bebek?",
     contextBox:
-      "Ingat aturan janji: Janji dianggap DILANGGAR jika bagian JIKA terjadi, tetapi bagian MAKA tidak terjadi.",
+      "Cek angka Bebek di tabel kode. Apakah lebih dari 6, dan apakah Bebek termasuk Shower atau Handuk?",
     choices: [
-      { id: "true", label: "Benar (Janji Ditepati)", sublabel: "Tidak melanggar aturan" },
-      {
-        id: "false",
-        label: "Salah (Janji Dilanggar)",
-        sublabel: "Syarat Jika terpenuhi, Maka gagal",
-      },
+      { id: "true", label: "Benar (Ditepati)", sublabel: "Sesuai aturan" },
+      { id: "false", label: "Salah (Dilanggar)", sublabel: "Tidak sesuai aturan" },
     ],
     correctChoiceId: "false",
     explanation:
-      "Bebek bernilai 9, sehingga syarat JIKA (9 > 6) terpenuhi. Namun Bebek bukan Shower atau Handuk! Karena bagian JIKA terjadi tetapi MAKA gagal, janji DILANGGAR (Salah).",
+      "Bebek bernilai 9 (> 6), sehingga syarat JIKA terpenuhi. Namun Bebek bukan Shower atau Handuk, jadi aturan dilanggar.",
+    explanationSteps: [
+      "Langkah 1: Bebek bernilai 9 (lebih dari 6), jadi syarat JIKA terpenuhi.",
+      "Langkah 2: Bebek bukan Shower maupun Handuk, jadi syarat MAKA gagal.",
+      "Kesimpulan: Aturan dilanggar (Salah).",
+    ],
   },
   {
     id: "l2-q4",
     level: 2,
     type: "true-false",
     categoryTag: "Uji Janji (Jika–Maka)",
-    prompt:
-      'Aturan Janji: "JIKA langit hujan, MAKA pakai Payung (1) atau Jas Hujan (4)." Fakta: Hari ini CERAH (tidak hujan) dan Raka bermain Bola (6). Apakah janji ini tetap sah/benar?',
-    contextBox: "Periksa apakah syarat di bagian JIKA terjadi pada hari ini.",
+    storyRule:
+      "JIKA langit hujan, MAKA Raka memakai Payung atau Jas Hujan. Fakta: Hari ini cerah dan Raka bermain Bola.",
+    prompt: "Apakah Raka menepati aturan?",
+    contextBox:
+      "Periksa apakah hari ini hujan. Jika syarat JIKA tidak terjadi, apakah aturan dilanggar?",
     choices: [
-      { id: "true", label: "Benar (Janji Aman)", sublabel: "Janji tidak dilanggar" },
-      { id: "false", label: "Salah (Janji Dilanggar)", sublabel: "Melanggar aturan" },
+      { id: "true", label: "Benar (Ditepati)", sublabel: "Aturan tidak dilanggar" },
+      { id: "false", label: "Salah (Dilanggar)", sublabel: "Aturan dilanggar" },
     ],
     correctChoiceId: "true",
     explanation:
-      "Karena hari ini TIDAK hujan, syarat bagian JIKA tidak terpenuhi. Raka bebas bermain Bola tanpa melanggar janji. Dalam logika matematika, jika bagian 'Jika' salah, maka implikasi bernilai BENAR!",
+      "Karena hari ini cerah (tidak hujan), syarat JIKA tidak terjadi sehingga aturan tidak dilanggar.",
+    explanationSteps: [
+      "Langkah 1: Hari ini cerah (tidak hujan), jadi syarat JIKA tidak terjadi.",
+      "Langkah 2: Raka tidak melanggar janji karena aturan hanya berlaku saat hujan.",
+      "Kesimpulan: Aturan tetap aman ditepati (Benar).",
+    ],
   },
   {
     id: "l2-q5",
     level: 2,
     type: "mystery-choice",
     categoryTag: "Tebak Benda (DAN)",
-    prompt:
-      "Angkaku adalah hasil (Bola + Payung), DAN aku angka ganjil, DAN aku < Handuk (8). Siapa aku?",
+    storyRule: "Angkaku adalah hasil Bola + Payung, bernilai ganjil, DAN lebih kecil dari Handuk.",
+    prompt: "Benda apakah aku?",
+    contextBox:
+      "Jumlahkan Bola dan Payung di tabel kode, lalu cek apakah hasilnya ganjil dan lebih kecil dari Handuk.",
     choices: [
-      { id: "item-5", label: "Selang", sublabel: "Kode 5", codeItemIds: [5] },
-      { id: "item-6", label: "Bola", sublabel: "Kode 6", codeItemIds: [6] },
-      { id: "item-7", label: "Shower", sublabel: "Kode 7", codeItemIds: [7] },
-      { id: "item-8", label: "Handuk", sublabel: "Kode 8", codeItemIds: [8] },
+      { id: "item-5", label: "Selang", codeItemIds: [5] },
+      { id: "item-6", label: "Bola", codeItemIds: [6] },
+      { id: "item-7", label: "Shower", codeItemIds: [7] },
+      { id: "item-8", label: "Handuk", codeItemIds: [8] },
     ],
     correctChoiceId: "item-7",
     explanation:
-      "Bola (6) + Payung (1) = 7. Angka 7 adalah bilangan ganjil dan 7 < 8 (Handuk). Jadi benda misteriusnya adalah Shower (7)!",
+      "Bola (6) + Payung (1) = 7. Angka 7 adalah bilangan ganjil dan lebih kecil dari Handuk (8).",
+    explanationSteps: [
+      "Langkah 1: Bola (6) + Payung (1) = 7.",
+      "Langkah 2: Angka 7 adalah bilangan ganjil dan lebih kecil dari Handuk (8).",
+      "Kesimpulan: Jawabannya adalah Shower.",
+    ],
   },
   {
     id: "l2-parkir-mobil",
@@ -880,20 +1530,66 @@ export const QUESTIONS: LogicQuestion[] = [
       "Keren! Tabel 1–20 ini bisa dibuat otomatis di Python hanya dengan 1 baris kode: for i in range(1, 21): print(i)!",
   },
   {
+    id: "l2-sandi-mobil-kata",
+    level: 2,
+    type: "car-word-cipher",
+    categoryTag: "Sandi Mobil Kata",
+    prompt: "Terjemahkan 4 gambar mobil menjadi sebuah kata, lalu jawab 3 soal logikanya!",
+    contextBox:
+      "Cocokkan tiap mobil dengan huruf di tabel atas. Ketuk huruf di baki bawah atau ketik lewat keyboard!",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Keren! Menerjemahkan gambar menjadi huruf seperti ini adalah cara kerja Enkripsi & Dictionary di Python!",
+  },
+  {
+    id: "l2-sandi-cupcake",
+    level: 2,
+    type: "cupcake-cipher",
+    categoryTag: "Sandi Cupcake",
+    prompt: "Rangkai sandi cupcake menjadi kalimat rahasia, lalu jawab 3 soal logikanya!",
+    contextBox:
+      "Cocokkan tiap cupcake dengan huruf di tabel atas. Ketuk huruf di baki bawah atau ketik lewat keyboard!",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Keren! Sandi cupcake ini mengenalkan konsep pemetaan simbol ke huruf seperti penggunaan dictionary di Python!",
+  },
+  {
+    id: "l2-jalur-profesi",
+    level: 2,
+    type: "profession-path",
+    categoryTag: "Jalur Profesi (Pola & Loop)",
+    prompt: "Ikuti jalur pola kotak & zig-zag menuju kendaraan, lalu jawab 4 soal logikanya!",
+    contextBox:
+      "Tarik garis dari titik MULAI menuju kendaraan di kanan. Kamu juga bisa tekan Tampilkan Animasi untuk melihat polanya!",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Hebat! Menggambar garis yang berulang seperti kotak atau zig-zag sama seperti menulis Loop (for i in range(6):) di Python!",
+  },
+  {
     id: "l2-q6",
     level: 2,
     type: "mystery-choice",
     categoryTag: "Aturan DAN + Negasi",
-    prompt: "Angkaku < 5, DAN aku bilangan genap, DAN aku BUKAN Ember (2). Siapa aku?",
+    storyRule: "Angkaku kurang dari 5, bernilai genap, DAN BUKAN Ember.",
+    prompt: "Benda apakah aku?",
+    contextBox: "Cari angka 1 sampai 4 yang genap, lalu singkirkan Ember.",
     choices: [
-      { id: "item-1", label: "Payung", sublabel: "Kode 1", codeItemIds: [1] },
-      { id: "item-2", label: "Ember", sublabel: "Kode 2", codeItemIds: [2] },
-      { id: "item-3", label: "Gayung", sublabel: "Kode 3", codeItemIds: [3] },
-      { id: "item-4", label: "Jas Hujan", sublabel: "Kode 4", codeItemIds: [4] },
+      { id: "item-1", label: "Payung", codeItemIds: [1] },
+      { id: "item-2", label: "Ember", codeItemIds: [2] },
+      { id: "item-3", label: "Gayung", codeItemIds: [3] },
+      { id: "item-4", label: "Jas Hujan", codeItemIds: [4] },
     ],
     correctChoiceId: "item-4",
     explanation:
-      "Angka < 5 adalah 1, 2, 3, 4. Yang genap hanya 2 (Ember) dan 4 (Jas Hujan). Karena BUKAN Ember (2), maka jawabannya adalah Jas Hujan (4)!",
+      "Angka kurang dari 5 yang genap adalah 2 (Ember) dan 4 (Jas Hujan). Karena BUKAN Ember, jawabannya Jas Hujan.",
+    explanationSteps: [
+      "Langkah 1: Angka kurang dari 5 yang genap adalah 2 dan 4.",
+      "Langkah 2: Angka 2 adalah Ember, padahal syaratnya BUKAN Ember.",
+      "Kesimpulan: Jawabannya adalah Jas Hujan.",
+    ],
   },
 
   // ================= LEVEL 3 (Usia 13-15 th) =================
@@ -1087,6 +1783,32 @@ print(apakah_genap or cek_jumlah)`,
     ],
     explanation:
       "Operator `or` hanya bernilai False jika kedua kondisinya False. Karena Gayung (3) ganjil dan 8 ≠ 7, hasilnya False.",
+  },
+  {
+    id: "l3-bentuk-loop",
+    level: 3,
+    type: "shape-loop",
+    categoryTag: "Bentuk & Loop (4×)",
+    prompt: "Tebali 4 bentuk yang sama di setiap baris, lalu jawab 4 soal logika Loop!",
+    contextBox:
+      "Gunakan jari atau mouse untuk menebali garis putus-putus pada ke-4 bentuk di setiap baris.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Keren! Menggambar 4 bentuk yang sama dalam satu baris persis seperti Perulangan (Loop 4×) di Python!",
+  },
+  {
+    id: "l3-pola-garis",
+    level: 3,
+    type: "line-symbol",
+    categoryTag: "Pola Garis & Simbol",
+    prompt: "Tebali pola garis & simbol berulang, lalu jawab 4 soal logikanya!",
+    contextBox:
+      "Gunakan jari atau mouse untuk menebali pola garis putus-putus di setiap baris.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Mantap! Garis < artinya kurang dari, sedangkan / artinya pembagian di Python. Dengan menghitung berapa kali pola diulang (6× atau 8×), kamu sudah melatih for i in range(n):!",
   },
   {
     id: "l3-q6",

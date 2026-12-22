@@ -1,6 +1,15 @@
 const GAME_SCORES_KEY = "nalarkode_game_scores_v1";
 
-export type GameId = "pipa-gelembung" | "packing-tas" | "gerbang-detektif";
+export type GameId =
+  | "pipa-gelembung"
+  | "sandi-mobil-kata"
+  | "sandi-cupcake"
+  | "cari-kembaran"
+  | "jalur-profesi"
+  | "bentuk-loop"
+  | "pola-garis"
+  | "packing-tas"
+  | "gerbang-detektif";
 
 export type GameBestScores = Partial<Record<GameId, number>>;
 
@@ -11,7 +20,17 @@ export function loadGameBestScores(): GameBestScores {
     if (!raw) return {};
     const parsed = JSON.parse(raw) as Record<string, unknown>;
     const clean: GameBestScores = {};
-    for (const key of ["pipa-gelembung", "packing-tas", "gerbang-detektif"] as GameId[]) {
+    for (const key of [
+      "pipa-gelembung",
+      "sandi-mobil-kata",
+      "sandi-cupcake",
+      "cari-kembaran",
+      "jalur-profesi",
+      "bentuk-loop",
+      "pola-garis",
+      "packing-tas",
+      "gerbang-detektif",
+    ] as GameId[]) {
       if (typeof parsed[key] === "number" && parsed[key] >= 0) {
         clean[key] = parsed[key] as number;
       }
