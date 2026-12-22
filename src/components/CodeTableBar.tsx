@@ -10,6 +10,7 @@ interface CodeTableBarProps {
   items?: CodeItem[];
   title?: string;
   highlightedIds?: number[];
+  enableSparkle?: boolean;
 }
 
 export function CodeTableBar({
@@ -17,6 +18,7 @@ export function CodeTableBar({
   items = CODE_TABLE,
   title = "Contekan Tabel Kode 1–9",
   highlightedIds = [],
+  enableSparkle = true,
 }: CodeTableBarProps) {
   const [selectedCardKey, setSelectedCardKey] = useState<string | null>(null);
   const [sparkleTrigger, setSparkleTrigger] = useState(0);
@@ -40,7 +42,7 @@ export function CodeTableBar({
       className="relative overflow-hidden rounded-2xl border border-indigo-200/80 bg-white/95 p-3.5 pt-3 shadow-sm backdrop-blur sm:p-4"
     >
       {/* Single lightweight 3D background sparkle layer */}
-      <TableSparkle3D burstTrigger={sparkleTrigger} />
+      {enableSparkle && <TableSparkle3D burstTrigger={sparkleTrigger} />}
 
       <div className="relative z-10 mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">

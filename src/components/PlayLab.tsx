@@ -737,6 +737,9 @@ export function PlayLab({
             {currentQuestion.type !== "number-road" && (
               <CodeTableBar
                 showPythonKeys={activeZone === 3}
+                enableSparkle={
+                  currentQuestion.type !== "fondasi-quiz" && currentQuestion.type !== "fruit-scale"
+                }
                 items={
                   currentQuestion.type === "school-combined" ||
                   currentQuestion.type === "school-code-fill" ||
@@ -838,8 +841,8 @@ export function PlayLab({
                   onRecordAnswer(activeZone, currentQuestion.id, false, wrongAttemptsInRun);
                 }}
                 onAllSolved={() => {
-                  setAnswerStatus("correct");
                   onRecordAnswer(activeZone, currentQuestion.id, true, wrongAttemptsInRun);
+                  handleFinishMission();
                 }}
               />
             ) : currentQuestion.type === "school-combined" ? (
@@ -851,8 +854,8 @@ export function PlayLab({
                   onRecordAnswer(activeZone, currentQuestion.id, false, wrongAttemptsInRun);
                 }}
                 onAllSolved={() => {
-                  setAnswerStatus("correct");
                   onRecordAnswer(activeZone, currentQuestion.id, true, wrongAttemptsInRun);
+                  handleFinishMission();
                 }}
               />
             ) : currentQuestion.type === "number-road" ? (
@@ -877,8 +880,8 @@ export function PlayLab({
                   onRecordAnswer(activeZone, currentQuestion.id, false, wrongAttemptsInRun);
                 }}
                 onAllSolved={() => {
-                  setAnswerStatus("correct");
                   onRecordAnswer(activeZone, currentQuestion.id, true, wrongAttemptsInRun);
+                  handleFinishMission();
                 }}
               />
             ) : currentQuestion.type === "school-code-fill" ? (

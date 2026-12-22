@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { CheckCircle2, ChevronRight, RotateCcw, XCircle } from "lucide-react";
+import { Check, CheckCircle2, ChevronRight, RotateCcw, Sparkles, X, XCircle } from "lucide-react";
 import { SCHOOL_LOGIC_QUESTIONS, getSchoolCodeItem } from "@/data/logicData";
 import { CodeIcon } from "@/components/CodeIcon";
-import { playNodeClickSound } from "@/lib/soundEffects";
+import { playLockedSound, playNodeClickSound } from "@/lib/soundEffects";
 
 interface SchoolLogicMissionProps {
   soundMuted: boolean;
@@ -26,24 +26,25 @@ export function SchoolLogicMission({
   const [stepIdx, setStepIdx] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "correct" | "wrong">("idle");
-  const [finished, setFinished] = useState(false);
 
   const q = SCHOOL_LOGIC_QUESTIONS[stepIdx];
   if (!q) return null;
 
-  const handleSelectOption = (optionId: string) => {
-    if (status === "correct" || finished) return;
-    setSelectedId(optionId);
-    const isCorrect = optionId === q.correctOptionId;
+  const isLastStep = stepIdx === SCHOOL_LOGIC_QUESTIONS.length - 1;
 
-    if (isCorrect) {
-      setStatus("correct");
+  const handleSelectOption = (optionId: string) => {
+    if (status === "correct") return;
+    setSelectedId(optionId);
+    if (status === "wrong") setStatus("idle");
+  };
+
+  const handleCheckAnswer = () => {
+    if (!selectedId || status === "correct") return;
+    if (selectedId === q.correctOptionId) {
       playNodeClickSound(soundMuted);
-      if (stepIdx === SCHOOL_LOGIC_QUESTIONS.length - 1) {
-        setFinished(true);
-        onAllSolved();
-      }
+      setStatus("correct");
     } else {
+      playLockedSound(soundMuted);
       setStatus("wrong");
       onWrongAttempt();
     }
@@ -54,8 +55,10 @@ export function SchoolLogicMission({
     setStatus("idle");
   };
 
-  const handleNext = () => {
-    if (stepIdx + 1 < SCHOOL_LOGIC_QUESTIONS.length) {
+  const handleNextOrFinish = () => {
+    if (isLastStep) {
+      onAllSolved();
+    } else {
       setStepIdx((i) => i + 1);
       setSelectedId(null);
       setStatus("idle");
@@ -99,25 +102,33 @@ export function SchoolLogicMission({
       <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
         <p className="text-base font-bold leading-snug text-slate-900 sm:text-lg">{q.prompt}</p>
 
-        {/* Big Option Cards */}
-        <div
-          className={`mt-4 grid gap-3 ${
-            q.options.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-2"
-          }`}
-        >
+        {/* Glossy 3D Option Cards */}
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {q.options.map((opt) => {
             const schoolItem = opt.schoolItemId ? getSchoolCodeItem(opt.schoolItemId) : undefined;
             const isSelected = selectedId === opt.id;
             const isCorrectOpt = opt.id === q.correctOptionId;
+            const isTrueFalse = opt.id === "true" || opt.id === "false";
 
             let cardStyle =
-              "border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40";
+              "border-2 border-slate-200 border-b-4 border-b-slate-300 bg-gradient-to-b from-white to-slate-50 text-slate-900 hover:border-indigo-400";
+
+            if (isTrueFalse && status === "idle" && !isSelected) {
+              cardStyle =
+                opt.id === "true"
+                  ? "border-2 border-emerald-200 border-b-4 border-b-emerald-400 bg-gradient-to-b from-emerald-50 to-white text-emerald-900 hover:border-emerald-400"
+                  : "border-2 border-rose-200 border-b-4 border-b-rose-400 bg-gradient-to-b from-rose-50 to-white text-rose-900 hover:border-rose-400";
+            }
+
             if (status === "correct" && isCorrectOpt) {
-              cardStyle = "border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200";
+              cardStyle =
+                "border-2 border-emerald-500 border-b-4 border-b-emerald-700 bg-emerald-50 text-emerald-900 ring-4 ring-emerald-200";
             } else if (status === "wrong" && isSelected) {
-              cardStyle = "border-amber-500 bg-amber-50 ring-2 ring-amber-200";
+              cardStyle =
+                "border-2 border-amber-500 border-b-4 border-b-amber-700 bg-amber-50 text-amber-900 ring-4 ring-amber-200";
             } else if (isSelected) {
-              cardStyle = "border-indigo-500 bg-indigo-50";
+              cardStyle =
+                "border-2 border-indigo-500 border-b-4 border-b-indigo-700 bg-indigo-50 text-indigo-950 ring-4 ring-indigo-200";
             }
 
             return (
@@ -126,14 +137,32 @@ export function SchoolLogicMission({
                 type="button"
                 disabled={status === "correct"}
                 onClick={() => handleSelectOption(opt.id)}
-                className={`flex cursor-pointer items-center justify-center gap-3 rounded-2xl border-2 p-4 text-center transition disabled:cursor-default ${cardStyle}`}
+                className={`flex min-h-[48px] cursor-pointer items-center justify-center gap-3 rounded-2xl p-3.5 text-center shadow-sm transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0.5 active:scale-[0.98] disabled:cursor-default disabled:hover:translate-y-0 ${cardStyle}`}
               >
+                {isTrueFalse && (
+                  <span
+                    className={`inline-flex size-7 items-center justify-center rounded-full ${
+                      opt.id === "true"
+                        ? "bg-emerald-500 text-white"
+                        : "bg-rose-500 text-white"
+                    }`}
+                  >
+                    {opt.id === "true" ? (
+                      <Check className="size-4 stroke-[3]" />
+                    ) : (
+                      <X className="size-4 stroke-[3]" />
+                    )}
+                  </span>
+                )}
                 {schoolItem && (
                   <span className="inline-flex size-11 items-center justify-center rounded-xl bg-amber-50/80 ring-1 ring-amber-200/80">
                     <CodeIcon item={schoolItem} size="md" />
                   </span>
                 )}
-                <span className="text-base font-extrabold text-slate-900">{opt.label}</span>
+                <span className="text-base font-extrabold">{opt.label}</span>
+                {status === "correct" && isCorrectOpt && (
+                  <CheckCircle2 className="size-5 text-emerald-600" />
+                )}
               </button>
             );
           })}
@@ -141,7 +170,7 @@ export function SchoolLogicMission({
       </div>
 
       {/* Instant Feedback & Explanation */}
-      {status !== "idle" && !finished && (
+      {status !== "idle" && (
         <div
           className={`rounded-2xl border p-4 ${
             status === "correct"
@@ -155,54 +184,79 @@ export function SchoolLogicMission({
             ) : (
               <XCircle className="mt-0.5 size-6 shrink-0 text-amber-600" />
             )}
-
-            <div className="min-w-0 flex-1 space-y-3">
-              <div>
-                <h3
-                  className={`text-sm font-extrabold sm:text-base ${
-                    status === "correct" ? "text-emerald-900" : "text-amber-900"
-                  }`}
-                >
-                  {status === "correct"
-                    ? "Mantap! Jawabanmu Benar!"
-                    : "Belum tepat — yuk cek penjelasan logikanya!"}
-                </h3>
-                <p
-                  className={`mt-1 text-sm leading-relaxed ${
-                    status === "correct" ? "text-emerald-900/90" : "text-amber-900/90"
-                  }`}
-                >
-                  {q.explanation}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                {status === "wrong" && (
-                  <button
-                    type="button"
-                    onClick={handleRetry}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-amber-600"
-                  >
-                    <RotateCcw className="size-3.5" />
-                    Coba Jawab Lagi
-                  </button>
-                )}
-
-                {status === "correct" && stepIdx + 1 < SCHOOL_LOGIC_QUESTIONS.length && (
-                  <button
-                    type="button"
-                    onClick={handleNext}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700"
-                  >
-                    Soal Berikutnya
-                    <ChevronRight className="size-4" />
-                  </button>
-                )}
-              </div>
+            <div className="min-w-0 flex-1">
+              <h3
+                className={`text-sm font-extrabold sm:text-base ${
+                  status === "correct" ? "text-emerald-900" : "text-amber-900"
+                }`}
+              >
+                {status === "correct"
+                  ? "Mantap! Jawabanmu Benar!"
+                  : "Belum tepat — yuk cek penjelasan logikanya!"}
+              </h3>
+              <p
+                className={`mt-1 text-sm leading-relaxed ${
+                  status === "correct" ? "text-emerald-900/90" : "text-amber-900/90"
+                }`}
+              >
+                {q.explanation}
+              </p>
             </div>
           </div>
         </div>
       )}
+
+      {/* Single Sticky Primary CTA at Bottom of Modal */}
+      <div className="sticky bottom-0 z-20 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur-md">
+        {status === "idle" && (
+          <div className="space-y-1.5">
+            {!selectedId && (
+              <p className="text-center text-xs font-semibold text-slate-500">
+                Pilih salah satu jawaban di atas dulu ya!
+              </p>
+            )}
+            <button
+              type="button"
+              disabled={!selectedId}
+              onClick={handleCheckAnswer}
+              className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-b-4 border-indigo-800 bg-gradient-to-b from-indigo-500 to-indigo-700 px-5 py-2.5 text-sm font-extrabold text-white shadow-md transition-all hover:-translate-y-0.5 active:translate-y-0.5 disabled:cursor-not-allowed disabled:border-slate-300 disabled:from-slate-200 disabled:to-slate-300 disabled:text-slate-500 disabled:shadow-none disabled:hover:translate-y-0"
+            >
+              Cek Jawaban
+            </button>
+          </div>
+        )}
+
+        {status === "wrong" && (
+          <button
+            type="button"
+            onClick={handleRetry}
+            className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-b-4 border-amber-700 bg-gradient-to-b from-amber-400 to-amber-600 px-5 py-2.5 text-sm font-extrabold text-white shadow-md transition-all hover:-translate-y-0.5 active:translate-y-0.5"
+          >
+            <RotateCcw className="size-4" />
+            Coba Jawab Lagi
+          </button>
+        )}
+
+        {status === "correct" && (
+          <button
+            type="button"
+            onClick={handleNextOrFinish}
+            className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-b-4 border-emerald-800 bg-gradient-to-b from-emerald-500 to-emerald-700 px-5 py-2.5 text-sm font-extrabold text-white shadow-md transition-all hover:-translate-y-0.5 active:translate-y-0.5"
+          >
+            {isLastStep ? (
+              <>
+                <Sparkles className="size-4" />
+                Selesai &amp; Ambil Bintang!
+              </>
+            ) : (
+              <>
+                Lanjut Soal Berikutnya
+                <ChevronRight className="size-4" />
+              </>
+            )}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

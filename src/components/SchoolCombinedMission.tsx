@@ -22,8 +22,8 @@ export function SchoolCombinedMission({
     <div className="space-y-4">
       {/* 2-Stage Mini Stepper */}
       <div className="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-3">
-        <div className="flex items-center justify-between gap-2 text-xs font-bold">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <span
               className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-extrabold transition ${
                 stage === 1
@@ -71,7 +71,7 @@ export function SchoolCombinedMission({
           />
 
           {stage1Solved && (
-            <div className="space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50/90 p-4 text-emerald-900">
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/90 p-4 text-emerald-900">
               <div className="flex items-start gap-2.5">
                 <Sparkles className="mt-0.5 size-5 shrink-0 text-emerald-600" />
                 <p className="text-sm leading-relaxed font-medium">
@@ -79,21 +79,38 @@ export function SchoolCombinedMission({
                   sama. Sekarang lanjut ke Tahap 2 untuk menguji logika matematikamu!
                 </p>
               </div>
-              <div className="flex justify-center">
-                <button
-                  type="button"
-                  onClick={() => {
-                    playNodeClickSound(soundMuted);
-                    setStage(2);
-                  }}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-emerald-700 sm:text-sm"
-                >
-                  Lanjut Tahap 2: Logika Alat Sekolah
-                  <ChevronRight className="size-4" />
-                </button>
-              </div>
             </div>
           )}
+
+          {/* Single Sticky Primary CTA for Stage 1 */}
+          <div className="sticky bottom-0 z-20 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur-md">
+            {!stage1Solved ? (
+              <div className="space-y-1.5">
+                <p className="text-center text-xs font-semibold text-slate-500">
+                  Isi semua 6 kartu kode alat sekolah di atas terlebih dahulu ya!
+                </p>
+                <button
+                  type="button"
+                  disabled
+                  className="flex min-h-[48px] w-full cursor-not-allowed items-center justify-center rounded-xl border-b-4 border-slate-300 bg-slate-200 px-5 py-2.5 text-sm font-extrabold text-slate-500"
+                >
+                  Lanjut Soal Berikutnya
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  playNodeClickSound(soundMuted);
+                  setStage(2);
+                }}
+                className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-b-4 border-emerald-800 bg-gradient-to-b from-emerald-500 to-emerald-700 px-5 py-2.5 text-sm font-extrabold text-white shadow-md transition-all hover:-translate-y-0.5 active:translate-y-0.5"
+              >
+                Lanjut Soal Berikutnya
+                <ChevronRight className="size-4" />
+              </button>
+            )}
+          </div>
         </div>
       ) : (
         <SchoolLogicMission
