@@ -24,6 +24,25 @@ const GAME_CARDS: GameCardItem[] = [
     gradient: "from-sky-400 via-cyan-400 to-indigo-500",
   },
   {
+    id: "detektif-beda",
+    title: "Detektif Beda (!=)",
+    description:
+      "Cari perbedaan antara gambar atas & bawah di Stage 1 (Semi), Stage 2 (Gugur), dan Stage 3 (Salju)!",
+    focusLabel: "Fokus: Operator != & Debugging (3 Stage)",
+    route: "/game/detektif-beda",
+    available: true,
+    gradient: "from-emerald-400 via-teal-400 to-amber-400",
+  },
+  {
+    id: "koding-mewarnai",
+    title: "Koding Mewarnai (if/elif)",
+    description: "Pilih kuas warna sesuai aturan if/elif untuk mewarnai 30 siluet hewan!",
+    focusLabel: "Fokus: Percabangan if / elif & Pola",
+    route: "/game/koding-mewarnai",
+    available: true,
+    gradient: "from-rose-400 via-purple-400 to-amber-400",
+  },
+  {
     id: "packing-tas",
     title: "Packing Tas Sekolah",
     description: "Susun perlengkapan sekolah ke dalam tas sesuai aturan kode rahasia!",
@@ -75,6 +94,64 @@ function GameThumbnailIllustration({ id }: { id: GameId }) {
         <circle cx="72" cy="24" r="6" fill="white" fillOpacity="0.65" />
         <circle cx="112" cy="20" r="4" fill="white" fillOpacity="0.55" />
         <circle cx="94" cy="92" r="5" fill="white" fillOpacity="0.6" />
+      </svg>
+    );
+  }
+
+  if (id === "detektif-beda") {
+    return (
+      <svg className="h-28 w-44 drop-shadow-md" viewBox="0 0 180 110" fill="none">
+        <rect
+          x="18"
+          y="20"
+          width="62"
+          height="70"
+          rx="12"
+          fill="white"
+          fillOpacity="0.92"
+          stroke="#10b981"
+          strokeWidth="3"
+        />
+        <rect
+          x="100"
+          y="20"
+          width="62"
+          height="70"
+          rx="12"
+          fill="white"
+          fillOpacity="0.92"
+          stroke="#f59e0b"
+          strokeWidth="3"
+        />
+        <text x="49" y="56" textAnchor="middle" fontSize="24">
+          🍓
+        </text>
+        <text x="131" y="56" textAnchor="middle" fontSize="24">
+          🍒
+        </text>
+        <rect x="74" y="42" width="32" height="24" rx="12" fill="#4f46e5" stroke="white" strokeWidth="2.5" />
+        <text x="90" y="59" textAnchor="middle" fill="white" fontSize="13" fontWeight="bold">
+          !=
+        </text>
+      </svg>
+    );
+  }
+
+  if (id === "koding-mewarnai") {
+    return (
+      <svg className="h-28 w-44 drop-shadow-md" viewBox="0 0 180 110" fill="none">
+        <rect x="20" y="18" width="44" height="74" rx="14" fill="#ef4444" stroke="white" strokeWidth="3" />
+        <rect x="68" y="18" width="44" height="74" rx="14" fill="#4ade80" stroke="white" strokeWidth="3" />
+        <rect x="116" y="18" width="44" height="74" rx="14" fill="#facc15" stroke="white" strokeWidth="3" />
+        <text x="42" y="62" textAnchor="middle" fontSize="24">
+          🐶
+        </text>
+        <text x="90" y="62" textAnchor="middle" fontSize="24">
+          🐺
+        </text>
+        <text x="138" y="62" textAnchor="middle" fontSize="24">
+          🐱
+        </text>
       </svg>
     );
   }

@@ -9,6 +9,8 @@ import { PlayLab } from "@/components/PlayLab";
 import { ParentDashboard } from "@/components/ParentDashboard";
 import { GameHub } from "@/components/GameHub";
 import { PipeBubbleGame } from "@/components/PipeBubbleGame";
+import { DetektifBedaGame } from "@/components/DetektifBedaGame";
+import { KodingMewarnaiGame } from "@/components/KodingMewarnaiGame";
 
 function getNavLinkClass(isActive: boolean): string {
   return `flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all duration-200 sm:flex-initial sm:text-sm ${
@@ -151,6 +153,14 @@ export function App() {
           <Route
             path="/game/pipa-gelembung"
             element={<PipeBubbleGame />}
+          />
+          <Route
+            path="/game/detektif-beda"
+            element={<DetektifBedaGame />}
+          />
+          <Route
+            path="/game/koding-mewarnai"
+            element={<KodingMewarnaiGame />}
           />
           <Route
             path="/laporan-orang-tua"

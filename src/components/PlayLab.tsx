@@ -48,6 +48,8 @@ import { CariKembaranMission } from "@/components/CariKembaranMission";
 import { JalurProfesiMission } from "@/components/JalurProfesiMission";
 import { BentukLoopMission } from "@/components/BentukLoopMission";
 import { PolaGarisMission } from "@/components/PolaGarisMission";
+import { GelombangSinyalMission } from "@/components/GelombangSinyalMission";
+import { OmbakLompatanMission } from "@/components/OmbakLompatanMission";
 import { playLockedSound, playNodeClickSound, playWinSound } from "@/lib/soundEffects";
 
 const MUTE_STORAGE_KEY = "nalarkode_sound_muted";
@@ -905,7 +907,9 @@ export function PlayLab({
                 currentQuestion.type !== "twin-match" &&
                 currentQuestion.type !== "profession-path" &&
                 currentQuestion.type !== "shape-loop" &&
-                currentQuestion.type !== "line-symbol" && (
+                currentQuestion.type !== "line-symbol" &&
+                currentQuestion.type !== "wave-signal" &&
+                currentQuestion.type !== "wave-jump" && (
                   <CodeTableBar
                     showPythonKeys={currentQuestion.level === 3}
                     enableSparkle={
@@ -1076,6 +1080,52 @@ export function PlayLab({
                 />
               ) : currentQuestion.type === "line-symbol" ? (
                 <PolaGarisMission
+                  key={currentQuestion.id}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : currentQuestion.type === "wave-signal" ? (
+                <GelombangSinyalMission
+                  key={currentQuestion.id}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : currentQuestion.type === "wave-jump" ? (
+                <OmbakLompatanMission
                   key={currentQuestion.id}
                   soundMuted={soundMuted}
                   onWrongAttempt={() => {

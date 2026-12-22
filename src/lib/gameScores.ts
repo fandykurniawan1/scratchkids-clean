@@ -8,6 +8,12 @@ export type GameId =
   | "jalur-profesi"
   | "bentuk-loop"
   | "pola-garis"
+  | "wave-signal"
+  | "wave-jump"
+  | "detektif-beda"
+  | "detektif-beda-2"
+  | "detektif-beda-3"
+  | "koding-mewarnai"
   | "packing-tas"
   | "gerbang-detektif";
 
@@ -28,6 +34,12 @@ export function loadGameBestScores(): GameBestScores {
       "jalur-profesi",
       "bentuk-loop",
       "pola-garis",
+      "wave-signal",
+      "wave-jump",
+      "detektif-beda",
+      "detektif-beda-2",
+      "detektif-beda-3",
+      "koding-mewarnai",
       "packing-tas",
       "gerbang-detektif",
     ] as GameId[]) {

@@ -264,7 +264,9 @@ export type QuestionType =
   | "twin-match"
   | "profession-path"
   | "shape-loop"
-  | "line-symbol";
+  | "line-symbol"
+  | "wave-signal"
+  | "wave-jump";
 
 export type LoopShapeKind =
   | "circle"
@@ -276,7 +278,17 @@ export type LoopShapeKind =
   | "loop-knot"
   | "left-wave"
   | "c-arc"
-  | "slash";
+  | "slash"
+  | "wave-big"
+  | "wave-small"
+  | "zigzag-3"
+  | "square-signal"
+  | "spiral-6"
+  | "wave-6-trough"
+  | "mountain-6"
+  | "frog-hop-5"
+  | "u-bowl-4"
+  | "ocean-crest-5";
 
 export interface ShapeLoopRow {
   id: string;
@@ -287,6 +299,7 @@ export interface ShapeLoopRow {
   hex: string;
   pastelFill: string;
   badgeClass: string;
+  completedBadge?: string;
 }
 
 export const SHAPE_LOOP_ROWS: ShapeLoopRow[] = [
@@ -450,6 +463,243 @@ export const LINE_SYMBOL_LOGIC_QUESTIONS: {
     ],
     correctOptionId: "true",
     explanation: "Keduanya sama-sama diulang 8×, namun Toska berbentuk lengkung C dan Merah berbentuk sudut tajam <!",
+  },
+];
+
+export const WAVE_SIGNAL_ROWS: ShapeLoopRow[] = [
+  {
+    id: "ws-big",
+    shape: "wave-big",
+    name: "Ombak Besar",
+    desc: "Satu bukit dan satu lembah",
+    repeatCount: 1,
+    hex: "#ef4444",
+    pastelFill: "#fee2e2",
+    badgeClass: "bg-rose-100 text-rose-800 ring-1 ring-rose-200",
+    completedBadge: "✓ Ombak Besar Selesai!",
+  },
+  {
+    id: "ws-small",
+    shape: "wave-small",
+    name: "Ombak Kecil",
+    desc: "Dua puncak, lebih rapat",
+    repeatCount: 1,
+    hex: "#fb923c",
+    pastelFill: "#ffedd5",
+    badgeClass: "bg-orange-100 text-orange-800 ring-1 ring-orange-200",
+    completedBadge: "✓ Ombak Kecil Selesai!",
+  },
+  {
+    id: "ws-zigzag",
+    shape: "zigzag-3",
+    name: "Zig-Zag Tajam",
+    desc: "Tiga puncak bersudut",
+    repeatCount: 1,
+    hex: "#4ade80",
+    pastelFill: "#dcfce7",
+    badgeClass: "bg-emerald-100 text-emerald-800 ring-1 ring-emerald-200",
+    completedBadge: "✓ Zig-Zag Selesai!",
+  },
+  {
+    id: "ws-square",
+    shape: "square-signal",
+    name: "Gelombang Kotak",
+    desc: "Empat puncak sinyal digital",
+    repeatCount: 1,
+    hex: "#06b6d4",
+    pastelFill: "#cffafe",
+    badgeClass: "bg-cyan-100 text-cyan-800 ring-1 ring-cyan-200",
+    completedBadge: "✓ Sinyal Kotak Selesai!",
+  },
+  {
+    id: "ws-spiral",
+    shape: "spiral-6",
+    name: "Spiral Bersambung",
+    desc: "Enam putaran loop",
+    repeatCount: 1,
+    hex: "#a855f7",
+    pastelFill: "#f3e8ff",
+    badgeClass: "bg-purple-100 text-purple-800 ring-1 ring-purple-200",
+    completedBadge: "✓ 6 Loop Selesai!",
+  },
+];
+
+export const WAVE_SIGNAL_LOGIC_QUESTIONS: {
+  id: string;
+  logicBadge: string;
+  prompt: string;
+  options: { id: string; label: string }[];
+  correctOptionId: string;
+  explanation: string;
+}[] = [
+  {
+    id: "wsq-1",
+    logicBadge: "Bandingkan Pola",
+    prompt: "Bagaimana gelombang Oranye dibanding gelombang Merah?",
+    options: [
+      { id: "tighter", label: "Lebih rapat / banyak" },
+      { id: "straighter", label: "Lebih lurus" },
+      { id: "sparser", label: "Lebih jarang" },
+    ],
+    correctOptionId: "tighter",
+    explanation:
+      "Gelombang Oranye punya 2 puncak kecil yang lebih rapat, sedangkan Merah hanya 1 bukit dan 1 lembah besar!",
+  },
+  {
+    id: "wsq-2",
+    logicBadge: "Negasi • BUKAN",
+    prompt: "Baris manakah yang tidak memiliki garis melengkung?",
+    options: [
+      { id: "red", label: "Merah" },
+      { id: "green", label: "Hijau" },
+      { id: "purple", label: "Ungu" },
+    ],
+    correctOptionId: "green",
+    explanation:
+      "Baris Hijau berupa zig-zag tajam dengan garis lurus, tanpa garis melengkung sama sekali!",
+  },
+  {
+    id: "wsq-3",
+    logicBadge: "Cek Jumlah Loop",
+    prompt: "Berapa kali putaran pada Baris Ungu?",
+    options: [
+      { id: "4", label: "4 kali" },
+      { id: "6", label: "6 kali" },
+      { id: "8", label: "8 kali" },
+    ],
+    correctOptionId: "6",
+    explanation: "Baris Ungu memiliki spiral/loop bersambung sebanyak 6 putaran!",
+  },
+  {
+    id: "wsq-4",
+    logicBadge: "Kaitan Digital",
+    prompt: "Sinyal atas (1 / True) dan bawah (0 / False) ditunjukkan oleh baris mana?",
+    options: [
+      { id: "red", label: "Merah" },
+      { id: "teal", label: "Toska" },
+      { id: "purple", label: "Ungu" },
+    ],
+    correctOptionId: "teal",
+    explanation:
+      "Gelombang Kotak (Biru Toska) naik-turun tegas antara atas (1/True) dan bawah (0/False) seperti sinyal digital!",
+  },
+];
+
+export const WAVE_JUMP_ROWS: ShapeLoopRow[] = [
+  {
+    id: "wj-trough",
+    shape: "wave-6-trough",
+    name: "Ombak Halus",
+    desc: "Enam lembah rapat",
+    repeatCount: 1,
+    hex: "#ef4444",
+    pastelFill: "#fee2e2",
+    badgeClass: "bg-rose-100 text-rose-800 ring-1 ring-rose-200",
+    completedBadge: "✓ 6 Lembah Selesai!",
+  },
+  {
+    id: "wj-mountain",
+    shape: "mountain-6",
+    name: "Gunung Tinggi",
+    desc: "Enam puncak zig-zag tajam",
+    repeatCount: 1,
+    hex: "#fb923c",
+    pastelFill: "#ffedd5",
+    badgeClass: "bg-orange-100 text-orange-800 ring-1 ring-orange-200",
+    completedBadge: "✓ 6 Gunung Selesai!",
+  },
+  {
+    id: "wj-frog",
+    shape: "frog-hop-5",
+    name: "Lompatan Katak",
+    desc: "Lima lengkungan ke atas",
+    repeatCount: 1,
+    hex: "#4ade80",
+    pastelFill: "#dcfce7",
+    badgeClass: "bg-emerald-100 text-emerald-800 ring-1 ring-emerald-200",
+    completedBadge: "✓ 5 Lompatan!",
+  },
+  {
+    id: "wj-ubowl",
+    shape: "u-bowl-4",
+    name: "Mangkuk U",
+    desc: "Empat mangkuk dengan garis datar",
+    repeatCount: 1,
+    hex: "#06b6d4",
+    pastelFill: "#cffafe",
+    badgeClass: "bg-cyan-100 text-cyan-800 ring-1 ring-cyan-200",
+    completedBadge: "✓ 4 Mangkuk U Selesai!",
+  },
+  {
+    id: "wj-ocean",
+    shape: "ocean-crest-5",
+    name: "Ombak Laut",
+    desc: "Lima ombak menggulung tajam",
+    repeatCount: 1,
+    hex: "#a855f7",
+    pastelFill: "#f3e8ff",
+    badgeClass: "bg-purple-100 text-purple-800 ring-1 ring-purple-200",
+    completedBadge: "✓ 5 Ombak Laut!",
+  },
+];
+
+export const WAVE_JUMP_LOGIC_QUESTIONS: {
+  id: string;
+  logicBadge: string;
+  prompt: string;
+  options: { id: string; label: string }[];
+  correctOptionId: string;
+  explanation: string;
+}[] = [
+  {
+    id: "wjq-1",
+    logicBadge: "Perbandingan <",
+    prompt: "Baris manakah yang memiliki pola paling sedikit (4 kali)?",
+    options: [
+      { id: "green", label: "Hijau" },
+      { id: "teal", label: "Toska" },
+      { id: "purple", label: "Ungu" },
+    ],
+    correctOptionId: "teal",
+    explanation:
+      "Baris Toska (Mangkuk U) hanya diulang 4 kali (4 < 5 dan 4 < 6), paling sedikit di antara semuanya!",
+  },
+  {
+    id: "wjq-2",
+    logicBadge: "Persamaan ==",
+    prompt: "Benar atau Salah: Jumlah lompatan Hijau (5) sama dengan ombak Ungu (5)?",
+    options: [
+      { id: "true", label: "Benar" },
+      { id: "false", label: "Salah" },
+    ],
+    correctOptionId: "true",
+    explanation: "Tepat! Lompatan Hijau berjumlah 5 dan Ombak Laut Ungu juga berjumlah 5 (5 == 5 -> True)!",
+  },
+  {
+    id: "wjq-3",
+    logicBadge: "Negasi • BUKAN",
+    prompt: "Baris manakah yang tidak memiliki lengkungan sama sekali (semua garis lurus bersudut)?",
+    options: [
+      { id: "red", label: "Merah" },
+      { id: "orange", label: "Oranye" },
+      { id: "purple", label: "Ungu" },
+    ],
+    correctOptionId: "orange",
+    explanation:
+      "Baris Oranye (Gunung Tinggi) hanya memakai garis lurus zig-zag bersudut tajam tanpa lengkungan!",
+  },
+  {
+    id: "wjq-4",
+    logicBadge: "Aturan DAN",
+    prompt: "Baris manakah yang berjumlah 5 DAN berbentuk ombak laut menggulung?",
+    options: [
+      { id: "green", label: "Hijau" },
+      { id: "teal", label: "Toska" },
+      { id: "purple", label: "Ungu" },
+    ],
+    correctOptionId: "purple",
+    explanation:
+      "Hijau dan Ungu sama-sama berjumlah 5, tetapi yang berbentuk ombak laut menggulung adalah Ungu!",
   },
 ];
 
@@ -1809,6 +2059,32 @@ print(apakah_genap or cek_jumlah)`,
     correctChoiceId: "all-solved",
     explanation:
       "Mantap! Garis < artinya kurang dari, sedangkan / artinya pembagian di Python. Dengan menghitung berapa kali pola diulang (6× atau 8×), kamu sudah melatih for i in range(n):!",
+  },
+  {
+    id: "l3-wave-signal",
+    level: 3,
+    type: "wave-signal",
+    categoryTag: "Gelombang & Sinyal",
+    prompt: "Tebali lintasan gelombang dari MULAI ke FINIS, lalu jawab 4 soal logikanya!",
+    contextBox:
+      "Ikuti garis putus-putus dari titik MULAI di kiri hingga tanda FINIS di kanan.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Keren! Gelombang Kotak (Biru Toska) mirip cara komputer berpikir: hanya dua keadaan—ATAS (1 / True / Nyala) dan BAWAH (0 / False / Mati)!",
+  },
+  {
+    id: "l3-wave-jump",
+    level: 3,
+    type: "wave-jump",
+    categoryTag: "Lintasan Ombak & Lompatan",
+    prompt: "Tebali 5 lintasan ombak & lompatan, lalu jawab 4 soal perbandingannya!",
+    contextBox:
+      "Ikuti garis putus-putus dari titik MULAI di kiri hingga tanda FINIS di kanan.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Mantap! Dengan membandingkan jumlah ulangan tiap baris—seperti 5 == 5 (sama) dan 4 < 6 (lebih sedikit)—kamu sudah melatih operator perbandingan di Python!",
   },
   {
     id: "l3-q6",

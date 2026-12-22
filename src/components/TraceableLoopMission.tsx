@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Eraser,
+  Flag,
   Flame,
   Play,
   RotateCcw,
@@ -34,6 +35,9 @@ interface TraceableLoopMissionProps {
   rowProgressLabel: string;
   tracePromptHint: string;
   fillOnComplete?: boolean;
+  continuousPath?: boolean;
+  clearButtonLabel?: string;
+  guideButtonLabel?: string;
   soundMuted: boolean;
   onWrongAttempt: () => void;
   onAllSolved: () => void;
@@ -192,6 +196,240 @@ function getTraceWaypoints(shape: LoopShapeKind): { pathD: string; pts: Pt[] } {
   return { pathD: "M 76 18 L 24 82", pts };
 }
 
+function getContinuousWaypoints(shape: LoopShapeKind): { pathD: string; pts: Pt[] } {
+  const startX = 24;
+  const endX = 336;
+  const spanX = endX - startX;
+
+  if (shape === "wave-big") {
+    const pts: Pt[] = [];
+    const steps = 28;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      pts.push({
+        x: startX + t * spanX,
+        y: 48 - Math.sin(t * Math.PI * 2) * 28,
+      });
+    }
+    const pathD = pts
+      .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+      .join(" ");
+    return { pathD, pts };
+  }
+
+  if (shape === "wave-small") {
+    const pts: Pt[] = [];
+    const steps = 36;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      pts.push({
+        x: startX + t * spanX,
+        y: 48 - Math.sin(t * Math.PI * 4) * 24,
+      });
+    }
+    const pathD = pts
+      .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+      .join(" ");
+    return { pathD, pts };
+  }
+
+  if (shape === "zigzag-3") {
+    const corners: Pt[] = [];
+    const peaks = 3;
+    const segs = peaks * 2;
+    for (let i = 0; i <= segs; i++) {
+      corners.push({
+        x: startX + (i / segs) * spanX,
+        y: i % 2 === 0 ? 72 : 22,
+      });
+    }
+    const pts: Pt[] = [];
+    for (let i = 0; i < corners.length - 1; i++) {
+      for (let s = 0; s < 4; s++) {
+        pts.push({
+          x: corners[i].x + ((corners[i + 1].x - corners[i].x) * s) / 4,
+          y: corners[i].y + ((corners[i + 1].y - corners[i].y) * s) / 4,
+        });
+      }
+    }
+    pts.push(corners[corners.length - 1]);
+    const pathD = corners
+      .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+      .join(" ");
+    return { pathD, pts };
+  }
+
+  if (shape === "square-signal") {
+    const corners: Pt[] = [{ x: startX, y: 74 }];
+    const peaks = 4;
+    const stepW = spanX / (peaks * 2);
+    for (let p = 0; p < peaks; p++) {
+      const x1 = startX + p * 2 * stepW;
+      const x2 = x1 + stepW;
+      const x3 = x2 + stepW;
+      corners.push({ x: x1, y: 22 }, { x: x2, y: 22 }, { x: x2, y: 74 }, { x: x3, y: 74 });
+    }
+    const pts: Pt[] = [];
+    for (let i = 0; i < corners.length - 1; i++) {
+      for (let s = 0; s < 2; s++) {
+        pts.push({
+          x: corners[i].x + ((corners[i + 1].x - corners[i].x) * s) / 2,
+          y: corners[i].y + ((corners[i + 1].y - corners[i].y) * s) / 2,
+        });
+      }
+    }
+    pts.push(corners[corners.length - 1]);
+    const pathD = corners
+      .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+      .join(" ");
+    return { pathD, pts };
+  }
+
+  if (shape === "wave-6-trough") {
+    const pts: Pt[] = [];
+    const steps = 72;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      pts.push({
+        x: startX + t * spanX,
+        y: 48 - Math.cos(t * 6 * Math.PI * 2) * 24,
+      });
+    }
+    const pathD = pts
+      .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+      .join(" ");
+    return { pathD, pts };
+  }
+
+  if (shape === "mountain-6") {
+    const corners: Pt[] = [];
+    const peaks = 6;
+    const segs = peaks * 2;
+    for (let i = 0; i <= segs; i++) {
+      corners.push({
+        x: startX + (i / segs) * spanX,
+        y: i % 2 === 0 ? 74 : 20,
+      });
+    }
+    const pts: Pt[] = [];
+    for (let i = 0; i < corners.length - 1; i++) {
+      for (let s = 0; s < 3; s++) {
+        pts.push({
+          x: corners[i].x + ((corners[i + 1].x - corners[i].x) * s) / 3,
+          y: corners[i].y + ((corners[i + 1].y - corners[i].y) * s) / 3,
+        });
+      }
+    }
+    pts.push(corners[corners.length - 1]);
+    const pathD = corners
+      .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+      .join(" ");
+    return { pathD, pts };
+  }
+
+  if (shape === "frog-hop-5") {
+    const pts: Pt[] = [];
+    const hops = 5;
+    const stepsPerHop = 12;
+    const hopW = spanX / hops;
+    for (let h = 0; h < hops; h++) {
+      const x0 = startX + h * hopW;
+      for (let s = 0; s < stepsPerHop; s++) {
+        const u = s / stepsPerHop;
+        pts.push({
+          x: x0 + u * hopW,
+          y: 72 - Math.sin(u * Math.PI) * 50,
+        });
+      }
+    }
+    pts.push({ x: endX, y: 72 });
+    const pathD = pts
+      .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+      .join(" ");
+    return { pathD, pts };
+  }
+
+  if (shape === "u-bowl-4") {
+    const pts: Pt[] = [];
+    const bowls = 4;
+    const unitW = spanX / bowls;
+    const flatW = 10;
+    const bowlW = unitW - flatW * 2;
+    for (let b = 0; b < bowls; b++) {
+      const x0 = startX + b * unitW;
+      pts.push({ x: x0, y: 26 }, { x: x0 + flatW, y: 26 });
+      const bowlSteps = 10;
+      for (let s = 1; s < bowlSteps; s++) {
+        const u = s / bowlSteps;
+        pts.push({
+          x: x0 + flatW + u * bowlW,
+          y: 26 + Math.sin(u * Math.PI) * 48,
+        });
+      }
+      pts.push({ x: x0 + flatW + bowlW, y: 26 });
+    }
+    pts.push({ x: endX, y: 26 });
+    const pathD = pts
+      .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+      .join(" ");
+    return { pathD, pts };
+  }
+
+  if (shape === "ocean-crest-5") {
+    const pts: Pt[] = [];
+    const waves = 5;
+    const wW = spanX / waves;
+    const dParts: string[] = [`M ${startX.toFixed(1)} 72`];
+    const cubic = (
+      p0: Pt,
+      p1: Pt,
+      p2: Pt,
+      p3: Pt,
+      t: number,
+    ): Pt => {
+      const u = 1 - t;
+      return {
+        x: u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x,
+        y: u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y,
+      };
+    };
+    for (let w = 0; w < waves; w++) {
+      const x0 = startX + w * wW;
+      const p0 = { x: x0, y: 72 };
+      const c1 = { x: x0 + wW * 0.35, y: 72 };
+      const c2 = { x: x0 + wW * 0.45, y: 24 };
+      const pTip = { x: x0 + wW * 0.72, y: 20 };
+      const c3 = { x: x0 + wW * 0.54, y: 42 };
+      const c4 = { x: x0 + wW * 0.74, y: 72 };
+      const pEnd = { x: x0 + wW, y: 72 };
+      dParts.push(
+        `C ${c1.x.toFixed(1)} ${c1.y.toFixed(1)}, ${c2.x.toFixed(1)} ${c2.y.toFixed(1)}, ${pTip.x.toFixed(1)} ${pTip.y.toFixed(1)}`,
+        `C ${c3.x.toFixed(1)} ${c3.y.toFixed(1)}, ${c4.x.toFixed(1)} ${c4.y.toFixed(1)}, ${pEnd.x.toFixed(1)} ${pEnd.y.toFixed(1)}`,
+      );
+      for (let s = 0; s < 5; s++) pts.push(cubic(p0, c1, c2, pTip, s / 5));
+      for (let s = 0; s < 5; s++) pts.push(cubic(pTip, c3, c4, pEnd, s / 5));
+    }
+    pts.push({ x: endX, y: 72 });
+    return { pathD: dParts.join(" "), pts };
+  }
+
+  // spiral-6: 6 connected cursive loops
+  const pts: Pt[] = [];
+  const steps = 72;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const theta = t * 6 * Math.PI * 2;
+    pts.push({
+      x: startX + t * spanX - 14 * Math.sin(theta),
+      y: 50 + 24 * Math.cos(theta),
+    });
+  }
+  const pathD = pts
+    .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+    .join(" ");
+  return { pathD, pts };
+}
+
 const LOGIC_BADGE_STYLE: Record<string, string> = {
   "Aturan DAN": "bg-indigo-100 text-indigo-800 ring-1 ring-indigo-200",
   "Negasi • BUKAN": "bg-rose-100 text-rose-800 ring-1 ring-rose-200",
@@ -199,6 +437,10 @@ const LOGIC_BADGE_STYLE: Record<string, string> = {
   "Kaitan Loop Python": "bg-purple-100 text-purple-800 ring-1 ring-purple-200",
   "Cek Jumlah Loop": "bg-sky-100 text-sky-800 ring-1 ring-sky-200",
   "Simbol Matematika": "bg-amber-100 text-amber-800 ring-1 ring-amber-200",
+  "Bandingkan Pola": "bg-orange-100 text-orange-800 ring-1 ring-orange-200",
+  "Kaitan Digital": "bg-cyan-100 text-cyan-800 ring-1 ring-cyan-200",
+  "Perbandingan <": "bg-sky-100 text-sky-800 ring-1 ring-sky-200",
+  "Persamaan ==": "bg-emerald-100 text-emerald-800 ring-1 ring-emerald-200",
 };
 
 interface TraceCellProps {
@@ -306,6 +548,140 @@ function TraceableCell({
   );
 }
 
+interface ContinuousTrackProps {
+  row: ShapeLoopRow;
+  isSolved: boolean;
+  visitedIndices: number[];
+  demoPoint: Pt | null;
+  onHitPoints: (indices: number[]) => void;
+}
+
+function ContinuousTraceTrack({
+  row,
+  isSolved,
+  visitedIndices,
+  demoPoint,
+  onHitPoints,
+}: ContinuousTrackProps) {
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const [drawing, setDrawing] = useState(false);
+  const { pathD, pts } = useMemo(() => getContinuousWaypoints(row.shape), [row.shape]);
+  const startPt = pts[0];
+  const endPt = pts[pts.length - 1];
+
+  const handlePointer = (clientX: number, clientY: number) => {
+    if (isSolved || !svgRef.current) return;
+    const rect = svgRef.current.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
+    const sx = ((clientX - rect.left) / rect.width) * 360;
+    const sy = ((clientY - rect.top) / rect.height) * 96;
+
+    // Generous tolerant touch radius (32 SVG units in 360x96 space)
+    const radiusSq = 32 * 32;
+    const hits: number[] = [];
+    pts.forEach((p, idx) => {
+      const dx = p.x - sx;
+      const dy = p.y - sy;
+      if (dx * dx + dy * dy <= radiusSq) hits.push(idx);
+    });
+    if (hits.length > 0) onHitPoints(hits);
+  };
+
+  return (
+    <div
+      className={`relative rounded-2xl border-2 px-2 py-2 transition ${
+        isSolved ? "border-emerald-400 bg-emerald-50/30 shadow-sm" : "border-slate-200/80 bg-slate-50/60"
+      }`}
+    >
+      <div className="mb-1 flex items-center justify-between px-1 text-[10px] font-extrabold tracking-wide">
+        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-amber-800">
+          <span className="size-2 rounded-full bg-amber-500 animate-pulse" />
+          MULAI
+        </span>
+        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-emerald-800">
+          <Flag className="size-2.5" />
+          FINIS
+        </span>
+      </div>
+
+      <svg
+        ref={svgRef}
+        viewBox="0 0 360 96"
+        style={{ touchAction: "none" }}
+        aria-label={`Lintasan ${row.name}`}
+        onPointerDown={(e) => {
+          if (isSolved) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          setDrawing(true);
+          handlePointer(e.clientX, e.clientY);
+        }}
+        onPointerMove={(e) => {
+          if (!drawing || isSolved) return;
+          handlePointer(e.clientX, e.clientY);
+        }}
+        onPointerUp={() => setDrawing(false)}
+        onPointerCancel={() => setDrawing(false)}
+        className="h-24 w-full cursor-crosshair select-none sm:h-28"
+      >
+        <path
+          d={pathD}
+          fill="none"
+          stroke={isSolved ? row.hex : "#94A3B8"}
+          strokeWidth={isSolved ? 6 : 4.5}
+          strokeDasharray={isSolved ? undefined : "7 6"}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+
+        {!isSolved &&
+          visitedIndices.map((idx) => {
+            const p = pts[idx];
+            if (!p) return null;
+            return <circle key={idx} cx={p.x} cy={p.y} r="5.5" fill={row.hex} opacity="0.88" />;
+          })}
+
+        {/* Start glowing dot */}
+        <circle
+          cx={startPt.x}
+          cy={startPt.y}
+          r="7"
+          fill={isSolved ? row.hex : "#F59E0B"}
+          stroke="#FFFFFF"
+          strokeWidth="2"
+        />
+
+        {/* Finish star/dot */}
+        <circle
+          cx={endPt.x}
+          cy={endPt.y}
+          r="7"
+          fill={isSolved ? "#10B981" : "#64748B"}
+          stroke="#FFFFFF"
+          strokeWidth="2"
+        />
+
+        {demoPoint && (
+          <circle
+            cx={demoPoint.x}
+            cy={demoPoint.y}
+            r="8"
+            fill="#F59E0B"
+            stroke="#FFFFFF"
+            strokeWidth="2.5"
+          />
+        )}
+      </svg>
+
+      {isSolved && (
+        <span className="pointer-events-none absolute -top-2 -right-2 inline-flex size-6 items-center justify-center rounded-full bg-emerald-500 text-white shadow">
+          <Sparkles className="size-3.5" />
+        </span>
+      )}
+    </div>
+  );
+}
+
 export function TraceableLoopMission({
   gameId,
   rows,
@@ -314,6 +690,9 @@ export function TraceableLoopMission({
   rowProgressLabel,
   tracePromptHint,
   fillOnComplete = true,
+  continuousPath = false,
+  clearButtonLabel = "Hapus Baris",
+  guideButtonLabel = "Lihat Cara Gambar",
   soundMuted,
   onWrongAttempt,
   onAllSolved,
@@ -353,13 +732,16 @@ export function TraceableLoopMission({
     const cellKey = `${row.id}-${cellIdx}`;
     if (solvedCells[cellKey]) return;
 
-    const totalPts = getTraceWaypoints(row.shape).pts.length;
+    const totalPts = continuousPath
+      ? getContinuousWaypoints(row.shape).pts.length
+      : getTraceWaypoints(row.shape).pts.length;
+    const threshold = continuousPath ? 0.8 : 0.6;
     setCellVisited((prev) => {
       const merged = Array.from(new Set([...(prev[cellKey] ?? []), ...hits]));
-      if (merged.length / totalPts >= 0.6 && !solvedCells[cellKey]) {
+      if (merged.length / totalPts >= threshold && !solvedCells[cellKey]) {
         playNodeClickSound(soundMuted);
         setSolvedCells((s) => ({ ...s, [cellKey]: true }));
-        setScore((sc) => sc + 30 * combo);
+        setScore((sc) => sc + (continuousPath ? 60 : 30) * combo);
         setCombo((c) => Math.min(5, c + 1));
       }
       return { ...prev, [cellKey]: merged };
@@ -386,7 +768,9 @@ export function TraceableLoopMission({
       Array.from({ length: row.repeatCount }, (_, i) => i).find(
         (i) => !solvedCells[`${row.id}-${i}`],
       ) ?? 0;
-    const pts = getTraceWaypoints(row.shape).pts;
+    const pts = continuousPath
+      ? getContinuousWaypoints(row.shape).pts
+      : getTraceWaypoints(row.shape).pts;
 
     if (prefersReducedMotion) {
       setDemoState({ rowId: row.id, cellIdx: firstUnsolved, step: 0 });
@@ -671,7 +1055,7 @@ export function TraceableLoopMission({
                 <div className="flex flex-wrap items-center gap-1.5">
                   {rowDone ? (
                     <span className={`rounded-full px-3 py-1 text-[11px] font-extrabold ${row.badgeClass}`}>
-                      ✓ Loop {row.repeatCount}× Selesai!
+                      {row.completedBadge ?? `✓ Loop ${row.repeatCount}× Selesai!`}
                     </span>
                   ) : (
                     <>
@@ -681,7 +1065,7 @@ export function TraceableLoopMission({
                         className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-700 transition hover:bg-indigo-100"
                       >
                         <Play className="size-3 fill-indigo-600" />
-                        Lihat Cara Gambar
+                        {guideButtonLabel}
                       </button>
                       <button
                         type="button"
@@ -689,36 +1073,50 @@ export function TraceableLoopMission({
                         className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-600 transition hover:bg-slate-100"
                       >
                         <Eraser className="size-3" />
-                        Hapus Baris
+                        {clearButtonLabel}
                       </button>
                     </>
                   )}
                 </div>
               </div>
 
-              <div className={`grid gap-2 ${gridClass}`}>
-                {Array.from({ length: row.repeatCount }, (_, cellIdx) => {
-                  const cellKey = `${row.id}-${cellIdx}`;
-                  const isCellSolved = Boolean(solvedCells[cellKey]);
-                  const demoPt =
-                    demoState && demoState.rowId === row.id && demoState.cellIdx === cellIdx
-                      ? (getTraceWaypoints(row.shape).pts[demoState.step] ?? null)
-                      : null;
+              {continuousPath ? (
+                <ContinuousTraceTrack
+                  row={row}
+                  isSolved={Boolean(solvedCells[`${row.id}-0`])}
+                  visitedIndices={cellVisited[`${row.id}-0`] ?? []}
+                  demoPoint={
+                    demoState && demoState.rowId === row.id
+                      ? (getContinuousWaypoints(row.shape).pts[demoState.step] ?? null)
+                      : null
+                  }
+                  onHitPoints={(hits) => handleHitPoints(row, 0, hits)}
+                />
+              ) : (
+                <div className={`grid gap-2 ${gridClass}`}>
+                  {Array.from({ length: row.repeatCount }, (_, cellIdx) => {
+                    const cellKey = `${row.id}-${cellIdx}`;
+                    const isCellSolved = Boolean(solvedCells[cellKey]);
+                    const demoPt =
+                      demoState && demoState.rowId === row.id && demoState.cellIdx === cellIdx
+                        ? (getTraceWaypoints(row.shape).pts[demoState.step] ?? null)
+                        : null;
 
-                  return (
-                    <TraceableCell
-                      key={cellKey}
-                      row={row}
-                      cellIdx={cellIdx}
-                      isSolved={isCellSolved}
-                      visitedIndices={cellVisited[cellKey] ?? []}
-                      demoPoint={demoPt}
-                      fillOnComplete={fillOnComplete}
-                      onHitPoints={(hits) => handleHitPoints(row, cellIdx, hits)}
-                    />
-                  );
-                })}
-              </div>
+                    return (
+                      <TraceableCell
+                        key={cellKey}
+                        row={row}
+                        cellIdx={cellIdx}
+                        isSolved={isCellSolved}
+                        visitedIndices={cellVisited[cellKey] ?? []}
+                        demoPoint={demoPt}
+                        fillOnComplete={fillOnComplete}
+                        onHitPoints={(hits) => handleHitPoints(row, cellIdx, hits)}
+                      />
+                    );
+                  })}
+                </div>
+              )}
             </div>
           );
         })}
