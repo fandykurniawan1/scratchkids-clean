@@ -6,12 +6,14 @@ import { playNodeClickSound } from "@/lib/soundEffects";
 
 interface SchoolCombinedMissionProps {
   soundMuted: boolean;
+  onHighlightItems?: (ids: number[]) => void;
   onWrongAttempt: () => void;
   onAllSolved: () => void;
 }
 
 export function SchoolCombinedMission({
   soundMuted,
+  onHighlightItems,
   onWrongAttempt,
   onAllSolved,
 }: SchoolCombinedMissionProps) {
@@ -66,8 +68,12 @@ export function SchoolCombinedMission({
         <div className="space-y-4">
           <SchoolCodeMission
             soundMuted={soundMuted}
+            onActiveItemsChange={onHighlightItems}
             onWrongAttempt={onWrongAttempt}
-            onAllSolved={() => setStage1Solved(true)}
+            onAllSolved={() => {
+              onHighlightItems?.([]);
+              setStage1Solved(true);
+            }}
           />
 
           {stage1Solved && (

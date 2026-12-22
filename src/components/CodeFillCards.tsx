@@ -18,6 +18,8 @@ interface ActiveField {
 interface CodeFillCardsProps {
   cards: CodeFillCard[];
   getItem: (id: number) => CodeItem | undefined;
+  prefillOperands?: boolean;
+  onActiveItemsChange?: (ids: number[]) => void;
   soundMuted: boolean;
   onWrongAttempt: () => void;
   onAllSolved: () => void;
@@ -28,6 +30,8 @@ const FIELDS_ORDER: (keyof CardInputState)[] = ["left", "right", "result"];
 export function CodeFillCards({
   cards,
   getItem,
+  prefillOperands = false,
+  onActiveItemsChange,
   soundMuted,
   onWrongAttempt,
   onAllSolved,
@@ -35,17 +39,20 @@ export function CodeFillCards({
   const [inputs, setInputs] = useState<Record<string, CardInputState>>(() => {
     const initial: Record<string, CardInputState> = {};
     for (const card of cards) {
-      initial[card.id] = { left: "", right: "", result: "" };
+      initial[card.id] = prefillOperands
+        ? { left: String(card.leftItemId), right: String(card.rightItemId), result: "" }
+        : { left: "", right: "", result: "" };
     }
     return initial;
   });
 
   const [activeField, setActiveField] = useState<ActiveField | null>(() =>
-    cards[0] ? { cardId: cards[0].id, field: "left" } : null,
+    cards[0] ? { cardId: cards[0].id, field: prefillOperands ? "result" : "left" } : null,
   );
 
   const completedNotifiedRef = useRef(false);
   const solvedCardsRef = useRef<Set<string>>(new Set());
+  const resultInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
   const solvedCount = cards.filter((card) => {
     const st = inputs[card.id];
@@ -133,7 +140,17 @@ export function CodeFillCards({
       }
 
       if (digit !== "" && Number(digit) === expectedValue) {
-        setActiveField(findNextActiveField(nextState, cardId, field));
+        const nextActive = findNextActiveField(nextState, cardId, field);
+        setActiveField(nextActive);
+        if (prefillOperands && nextActive && nextActive.field === "result") {
+          const nextCard = cards.find((c) => c.id === nextActive.cardId);
+          if (nextCard) {
+            onActiveItemsChange?.([nextCard.leftItemId, nextCard.rightItemId]);
+          }
+          window.setTimeout(() => {
+            resultInputRefs.current[nextActive.cardId]?.focus();
+          }, 40);
+        }
       }
 
       return nextState;
@@ -203,6 +220,9 @@ export function CodeFillCards({
           return (
             <div
               key={card.id}
+              onMouseEnter={() => onActiveItemsChange?.([card.leftItemId, card.rightItemId])}
+              onMouseLeave={() => onActiveItemsChange?.([])}
+              onFocus={() => onActiveItemsChange?.([card.leftItemId, card.rightItemId])}
               className={`overflow-hidden rounded-2xl border-2 transition ${
                 cardSolved
                   ? "border-emerald-400 bg-white shadow-sm"
@@ -230,61 +250,88 @@ export function CodeFillCards({
                 </div>
               </div>
 
-              {/* Bottom white section: 3 numeric input boxes */}
+              {/* Bottom white section: 3 numeric boxes */}
               <div className="flex flex-col items-center gap-2.5 p-4">
                 <div className="flex items-center justify-center gap-2">
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    aria-label={`Angka untuk ${leftItem.name}`}
-                    value={st.left}
-                    disabled={cardSolved}
-                    onFocus={() => setActiveField({ cardId: card.id, field: "left" })}
-                    onClick={() => setActiveField({ cardId: card.id, field: "left" })}
-                    onChange={(e) =>
-                      handleDigitChange(card.id, "left", e.target.value, card.leftItemId)
-                    }
-                    placeholder="_"
-                    className={`size-12 rounded-xl border-2 text-center font-mono text-lg font-extrabold outline-none transition ${getInputClass(
-                      st.left,
-                      card.leftItemId,
-                      activeField?.cardId === card.id && activeField.field === "left",
-                    )}`}
-                  />
+                  {prefillOperands ? (
+                    <span
+                      aria-label={`Angka untuk ${leftItem.name}: ${card.leftItemId}`}
+                      className="inline-flex size-12 items-center justify-center rounded-xl border-2 border-indigo-200 bg-indigo-50/80 font-mono text-lg font-extrabold text-indigo-900 select-none"
+                    >
+                      {card.leftItemId}
+                    </span>
+                  ) : (
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      aria-label={`Angka untuk ${leftItem.name}`}
+                      value={st.left}
+                      disabled={cardSolved}
+                      onFocus={() => setActiveField({ cardId: card.id, field: "left" })}
+                      onClick={() => setActiveField({ cardId: card.id, field: "left" })}
+                      onChange={(e) =>
+                        handleDigitChange(card.id, "left", e.target.value, card.leftItemId)
+                      }
+                      placeholder="_"
+                      className={`size-12 rounded-xl border-2 text-center font-mono text-lg font-extrabold outline-none transition ${getInputClass(
+                        st.left,
+                        card.leftItemId,
+                        activeField?.cardId === card.id && activeField.field === "left",
+                      )}`}
+                    />
+                  )}
 
                   <span className="text-lg font-extrabold text-slate-600">
                     {card.operator === "-" ? "−" : "+"}
                   </span>
 
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    aria-label={`Angka untuk ${rightItem.name}`}
-                    value={st.right}
-                    disabled={cardSolved}
-                    onFocus={() => setActiveField({ cardId: card.id, field: "right" })}
-                    onClick={() => setActiveField({ cardId: card.id, field: "right" })}
-                    onChange={(e) =>
-                      handleDigitChange(card.id, "right", e.target.value, card.rightItemId)
-                    }
-                    placeholder="_"
-                    className={`size-12 rounded-xl border-2 text-center font-mono text-lg font-extrabold outline-none transition ${getInputClass(
-                      st.right,
-                      card.rightItemId,
-                      activeField?.cardId === card.id && activeField.field === "right",
-                    )}`}
-                  />
+                  {prefillOperands ? (
+                    <span
+                      aria-label={`Angka untuk ${rightItem.name}: ${card.rightItemId}`}
+                      className="inline-flex size-12 items-center justify-center rounded-xl border-2 border-indigo-200 bg-indigo-50/80 font-mono text-lg font-extrabold text-indigo-900 select-none"
+                    >
+                      {card.rightItemId}
+                    </span>
+                  ) : (
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      aria-label={`Angka untuk ${rightItem.name}`}
+                      value={st.right}
+                      disabled={cardSolved}
+                      onFocus={() => setActiveField({ cardId: card.id, field: "right" })}
+                      onClick={() => setActiveField({ cardId: card.id, field: "right" })}
+                      onChange={(e) =>
+                        handleDigitChange(card.id, "right", e.target.value, card.rightItemId)
+                      }
+                      placeholder="_"
+                      className={`size-12 rounded-xl border-2 text-center font-mono text-lg font-extrabold outline-none transition ${getInputClass(
+                        st.right,
+                        card.rightItemId,
+                        activeField?.cardId === card.id && activeField.field === "right",
+                      )}`}
+                    />
+                  )}
 
                   <span className="text-lg font-extrabold text-slate-600">=</span>
 
                   <input
+                    ref={(el) => {
+                      resultInputRefs.current[card.id] = el;
+                    }}
                     type="text"
                     inputMode="numeric"
                     aria-label="Hasil hitungan"
                     value={st.result}
                     disabled={cardSolved}
-                    onFocus={() => setActiveField({ cardId: card.id, field: "result" })}
-                    onClick={() => setActiveField({ cardId: card.id, field: "result" })}
+                    onFocus={() => {
+                      setActiveField({ cardId: card.id, field: "result" });
+                      onActiveItemsChange?.([card.leftItemId, card.rightItemId]);
+                    }}
+                    onClick={() => {
+                      setActiveField({ cardId: card.id, field: "result" });
+                      onActiveItemsChange?.([card.leftItemId, card.rightItemId]);
+                    }}
                     onChange={(e) =>
                       handleDigitChange(card.id, "result", e.target.value, card.resultItemId)
                     }

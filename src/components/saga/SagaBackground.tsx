@@ -66,26 +66,48 @@ export function SagaBackground({ zoneId }: SagaBackgroundProps) {
   if (zoneId === 2) {
     return (
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        {/* Pulau awan */}
-        <svg className="absolute top-6 right-5 w-28 text-white/80" viewBox="0 0 120 60" fill="currentColor">
+        {/* Bukit biru lembut berlapis */}
+        <svg
+          className="absolute bottom-0 left-0 w-full text-sky-200/55"
+          viewBox="0 0 800 180"
+          preserveAspectRatio="none"
+        >
+          <path d="M0 180 L0 100 Q200 20 420 95 T800 75 L800 180 Z" fill="currentColor" />
+        </svg>
+        <svg
+          className="absolute top-12 left-0 w-full text-cyan-200/35"
+          viewBox="0 0 800 140"
+          preserveAspectRatio="none"
+        >
+          <path d="M0 60 Q180 10 380 65 T800 45 L800 0 L0 0 Z" fill="currentColor" />
+        </svg>
+
+        {/* Pulau awan berlapis */}
+        <svg className="absolute top-8 right-5 w-28 text-white/85" viewBox="0 0 120 60" fill="currentColor">
           <path d="M25 50h70a15 15 0 0 0 2-30 22 22 0 0 0-42-6 18 18 0 0 0-30 14A13 13 0 0 0 25 50z" />
         </svg>
-        <svg className="absolute top-[46%] left-4 w-24 text-white/70" viewBox="0 0 120 60" fill="currentColor">
+        <svg className="absolute top-[24%] left-4 w-24 text-white/75" viewBox="0 0 120 60" fill="currentColor">
+          <path d="M25 50h70a15 15 0 0 0 2-30 22 22 0 0 0-42-6 18 18 0 0 0-30 14A13 13 0 0 0 25 50z" />
+        </svg>
+        <svg className="absolute top-[52%] right-6 w-28 text-white/80" viewBox="0 0 120 60" fill="currentColor">
+          <path d="M25 50h70a15 15 0 0 0 2-30 22 22 0 0 0-42-6 18 18 0 0 0-30 14A13 13 0 0 0 25 50z" />
+        </svg>
+        <svg className="absolute bottom-[18%] left-5 w-24 text-white/75" viewBox="0 0 120 60" fill="currentColor">
           <path d="M25 50h70a15 15 0 0 0 2-30 22 22 0 0 0-42-6 18 18 0 0 0-30 14A13 13 0 0 0 25 50z" />
         </svg>
 
         {/* Kompas lucu */}
-        <svg className="absolute top-[20%] left-5 w-14 text-sky-600/20" viewBox="0 0 64 64" fill="none">
+        <svg className="absolute top-[16%] left-8 w-14 text-sky-600/20" viewBox="0 0 64 64" fill="none">
           <circle cx="32" cy="32" r="26" stroke="currentColor" strokeWidth="4" />
           <polygon points="32,12 38,32 32,28 26,32" fill="currentColor" />
           <polygon points="32,52 38,32 32,36 26,32" stroke="currentColor" strokeWidth="2" />
         </svg>
 
         {/* Simbol blok koding samar */}
-        <span className="absolute top-[34%] right-7 font-mono text-2xl font-black text-sky-800/10">
+        <span className="absolute top-[36%] right-8 font-mono text-2xl font-black text-sky-800/12">
           IF →
         </span>
-        <span className="absolute bottom-[24%] right-8 font-mono text-3xl font-black text-sky-800/10">
+        <span className="absolute bottom-[28%] right-8 font-mono text-3xl font-black text-sky-800/12">
           ⇔
         </span>
         <span className="absolute bottom-[14%] left-8 font-mono text-2xl font-black text-sky-800/10">

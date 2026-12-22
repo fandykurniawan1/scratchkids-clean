@@ -1602,7 +1602,7 @@ export const QUESTIONS: LogicQuestion[] = [
     categoryTag: "Alat Sekolah: Kode & Logika",
     prompt: "Pecahkan 6 kartu kode Alat Sekolah 1–9, lalu jawab 6 soal logikanya!",
     contextBox:
-      "Tahap 1: isi 3 kotak angka sesuai tabel alat sekolah di atas. Tahap 2: uji logika matematikamu!",
+      "Tahap 1: perhatikan kode angka pada tabel di atas, lalu isi kotak hasil penjumlahannya! Tahap 2: uji logika matematikamu!",
     choices: [],
     correctChoiceId: "all-solved",
     explanation:

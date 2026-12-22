@@ -10,7 +10,6 @@ import {
   Eye,
   HelpCircle,
   Lightbulb,
-  Lock,
   RotateCcw,
   Sparkles,
   Star,
@@ -144,7 +143,7 @@ export function PlayLab({
   const [answerStatus, setAnswerStatus] = useState<"idle" | "correct" | "wrong">("idle");
   const [wrongAttemptsInRun, setWrongAttemptsInRun] = useState(0);
   const [showHint, setShowHint] = useState(false);
-  const [lockedToast, setLockedToast] = useState<string | null>(null);
+  const [highlightedTableIds, setHighlightedTableIds] = useState<number[]>([]);
   const [soundMuted, setSoundMuted] = useState<boolean>(() => {
     try {
       return window.localStorage.getItem(MUTE_STORAGE_KEY) === "true";
@@ -157,6 +156,7 @@ export function PlayLab({
     key: 0,
     label: "",
   });
+  const [atmosphereBurstKey, setAtmosphereBurstKey] = useState(0);
 
   const nodeRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const zoneRefs = useRef<Record<LevelId, HTMLElement | null>>({ 1: null, 2: null, 3: null });
@@ -177,17 +177,8 @@ export function PlayLab({
   const isMissionCompleted = (q: LogicQuestion) =>
     progress.levels[q.level].solvedIds.includes(q.id);
 
-  const isMissionUnlocked = (worldIdx: number): boolean => {
-    if (worldIdx === 0) return true;
-    const curr = worldMissions[worldIdx];
-    const prev = worldMissions[worldIdx - 1];
-    if (!curr || !prev) return false;
-    return isMissionCompleted(curr) || isMissionCompleted(prev);
-  };
-
-  // Active node across the continuous world
+  // Active recommended node across the continuous world (all nodes are freely clickable)
   const activeWorldIdx = useMemo(() => {
-    // Check most recently completed mission across zones
     const lastIds = Object.values(progress.lastCompletedIds ?? {}).filter(
       (id): id is string => typeof id === "string",
     );
@@ -195,15 +186,13 @@ export function PlayLab({
       const lastIdx = worldMissions.findIndex((q) => q.id === lastIds[i]);
       if (lastIdx !== -1 && lastIdx + 1 < worldMissions.length) {
         const nextIdx = lastIdx + 1;
-        if (isMissionUnlocked(nextIdx) && !isMissionCompleted(worldMissions[nextIdx])) {
+        if (!isMissionCompleted(worldMissions[nextIdx])) {
           return nextIdx;
         }
       }
     }
 
-    const earliest = worldMissions.findIndex(
-      (q, idx) => isMissionUnlocked(idx) && !isMissionCompleted(q),
-    );
+    const earliest = worldMissions.findIndex((q) => !isMissionCompleted(q));
     return earliest === -1 ? Math.max(0, worldMissions.length - 1) : earliest;
   }, [worldMissions, progress.levels, progress.lastCompletedIds]);
 
@@ -282,28 +271,20 @@ export function PlayLab({
   const handleJumpToZone = (zId: LevelId) => {
     playNodeClickSound(soundMuted);
     setVisibleZone(zId);
+    setAtmosphereBurstKey((k) => k + 1);
     onChangeZone?.(zId);
     zoneRefs.current[zId]?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const handleNodeClick = (q: LogicQuestion, isLocked: boolean) => {
-    if (isLocked) {
-      playLockedSound(soundMuted);
-      setLockedToast("Selesaikan misi sebelumnya dulu ya!");
-      window.setTimeout(() => {
-        setLockedToast((curr) =>
-          curr === "Selesaikan misi sebelumnya dulu ya!" ? null : curr,
-        );
-      }, 2200);
-      return;
-    }
-
+  const handleNodeClick = (q: LogicQuestion) => {
     playNodeClickSound(soundMuted);
+    setAtmosphereBurstKey((k) => k + 1);
     setOpenMissionId(q.id);
     setSelectedChoiceId(null);
     setAnswerStatus("idle");
     setWrongAttemptsInRun(0);
     setShowHint(false);
+    setHighlightedTableIds([]);
   };
 
   const currentQuestion = useMemo(
@@ -408,12 +389,17 @@ export function PlayLab({
     };
     const worldIdx = worldMissions.findIndex((m) => m.id === q.id);
     const isSolved = isMissionCompleted(q);
-    const isUnlocked = isMissionUnlocked(worldIdx);
     const isActive = worldIdx === activeWorldIdx && !isSolved;
-    const isLocked = !isUnlocked;
     const isBoss = Boolean(nodeMeta.isBoss);
     const starsForNode = isSolved ? (progress.nodeStars[q.id] ?? 3) : 0;
-    const nodeNumber = String(localIdx + 1).padStart(2, "0");
+    const nodeNumber = String(worldIdx + 1).padStart(2, "0");
+
+    const openZoneClass =
+      zoneId === 1
+        ? "border-b-teal-700 bg-gradient-to-b from-emerald-300 to-teal-500 text-white ring-4 ring-emerald-100"
+        : zoneId === 2
+          ? "border-b-sky-700 bg-gradient-to-b from-sky-300 to-blue-500 text-white ring-4 ring-sky-100"
+          : "border-b-indigo-700 bg-gradient-to-b from-violet-400 to-indigo-600 text-white ring-4 ring-violet-100";
 
     return (
       <div
@@ -483,22 +469,20 @@ export function PlayLab({
               nodeRefs.current[q.id] = el;
             }}
             type="button"
-            onClick={() => handleNodeClick(q, isLocked)}
-            title={
-              isLocked
-                ? "Selesaikan misi sebelumnya dulu ya!"
-                : `${nodeNumber} • ${nodeMeta.shortTitle}`
-            }
+            onClick={() => handleNodeClick(q)}
+            title={`${nodeNumber} • ${nodeMeta.shortTitle}`}
             className={`group relative z-20 flex min-h-[52px] min-w-[52px] cursor-pointer scroll-mt-28 scroll-mb-28 items-center justify-center overflow-hidden rounded-full border-b-[5px] font-display font-extrabold shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:scale-110 active:translate-y-1 active:scale-95 active:border-b-2 ${
               isBoss ? "size-[60px] sm:size-[74px]" : "size-[54px] sm:size-15"
             } ${
-              isLocked
-                ? "cursor-not-allowed border-b-slate-500 bg-gradient-to-b from-slate-200 to-slate-300 text-slate-500 opacity-90 ring-4 ring-white/80"
-                : isActive
-                  ? "border-b-orange-700 bg-gradient-to-b from-orange-400 to-amber-500 text-white shadow-xl ring-4 ring-orange-200"
-                  : isBoss
+              isActive
+                ? "border-b-orange-700 bg-gradient-to-b from-orange-400 to-amber-500 text-white shadow-xl ring-4 ring-orange-200"
+                : isSolved
+                  ? isBoss
                     ? "border-b-amber-700 bg-gradient-to-b from-amber-300 to-amber-500 text-amber-950 ring-4 ring-amber-100"
                     : "border-b-emerald-700 bg-gradient-to-b from-emerald-400 to-emerald-600 text-white ring-4 ring-white"
+                  : isBoss
+                    ? "border-b-amber-600 bg-gradient-to-b from-amber-200 to-amber-400 text-amber-950 ring-4 ring-amber-100"
+                    : openZoneClass
             }`}
           >
             {/* Glossy glass highlight */}
@@ -507,22 +491,19 @@ export function PlayLab({
               className="pointer-events-none absolute top-1 left-1/2 h-3 w-3/4 -translate-x-1/2 rounded-full bg-white/45 blur-[0.5px]"
             />
 
-            {isBoss && !isLocked && (
+            {isBoss && (
               <span
                 aria-hidden="true"
                 className="animate-boss-shimmer pointer-events-none absolute -inset-y-4 left-0 w-6 bg-white/50 blur-[1px]"
               />
             )}
 
-            {isLocked ? (
+            {isBoss ? (
               <div className="relative z-10 flex flex-col items-center">
-                <Lock className="size-4 sm:size-5" />
-                <span className="text-[10px] font-bold">{nodeNumber}</span>
-              </div>
-            ) : isBoss ? (
-              <div className="relative z-10 flex flex-col items-center">
-                <Crown className="size-5 sm:size-6" />
-                <span className="text-[10px] font-extrabold">BOSS</span>
+                <Crown className="size-4 sm:size-5" />
+                <span className="text-[9px] font-extrabold leading-tight sm:text-[10px]">
+                  {nodeNumber} • BOSS
+                </span>
               </div>
             ) : (
               <div className="relative z-10 flex flex-col items-center">
@@ -563,7 +544,9 @@ export function PlayLab({
   return (
     <div className="space-y-3 pb-24 sm:space-y-4 sm:pb-12">
       {/* Single World Atmosphere Three.js Canvas (hidden while modal is open to obey max 1 WebGL canvas) */}
-      {!openMissionId && <WorldAtmosphere3D visibleZone={visibleZone} />}
+      {!openMissionId && (
+        <WorldAtmosphere3D visibleZone={visibleZone} burstKey={atmosphereBurstKey} />
+      )}
 
       {/* 3D REWARD STAR OVERLAY */}
       <RewardStar3D
@@ -572,19 +555,6 @@ export function PlayLab({
         label={rewardBurst.label}
         onComplete={() => setRewardBurst((prev) => ({ ...prev, active: false }))}
       />
-
-      {/* LOCKED NODE TOAST */}
-      {lockedToast && (
-        <div
-          role="status"
-          className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex justify-center px-4 sm:bottom-6"
-        >
-          <div className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 text-xs font-bold text-white shadow-xl">
-            <Lock className="size-3.5 text-amber-400" />
-            <span>{lockedToast}</span>
-          </div>
-        </div>
-      )}
 
       {/* STICKY WORLD PROGRESS HEADER */}
       <header className="sticky top-[56px] z-30 rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-md backdrop-blur-md sm:top-[68px] sm:p-4">
@@ -649,7 +619,7 @@ export function PlayLab({
             zoneRefs.current[3] = el;
           }}
           aria-label="Zona 3 Kota Galaksi"
-          className="relative scroll-mt-28 overflow-hidden bg-gradient-to-b from-indigo-100 via-violet-100/90 to-purple-100/80 px-2 py-8 sm:px-8 sm:py-10"
+          className="relative scroll-mt-28 overflow-hidden bg-gradient-to-b from-indigo-100 via-violet-100/90 to-purple-100/90 px-2 pt-14 pb-16 sm:px-8 sm:pt-16 sm:pb-20"
         >
           <SagaBackground zoneId={3} />
 
@@ -699,11 +669,19 @@ export function PlayLab({
           </div>
         </section>
 
-        {/* Smooth Mist Transition: Zona 3 -> Zona 2 */}
+        {/* Seamless Mist & Cloud Transition: Zona 3 -> Zona 2 */}
         <div
           aria-hidden="true"
-          className="h-14 bg-gradient-to-b from-purple-100/90 via-white/80 to-sky-100/90"
-        />
+          className="pointer-events-none relative z-[6] -my-10 h-20 bg-gradient-to-b from-purple-100/95 via-sky-100/75 to-sky-100/95 backdrop-blur-[1px]"
+        >
+          <svg
+            className="absolute inset-x-0 bottom-0 h-10 w-full text-sky-100/70"
+            viewBox="0 0 800 40"
+            preserveAspectRatio="none"
+          >
+            <path d="M0 40 Q140 5 280 28 T560 22 T800 32 L800 40 Z" fill="currentColor" />
+          </svg>
+        </div>
 
         {/* ==================== ZONA 2 • LEMBAH BIRU (MIDDLE) ==================== */}
         <section
@@ -711,18 +689,8 @@ export function PlayLab({
             zoneRefs.current[2] = el;
           }}
           aria-label="Zona 2 Lembah Biru"
-          className="relative scroll-mt-28 overflow-hidden bg-gradient-to-b from-sky-100/90 via-cyan-50/90 to-blue-100/80 px-2 py-8 sm:px-8 sm:py-10"
+          className="relative scroll-mt-28 overflow-hidden bg-gradient-to-b from-sky-100 via-cyan-50/95 to-sky-200/85 px-2 pt-14 pb-16 sm:px-8 sm:pt-16 sm:pb-20"
         >
-          {/* Optional Zona 2 illustration image with safe fallback to SVG background */}
-          <img
-            src="/maps/zona2-lembah.jpg"
-            alt=""
-            aria-hidden="true"
-            onError={(e) => {
-              e.currentTarget.style.display = "none";
-            }}
-            className="pointer-events-none absolute inset-0 h-full w-full scale-105 select-none object-cover opacity-35 blur-[2px]"
-          />
           <SagaBackground zoneId={2} />
 
           <div className="relative z-10 mb-3 flex justify-center">
@@ -771,11 +739,19 @@ export function PlayLab({
           </div>
         </section>
 
-        {/* Smooth Mist Transition: Zona 2 -> Zona 1 */}
+        {/* Seamless Mist & Hill Transition: Zona 2 -> Zona 1 */}
         <div
           aria-hidden="true"
-          className="h-14 bg-gradient-to-b from-blue-100/90 via-emerald-50/80 to-emerald-800/35"
-        />
+          className="pointer-events-none relative z-[6] -my-10 h-20 bg-gradient-to-b from-sky-200/90 via-emerald-100/70 to-emerald-700/40 backdrop-blur-[1px]"
+        >
+          <svg
+            className="absolute inset-x-0 bottom-0 h-10 w-full text-emerald-700/25"
+            viewBox="0 0 800 40"
+            preserveAspectRatio="none"
+          >
+            <path d="M0 40 Q180 8 400 26 T800 18 L800 40 Z" fill="currentColor" />
+          </svg>
+        </div>
 
         {/* ==================== ZONA 1 • TAMAN HIJAU (BOTTOM) ==================== */}
         <section
@@ -783,7 +759,7 @@ export function PlayLab({
             zoneRefs.current[1] = el;
           }}
           aria-label="Zona 1 Taman Hijau"
-          className="relative w-full scroll-mt-28 overflow-hidden"
+          className="relative w-full scroll-mt-28 overflow-hidden pt-10"
         >
           {/* Ambient full-width blurred backdrop */}
           <img
@@ -912,6 +888,8 @@ export function PlayLab({
                 currentQuestion.type !== "wave-jump" && (
                   <CodeTableBar
                     showPythonKeys={currentQuestion.level === 3}
+                    sticky={currentQuestion.type === "school-combined"}
+                    highlightedIds={highlightedTableIds}
                     enableSparkle={
                       currentQuestion.type !== "fondasi-quiz" &&
                       currentQuestion.type !== "fruit-scale"
@@ -1197,6 +1175,7 @@ export function PlayLab({
                 <SchoolCombinedMission
                   key={currentQuestion.id}
                   soundMuted={soundMuted}
+                  onHighlightItems={setHighlightedTableIds}
                   onWrongAttempt={() => {
                     setWrongAttemptsInRun((c) => c + 1);
                     onRecordAnswer(

@@ -11,6 +11,7 @@ interface CodeTableBarProps {
   title?: string;
   highlightedIds?: number[];
   enableSparkle?: boolean;
+  sticky?: boolean;
 }
 
 export function CodeTableBar({
@@ -19,6 +20,7 @@ export function CodeTableBar({
   title = "Contekan Tabel Kode 1–9",
   highlightedIds = [],
   enableSparkle = true,
+  sticky = false,
 }: CodeTableBarProps) {
   const [selectedCardKey, setSelectedCardKey] = useState<string | null>(null);
   const [sparkleTrigger, setSparkleTrigger] = useState(0);
@@ -39,7 +41,11 @@ export function CodeTableBar({
   return (
     <section
       aria-label="Tabel Kode Gambar 1 sampai 9"
-      className="relative overflow-hidden rounded-2xl border border-indigo-200/80 bg-white/95 p-3.5 pt-3 shadow-sm backdrop-blur sm:p-4"
+      className={`relative overflow-hidden rounded-2xl border border-indigo-200/80 bg-white/95 backdrop-blur-sm ${
+        sticky
+          ? "sticky top-0 z-20 -mx-1 border-b border-slate-200/80 p-2.5 shadow-sm sm:mx-0 sm:p-3"
+          : "p-3.5 pt-3 shadow-sm sm:p-4"
+      }`}
     >
       {/* Single lightweight 3D background sparkle layer */}
       {enableSparkle && <TableSparkle3D burstTrigger={sparkleTrigger} />}
@@ -59,8 +65,12 @@ export function CodeTableBar({
       </div>
 
       <div
-        className={`relative z-10 grid grid-cols-3 gap-2.5 [perspective:800px] sm:grid-cols-3 ${
-          items.length === 6 ? "lg:grid-cols-6" : "sm:grid-cols-5 lg:grid-cols-9"
+        className={`relative z-10 [perspective:800px] ${
+          sticky
+            ? "flex gap-2 overflow-x-auto pb-1 sm:grid sm:overflow-visible sm:pb-0 " +
+              (items.length === 6 ? "sm:grid-cols-6" : "sm:grid-cols-5 lg:grid-cols-9")
+            : "grid grid-cols-3 gap-2.5 sm:grid-cols-3 " +
+              (items.length === 6 ? "lg:grid-cols-6" : "sm:grid-cols-5 lg:grid-cols-9")
         }`}
       >
         {items.map((item, idx) => {
@@ -74,7 +84,9 @@ export function CodeTableBar({
               onClick={() => handleCardClick(item.key)}
               aria-pressed={isSelected}
               style={{ animationDelay: `${(idx % 5) * 0.3}s` }}
-              className={`animate-float group flex cursor-pointer flex-col items-center rounded-2xl border px-2 py-2.5 text-center transition-all duration-200 hover:-translate-y-1.5 hover:scale-105 hover:border-indigo-300 hover:shadow-xl active:scale-95 ${
+              className={`animate-float group flex cursor-pointer flex-col items-center rounded-2xl border text-center transition-all duration-200 hover:-translate-y-1 hover:scale-105 hover:border-indigo-300 hover:shadow-xl active:scale-95 ${
+                sticky ? "w-[74px] shrink-0 px-1.5 py-1.5 sm:w-auto sm:shrink sm:px-2 sm:py-2" : "px-2 py-2.5"
+              } ${
                 isHinted
                   ? "animate-pulse border-amber-400 bg-amber-50/95 ring-2 ring-amber-300 shadow-md"
                   : isSelected
@@ -83,29 +95,40 @@ export function CodeTableBar({
               }`}
             >
               {/* Glossy 3D number badge */}
-              <span className="mb-1.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full border-b-2 border-indigo-800 bg-gradient-to-b from-indigo-500 to-indigo-700 text-xs font-extrabold text-white shadow-md">
+              <span
+                className={`inline-flex shrink-0 items-center justify-center rounded-full border-b-2 border-indigo-800 bg-gradient-to-b from-indigo-500 to-indigo-700 font-extrabold text-white shadow-md ${
+                  sticky ? "mb-1 size-5 text-[11px]" : "mb-1.5 size-6 text-xs"
+                }`}
+              >
                 {item.id}
               </span>
 
               {/* Pastel squircle pedestal with large 3D-feel icon */}
-              <div className="mb-1.5 flex size-14 items-center justify-center rounded-2xl bg-gradient-to-b from-white to-indigo-50/70 shadow-inner sm:size-16">
+              <div
+                className={`flex items-center justify-center rounded-2xl bg-gradient-to-b from-white to-indigo-50/70 shadow-inner ${
+                  sticky ? "mb-1 size-10 sm:size-12" : "mb-1.5 size-14 sm:size-16"
+                }`}
+              >
                 <span className="inline-flex transition-transform duration-300 group-hover:scale-115 group-hover:-rotate-6">
-                  <CodeIcon item={item} size="xl" />
+                  <CodeIcon item={item} size={sticky ? "md" : "xl"} />
                 </span>
               </div>
 
               {/* Item name & soft color label */}
               <div className="min-w-0 w-full">
-                <p className="truncate text-xs font-extrabold text-slate-800">{item.name}</p>
-                {showPythonKeys ? (
-                  <p className="truncate font-mono text-[10px] font-semibold text-indigo-600">
-                    &quot;{item.key}&quot;
-                  </p>
-                ) : (
-                  <p className="truncate text-[10px] font-medium text-slate-400">
-                    {item.colorLabel}
-                  </p>
-                )}
+                <p className="break-words text-[10.5px] leading-tight font-extrabold text-slate-800 sm:text-[11px]">
+                  {item.name}
+                </p>
+                {!sticky &&
+                  (showPythonKeys ? (
+                    <p className="truncate font-mono text-[10px] font-semibold text-indigo-600">
+                      &quot;{item.key}&quot;
+                    </p>
+                  ) : (
+                    <p className="truncate text-[10px] font-medium text-slate-400">
+                      {item.colorLabel}
+                    </p>
+                  ))}
               </div>
             </button>
           );

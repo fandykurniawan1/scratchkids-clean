@@ -69,16 +69,16 @@ export const SAGA_NODE_POSITIONS_9: { xPct: number; yPct: number }[] = [
 ];
 
 export const SAGA_NODE_POSITIONS_10: { xPct: number; yPct: number }[] = [
-  { xPct: 26, yPct: 7 },
-  { xPct: 73, yPct: 16 },
-  { xPct: 27, yPct: 26 },
-  { xPct: 73, yPct: 35 },
-  { xPct: 27, yPct: 45 },
-  { xPct: 73, yPct: 54 },
-  { xPct: 27, yPct: 64 },
-  { xPct: 73, yPct: 73 },
-  { xPct: 28, yPct: 83 },
   { xPct: 52, yPct: 93 },
+  { xPct: 28, yPct: 83 },
+  { xPct: 73, yPct: 73 },
+  { xPct: 27, yPct: 64 },
+  { xPct: 73, yPct: 54 },
+  { xPct: 27, yPct: 45 },
+  { xPct: 73, yPct: 35 },
+  { xPct: 27, yPct: 26 },
+  { xPct: 73, yPct: 16 },
+  { xPct: 48, yPct: 7 },
 ];
 
 export const SAGA_NODE_POSITIONS_ZONA1_MAP: { xPct: number; yPct: number }[] = [
