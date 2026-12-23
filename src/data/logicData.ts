@@ -266,7 +266,8 @@ export type QuestionType =
   | "shape-loop"
   | "line-symbol"
   | "wave-signal"
-  | "wave-jump";
+  | "wave-jump"
+  | "shape-decompose";
 
 export type LoopShapeKind =
   | "circle"
@@ -1445,9 +1446,9 @@ export const FONDASI_QUESTIONS: FondasiQuestion[] = [
   {
     id: "l1-hitung-kode",
     stageBadge: "Hitung Kode (+ / −)",
-    prompt: "Isilah 3 kotak angka pada setiap kartu sesuai Tabel Kode Benda Air 1–9!",
+    prompt: "Perhatikan kode angka pada tabel di atas, lalu isi kotak hasil jawabannya!",
     contextBox:
-      "Lihat angka tiap benda di tabel atas, tuliskan di dua kotak pertama, lalu hitung hasil penjumlahan atau pengurangannya.",
+      "Angka tiap benda sudah terpasang otomatis. Hitung penjumlahan atau pengurangannya lalu isi kotak hasil paling kanan!",
     choices: [],
     correctChoiceId: "all-solved",
     explanation:
@@ -1594,6 +1595,19 @@ export const QUESTIONS: LogicQuestion[] = [
     correctChoiceId: "all-solved",
     explanation:
       "Keren! Mencari gambar yang sama persis di dalam barisan seperti ini di Python ditulis dengan operator ==, misalnya if hewan == target:.",
+  },
+  {
+    id: "l1-dekomposisi",
+    level: 1,
+    type: "shape-decompose",
+    categoryTag: "Dekomposisi Bangun",
+    prompt: "Pecah gambar utama menjadi potongan bangun datar kecil yang tepat!",
+    contextBox:
+      "Amati bentuk dan warna setiap bagian pada gambar utama, lalu pilih potongan penyusun (a, b, atau c) yang paling cocok.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Hebat! Memecah gambar besar menjadi bagian-bagian kecil disebut Dekomposisi — teknik penting agar masalah koding mudah diselesaikan!",
   },
   {
     id: "l1-school-combined",

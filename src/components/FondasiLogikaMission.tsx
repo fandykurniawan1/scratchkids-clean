@@ -22,6 +22,7 @@ import { playLockedSound, playNodeClickSound } from "@/lib/soundEffects";
 
 interface FondasiLogikaMissionProps {
   soundMuted: boolean;
+  onHighlightItems?: (ids: number[]) => void;
   onWrongAttempt: () => void;
   onAllSolved: () => void;
 }
@@ -38,6 +39,7 @@ const STAGE_BADGE_STYLE: Record<string, string> = {
 
 export function FondasiLogikaMission({
   soundMuted,
+  onHighlightItems,
   onWrongAttempt,
   onAllSolved,
 }: FondasiLogikaMissionProps) {
@@ -74,6 +76,7 @@ export function FondasiLogikaMission({
   };
 
   const handleNextOrFinish = () => {
+    onHighlightItems?.([]);
     if (isLastStep) {
       onAllSolved();
     } else {
@@ -172,9 +175,12 @@ export function FondasiLogikaMission({
         <CodeFillCards
           cards={FONDASI_FILL_CARDS}
           getItem={getCodeItem}
+          prefillOperands
+          onActiveItemsChange={onHighlightItems}
           soundMuted={soundMuted}
           onWrongAttempt={onWrongAttempt}
           onAllSolved={() => {
+            onHighlightItems?.([]);
             setStatus("correct");
           }}
         />

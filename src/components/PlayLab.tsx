@@ -49,6 +49,7 @@ import { BentukLoopMission } from "@/components/BentukLoopMission";
 import { PolaGarisMission } from "@/components/PolaGarisMission";
 import { GelombangSinyalMission } from "@/components/GelombangSinyalMission";
 import { OmbakLompatanMission } from "@/components/OmbakLompatanMission";
+import { DekomposisiBangunMission } from "@/components/DekomposisiBangunMission";
 import { playLockedSound, playNodeClickSound, playWinSound } from "@/lib/soundEffects";
 
 const MUTE_STORAGE_KEY = "nalarkode_sound_muted";
@@ -885,10 +886,14 @@ export function PlayLab({
                 currentQuestion.type !== "shape-loop" &&
                 currentQuestion.type !== "line-symbol" &&
                 currentQuestion.type !== "wave-signal" &&
-                currentQuestion.type !== "wave-jump" && (
+                currentQuestion.type !== "wave-jump" &&
+                currentQuestion.type !== "shape-decompose" && (
                   <CodeTableBar
                     showPythonKeys={currentQuestion.level === 3}
-                    sticky={currentQuestion.type === "school-combined"}
+                    sticky={
+                      currentQuestion.type === "school-combined" ||
+                      currentQuestion.type === "fondasi-quiz"
+                    }
                     highlightedIds={highlightedTableIds}
                     enableSparkle={
                       currentQuestion.type !== "fondasi-quiz" &&
@@ -1125,6 +1130,39 @@ export function PlayLab({
                     handleFinishMission();
                   }}
                 />
+              ) : currentQuestion.type === "shape-decompose" ? (
+                <DekomposisiBangunMission
+                  key={currentQuestion.id}
+                  soundMuted={soundMuted}
+                  onMarkCompleted={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    if (!isMissionCompleted(currentQuestion)) {
+                      onRecordAnswer(
+                        currentQuestion.level,
+                        currentQuestion.id,
+                        true,
+                        wrongAttemptsInRun,
+                      );
+                    }
+                    handleFinishMission();
+                  }}
+                />
               ) : currentQuestion.type === "twin-match" ? (
                 <CariKembaranMission
                   key={currentQuestion.id}
@@ -1152,6 +1190,7 @@ export function PlayLab({
                 <FondasiLogikaMission
                   key={currentQuestion.id}
                   soundMuted={soundMuted}
+                  onHighlightItems={setHighlightedTableIds}
                   onWrongAttempt={() => {
                     setWrongAttemptsInRun((c) => c + 1);
                     onRecordAnswer(

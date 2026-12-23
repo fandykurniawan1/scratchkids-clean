@@ -10,6 +10,8 @@ export type GameId =
   | "pola-garis"
   | "wave-signal"
   | "wave-jump"
+  | "dekomposisi-bangun"
+  | "rakit-bangun-ajaib"
   | "detektif-beda"
   | "detektif-beda-2"
   | "detektif-beda-3"
@@ -42,6 +44,8 @@ export function loadGameBestScores(): GameBestScores {
       "pola-garis",
       "wave-signal",
       "wave-jump",
+      "dekomposisi-bangun",
+      "rakit-bangun-ajaib",
       "detektif-beda",
       "detektif-beda-2",
       "detektif-beda-3",
