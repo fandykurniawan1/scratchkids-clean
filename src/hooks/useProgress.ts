@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { LEVELS, QUESTIONS, type LevelId } from "@/data/logicData";
+import {
+  GRADE_MISSION_IDS,
+  getGradeMissionKey,
+  type GradeLevel,
+} from "@/lib/gradeLevel";
 
 const STORAGE_KEY = "nalarkode_progress_v1";
 
@@ -11,6 +16,12 @@ export interface LevelProgress {
   completed: boolean;
 }
 
+export interface GradeProgressBucket {
+  solvedIds: string[];
+  nodeStars: Record<string, number>;
+  lastCompletedId?: string;
+}
+
 export interface ProgressState {
   levels: Record<LevelId, LevelProgress>;
   earnedBadges: LevelId[];
@@ -18,8 +29,18 @@ export interface ProgressState {
   nodeStars: Record<string, number>;
   activeZone: LevelId;
   lastCompletedIds: Partial<Record<LevelId, string>>;
+  gradeHistory: Record<string, GradeLevel>;
+  gradeProgress: Record<GradeLevel, GradeProgressBucket>;
   retryCount: number;
   lastUpdated: string;
+}
+
+function createInitialGradeProgress(): Record<GradeLevel, GradeProgressBucket> {
+  return {
+    "1-2": { solvedIds: [], nodeStars: {} },
+    "3-4": { solvedIds: [], nodeStars: {} },
+    "5-6": { solvedIds: [], nodeStars: {} },
+  };
 }
 
 function createInitialLevelProgress(): LevelProgress {
@@ -44,6 +65,8 @@ function createInitialState(): ProgressState {
     nodeStars: {},
     activeZone: 1,
     lastCompletedIds: {},
+    gradeHistory: {},
+    gradeProgress: createInitialGradeProgress(),
     retryCount: 0,
     lastUpdated: new Date().toISOString(),
   };
@@ -201,6 +224,63 @@ function loadProgressFromStorage(): ProgressState {
       base.lastCompletedIds = cleanLast;
     }
 
+    if (parsed?.gradeHistory && typeof parsed.gradeHistory === "object") {
+      const cleanGradeHistory: Record<string, GradeLevel> = {};
+      for (const [k, v] of Object.entries(parsed.gradeHistory)) {
+        if (v === "1-2" || v === "3-4" || v === "5-6") {
+          cleanGradeHistory[k] = v;
+        }
+      }
+      base.gradeHistory = cleanGradeHistory;
+    }
+
+    if (parsed?.gradeProgress && typeof parsed.gradeProgress === "object") {
+      (["1-2", "3-4", "5-6"] as GradeLevel[]).forEach((g) => {
+        const cand = (parsed.gradeProgress as Record<string, unknown>)?.[g];
+        if (cand && typeof cand === "object") {
+          const c = cand as Record<string, unknown>;
+          const validIds = new Set(GRADE_MISSION_IDS[g]);
+          const solvedIds = Array.isArray(c.solvedIds)
+            ? c.solvedIds.filter((id): id is string => typeof id === "string" && validIds.has(id))
+            : [];
+          const cleanStars: Record<string, number> = {};
+          if (c.nodeStars && typeof c.nodeStars === "object") {
+            for (const [k, v] of Object.entries(c.nodeStars)) {
+              if (validIds.has(k) && typeof v === "number" && v >= 1 && v <= 3) {
+                cleanStars[k] = v;
+              }
+            }
+          }
+          base.gradeProgress[g] = {
+            solvedIds,
+            nodeStars: cleanStars,
+            lastCompletedId:
+              typeof c.lastCompletedId === "string" && validIds.has(c.lastCompletedId)
+                ? c.lastCompletedId
+                : undefined,
+          };
+        }
+      });
+    } else if (base.levels[1].solvedIds.length > 0) {
+      // Seed legacy Level 1 progress into Kelas 3-4 (Standar)
+      const valid34 = new Set(GRADE_MISSION_IDS["3-4"]);
+      const legacySolved = base.levels[1].solvedIds.filter((id) => valid34.has(id));
+      const legacyStars: Record<string, number> = {};
+      for (const id of legacySolved) {
+        if (typeof base.nodeStars[id] === "number") {
+          legacyStars[id] = base.nodeStars[id];
+        }
+      }
+      base.gradeProgress["3-4"] = {
+        solvedIds: legacySolved,
+        nodeStars: legacyStars,
+        lastCompletedId:
+          base.lastCompletedIds[1] && valid34.has(base.lastCompletedIds[1])
+            ? base.lastCompletedIds[1]
+            : undefined,
+      };
+    }
+
     if (typeof parsed?.retryCount === "number" && parsed.retryCount >= 0) {
       base.retryCount = parsed.retryCount;
     }
@@ -253,14 +333,25 @@ export function useProgress() {
   }, [progress]);
 
   const recordAnswer = useCallback(
-    (level: LevelId, questionId: string, isCorrect: boolean, wrongAttemptsInRun = 0) => {
+    (
+      level: LevelId,
+      questionId: string,
+      isCorrect: boolean,
+      wrongAttemptsInRun = 0,
+      gradeLevel?: GradeLevel,
+    ) => {
       setProgress((prev) => {
         const currentLvl = prev.levels[level];
         const totalQuestionsInLevel = QUESTIONS.filter((q) => q.level === level).length;
 
-        const alreadySolved = currentLvl.solvedIds.includes(questionId);
+        const alreadySolvedInLevel = currentLvl.solvedIds.includes(questionId);
+        const alreadySolvedInGrade =
+          level === 1 && gradeLevel
+            ? prev.gradeProgress[gradeLevel].solvedIds.includes(questionId)
+            : alreadySolvedInLevel;
+
         const nextSolvedIds =
-          isCorrect && !alreadySolved
+          isCorrect && !alreadySolvedInLevel
             ? [...currentLvl.solvedIds, questionId]
             : currentLvl.solvedIds;
 
@@ -273,20 +364,55 @@ export function useProgress() {
             ? [...prev.earnedBadges, level]
             : prev.earnedBadges;
 
-        const earnedQuestionStar = isCorrect && !alreadySolved ? 10 : 0;
+        const earnedQuestionStar = isCorrect && !alreadySolvedInGrade ? 10 : 0;
         const earnedLevelBonus = newlyCompleted ? 25 : 0;
+        const earnedChallengeBonus =
+          isCorrect && !alreadySolvedInGrade && level === 1 && gradeLevel === "5-6" ? 5 : 0;
 
         let nextNodeStars = prev.nodeStars;
+        let nextGradeProgress = prev.gradeProgress;
+
         if (isCorrect) {
           const earnedForNode = wrongAttemptsInRun <= 0 ? 3 : wrongAttemptsInRun === 1 ? 2 : 1;
           const prevNodeStar = prev.nodeStars[questionId] ?? 0;
-          if (earnedForNode > prevNodeStar) {
+          const gradeKey =
+            level === 1 && gradeLevel ? getGradeMissionKey(gradeLevel, questionId) : null;
+          const prevGradeKeyStar = gradeKey ? (prev.nodeStars[gradeKey] ?? 0) : 0;
+
+          if (earnedForNode > prevNodeStar || (gradeKey && earnedForNode > prevGradeKeyStar)) {
             nextNodeStars = {
               ...prev.nodeStars,
-              [questionId]: earnedForNode,
+              ...(earnedForNode > prevNodeStar ? { [questionId]: earnedForNode } : {}),
+              ...(gradeKey && earnedForNode > prevGradeKeyStar
+                ? { [gradeKey]: earnedForNode }
+                : {}),
+            };
+          }
+
+          if (level === 1 && gradeLevel) {
+            const curBucket = prev.gradeProgress[gradeLevel];
+            const nextBucketSolved = curBucket.solvedIds.includes(questionId)
+              ? curBucket.solvedIds
+              : [...curBucket.solvedIds, questionId];
+            const prevBucketStar = curBucket.nodeStars[questionId] ?? 0;
+            nextGradeProgress = {
+              ...prev.gradeProgress,
+              [gradeLevel]: {
+                solvedIds: nextBucketSolved,
+                nodeStars:
+                  earnedForNode > prevBucketStar
+                    ? { ...curBucket.nodeStars, [questionId]: earnedForNode }
+                    : curBucket.nodeStars,
+                lastCompletedId: questionId,
+              },
             };
           }
         }
+
+        const nextGradeHistory =
+          isCorrect && level === 1 && gradeLevel
+            ? { ...prev.gradeHistory, [questionId]: gradeLevel }
+            : prev.gradeHistory;
 
         return {
           ...prev,
@@ -301,11 +427,13 @@ export function useProgress() {
             },
           },
           earnedBadges: nextBadges,
-          stars: prev.stars + earnedQuestionStar + earnedLevelBonus,
+          stars: prev.stars + earnedQuestionStar + earnedLevelBonus + earnedChallengeBonus,
           nodeStars: nextNodeStars,
           lastCompletedIds: isCorrect
             ? { ...prev.lastCompletedIds, [level]: questionId }
             : prev.lastCompletedIds,
+          gradeHistory: nextGradeHistory,
+          gradeProgress: nextGradeProgress,
           lastUpdated: new Date().toISOString(),
         };
       });

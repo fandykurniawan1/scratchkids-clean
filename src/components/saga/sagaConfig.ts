@@ -1,4 +1,5 @@
 import type { LevelId } from "@/data/logicData";
+import type { GradeLevel } from "@/lib/gradeLevel";
 
 export interface SagaNodeMeta {
   shortTitle: string;
@@ -81,13 +82,69 @@ export const SAGA_NODE_POSITIONS_10: { xPct: number; yPct: number }[] = [
   { xPct: 48, yPct: 7 },
 ];
 
+export interface GradeNodeLayout {
+  id: string;
+  shortTitle: string;
+  isBoss?: boolean;
+  xPct: number;
+  yPct: number;
+}
+
+export const ZONA1_GRADE_NODE_LAYOUTS: Record<GradeLevel, GradeNodeLayout[]> = {
+  "1-2": [
+    { id: "l1-cari-kembaran", shortTitle: "Cari Kembaran (==)", xPct: 38, yPct: 91 },
+    { id: "l1-dekomposisi", shortTitle: "Dekomposisi Bangun", xPct: 72, yPct: 80 },
+    { id: "l1-hitung-objek", shortTitle: "Hitung Objek", xPct: 42, yPct: 69 },
+    { id: "l1-school-combined", shortTitle: "Alat Sekolah", xPct: 26, yPct: 58 },
+    { id: "l1-pola-bertumbuh", shortTitle: "Pola Bertumbuh", xPct: 62, yPct: 48 },
+    { id: "l1-pola-berulang", shortTitle: "Pola Berulang", xPct: 38, yPct: 38 },
+    { id: "l1-pola-bintang-kilau", shortTitle: "Bintang & Kilau", xPct: 70, yPct: 28 },
+    { id: "l1-pola-blok", shortTitle: "Pola Blok", xPct: 40, yPct: 18 },
+    { id: "l1-timbangan-buah", shortTitle: "Timbangan Buah", isBoss: true, xPct: 56, yPct: 8 },
+  ],
+  "3-4": [
+    { id: "l1-fondasi", shortTitle: "Fondasi Logika", xPct: 38, yPct: 92 },
+    { id: "l1-school-combined", shortTitle: "Alat Sekolah", xPct: 72, yPct: 83 },
+    { id: "l1-koordinat-tabel", shortTitle: "Koordinat Tabel", xPct: 42, yPct: 74 },
+    { id: "l1-detektif-blok", shortTitle: "Detektif Blok", xPct: 26, yPct: 65 },
+    { id: "l1-sandi-segitiga", shortTitle: "Sandi Segitiga", xPct: 64, yPct: 56 },
+    { id: "l1-sandi-cuaca", shortTitle: "Sandi Cuaca", xPct: 38, yPct: 47 },
+    { id: "l1-pola-berulang", shortTitle: "Pola Berulang", xPct: 70, yPct: 39 },
+    { id: "l1-pola-bintang-kilau", shortTitle: "Bintang & Kilau", xPct: 34, yPct: 31 },
+    { id: "l1-pola-blok", shortTitle: "Pola Blok", xPct: 66, yPct: 23 },
+    { id: "l1-timbangan-buah", shortTitle: "Timbangan Buah", xPct: 38, yPct: 15 },
+    { id: "l1-jalan-angka", shortTitle: "Jalan Angka", isBoss: true, xPct: 54, yPct: 7 },
+  ],
+  "5-6": [
+    { id: "l1-gabung-grid", shortTitle: "Gabung Grid (OR)", xPct: 38, yPct: 92 },
+    { id: "l1-radar-koordinat", shortTitle: "Radar Koordinat", xPct: 72, yPct: 82 },
+    { id: "l1-algoritma-arah", shortTitle: "Algoritma Arah", xPct: 42, yPct: 72 },
+    { id: "l1-sandi-cuaca", shortTitle: "Sandi Cuaca", xPct: 26, yPct: 62 },
+    { id: "l1-detektif-blok", shortTitle: "Detektif Blok", xPct: 64, yPct: 52 },
+    { id: "l1-pola-berulang", shortTitle: "Pola Berulang", xPct: 38, yPct: 43 },
+    { id: "l1-pola-bintang-kilau", shortTitle: "Bintang & Kilau", xPct: 70, yPct: 34 },
+    { id: "l1-pola-blok", shortTitle: "Pola Blok", xPct: 36, yPct: 25 },
+    { id: "l1-timbangan-buah", shortTitle: "Timbangan Buah", xPct: 66, yPct: 16 },
+    { id: "l1-jalan-angka", shortTitle: "Jalan Angka", isBoss: true, xPct: 52, yPct: 7 },
+  ],
+};
+
 export const SAGA_NODE_POSITIONS_ZONA1_MAP: { xPct: number; yPct: number }[] = [
   { xPct: 38, yPct: 90 },
   { xPct: 72, yPct: 74 },
-  { xPct: 42, yPct: 58 },
-  { xPct: 64, yPct: 31 },
-  { xPct: 27, yPct: 22 },
-  { xPct: 56, yPct: 10 },
+  { xPct: 42, yPct: 62 },
+  { xPct: 26, yPct: 52 },
+  { xPct: 54, yPct: 44 },
+  { xPct: 68, yPct: 35 },
+  { xPct: 44, yPct: 29 },
+  { xPct: 24, yPct: 24 },
+  { xPct: 36, yPct: 18 },
+  { xPct: 60, yPct: 17 },
+  { xPct: 76, yPct: 12 },
+  { xPct: 40, yPct: 11 },
+  { xPct: 24, yPct: 8 },
+  { xPct: 72, yPct: 8 },
+  { xPct: 54, yPct: 6 },
 ];
 
 export const ZONES: Record<LevelId, ZoneConfig> = {
@@ -112,7 +169,16 @@ export const ZONES: Record<LevelId, ZoneConfig> = {
       { shortTitle: "Alat Sekolah: Kode & Logika", ...SAGA_NODE_POSITIONS_ZONA1_MAP[2] },
       { shortTitle: "Fondasi Logika", ...SAGA_NODE_POSITIONS_ZONA1_MAP[3] },
       { shortTitle: "Timbangan Buah", ...SAGA_NODE_POSITIONS_ZONA1_MAP[4] },
-      { shortTitle: "Jalan Angka", isBoss: true, ...SAGA_NODE_POSITIONS_ZONA1_MAP[5] },
+      { shortTitle: "Gabung Grid (OR)", ...SAGA_NODE_POSITIONS_ZONA1_MAP[5] },
+      { shortTitle: "Koordinat Tabel", ...SAGA_NODE_POSITIONS_ZONA1_MAP[6] },
+      { shortTitle: "Radar Koordinat", ...SAGA_NODE_POSITIONS_ZONA1_MAP[7] },
+      { shortTitle: "Hitung Objek", ...SAGA_NODE_POSITIONS_ZONA1_MAP[8] },
+      { shortTitle: "Detektif Blok", ...SAGA_NODE_POSITIONS_ZONA1_MAP[9] },
+      { shortTitle: "Sandi Segitiga", ...SAGA_NODE_POSITIONS_ZONA1_MAP[10] },
+      { shortTitle: "Pola Bertumbuh", ...SAGA_NODE_POSITIONS_ZONA1_MAP[11] },
+      { shortTitle: "Algoritma Arah", ...SAGA_NODE_POSITIONS_ZONA1_MAP[12] },
+      { shortTitle: "Sandi Cuaca", ...SAGA_NODE_POSITIONS_ZONA1_MAP[13] },
+      { shortTitle: "Jalan Angka", isBoss: true, ...SAGA_NODE_POSITIONS_ZONA1_MAP[14] },
     ],
   },
   2: {

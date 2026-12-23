@@ -19,8 +19,10 @@ import {
 } from "@/data/logicData";
 import { RoadCar3D } from "@/components/three/RoadCar3D";
 import { playLockedSound, playNodeClickSound } from "@/lib/soundEffects";
+import type { GradeLevel } from "@/lib/gradeLevel";
 
 interface JalanAngkaMissionProps {
+  gradeLevel?: GradeLevel;
   soundMuted: boolean;
   onWrongAttempt: () => void;
   onAllSolved: () => void;
@@ -131,13 +133,16 @@ function generateRandomTracks(): NumberRoadTrack[] {
 }
 
 export function JalanAngkaMission({
+  gradeLevel = "3-4",
   soundMuted,
   onWrongAttempt,
   onAllSolved,
 }: JalanAngkaMissionProps) {
   const [stage, setStage] = useState<"roads" | "logic">("roads");
   const [isRandomMode, setIsRandomMode] = useState(false);
-  const [tracks, setTracks] = useState<NumberRoadTrack[]>(DEFAULT_ROAD_TRACKS);
+  const [tracks, setTracks] = useState<NumberRoadTrack[]>(() =>
+    gradeLevel === "1-2" ? DEFAULT_ROAD_TRACKS.slice(0, 3) : DEFAULT_ROAD_TRACKS,
+  );
   const [activeTrackIdx, setActiveTrackIdx] = useState(0);
   const [solvedTrackIds, setSolvedTrackIds] = useState<string[]>([]);
   const [wrongShakeKey, setWrongShakeKey] = useState(0);
@@ -150,7 +155,7 @@ export function JalanAngkaMission({
   const [selectedLogicId, setSelectedLogicId] = useState<string | null>(null);
   const [logicStatus, setLogicStatus] = useState<"idle" | "correct" | "wrong">("idle");
   const [logicFinished, setLogicFinished] = useState(false);
-  const [showMapPanel, setShowMapPanel] = useState(true);
+  const [showMapPanel, setShowMapPanel] = useState(() => gradeLevel !== "5-6");
   const [logicDriveTrigger, setLogicDriveTrigger] = useState(0);
   const [stage2CarColor, setStage2CarColor] = useState<CarColor>("green");
 

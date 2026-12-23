@@ -7,9 +7,11 @@ import {
   type TwinMatchRow,
 } from "@/data/logicData";
 import { loadGameBestScores, saveGameBestScore } from "@/lib/gameScores";
+import { shuffleDeterministic, type GradeLevel } from "@/lib/gradeLevel";
 import { playLockedSound, playNodeClickSound } from "@/lib/soundEffects";
 
 interface CariKembaranMissionProps {
+  gradeLevel?: GradeLevel;
   soundMuted: boolean;
   onWrongAttempt: () => void;
   onAllSolved: () => void;
@@ -122,11 +124,31 @@ function generateExtraChallengeRows(): TwinMatchRow[] {
 }
 
 export function CariKembaranMission({
+  gradeLevel = "3-4",
   soundMuted,
   onWrongAttempt,
   onAllSolved,
 }: CariKembaranMissionProps) {
-  const [rows, setRows] = useState<TwinMatchRow[]>(TWIN_MATCH_ROWS);
+  const [rows, setRows] = useState<TwinMatchRow[]>(() => {
+    if (gradeLevel === "1-2") {
+      return TWIN_MATCH_ROWS.map((row) => {
+        const distractors = row.optionIds.filter((id) => id !== row.targetId).slice(0, 2);
+        const targetIdx = row.optionIds.indexOf(row.targetId);
+        const reduced =
+          targetIdx % 2 === 0
+            ? [row.targetId, ...distractors]
+            : [distractors[0], row.targetId, distractors[1]];
+        return { ...row, optionIds: reduced };
+      });
+    }
+    if (gradeLevel === "5-6") {
+      return TWIN_MATCH_ROWS.map((row, rIdx) => ({
+        ...row,
+        optionIds: shuffleDeterministic(row.optionIds, rIdx + 19),
+      }));
+    }
+    return TWIN_MATCH_ROWS;
+  });
   const [isExtraMode, setIsExtraMode] = useState(false);
   const [solvedRowIds, setSolvedRowIds] = useState<string[]>([]);
   const [solvedChoiceKey, setSolvedChoiceKey] = useState<Record<string, number>>({});

@@ -19,8 +19,10 @@ import { CodeIcon } from "@/components/CodeIcon";
 import { CodeFillCards } from "@/components/CodeFillCards";
 import { LogicLamp3D } from "@/components/three/LogicLamp3D";
 import { playLockedSound, playNodeClickSound } from "@/lib/soundEffects";
+import { shuffleDeterministic, type GradeLevel } from "@/lib/gradeLevel";
 
 interface FondasiLogikaMissionProps {
+  gradeLevel?: GradeLevel;
   soundMuted: boolean;
   onHighlightItems?: (ids: number[]) => void;
   onWrongAttempt: () => void;
@@ -38,6 +40,7 @@ const STAGE_BADGE_STYLE: Record<string, string> = {
 };
 
 export function FondasiLogikaMission({
+  gradeLevel = "3-4",
   soundMuted,
   onHighlightItems,
   onWrongAttempt,
@@ -47,10 +50,20 @@ export function FondasiLogikaMission({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "correct" | "wrong">("idle");
 
-  const q = FONDASI_QUESTIONS[stepIdx];
+  const baseQuestions =
+    gradeLevel === "1-2" ? FONDASI_QUESTIONS.slice(0, 6) : FONDASI_QUESTIONS;
+  const activeQuestions =
+    gradeLevel === "5-6"
+      ? baseQuestions.map((item, qIdx) => ({
+          ...item,
+          choices: shuffleDeterministic(item.choices, qIdx + 101),
+        }))
+      : baseQuestions;
+
+  const q = activeQuestions[stepIdx];
   if (!q) return null;
 
-  const isLastStep = stepIdx === FONDASI_QUESTIONS.length - 1;
+  const isLastStep = stepIdx === activeQuestions.length - 1;
 
   const handleSelectChoice = (choice: ChoiceOption) => {
     if (status === "correct") return;
@@ -132,7 +145,7 @@ export function FondasiLogikaMission({
         <div className="space-y-2.5 sm:col-span-8">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600">
             <span>
-              Tahap {stepIdx + 1} / {FONDASI_QUESTIONS.length}
+              Tahap {stepIdx + 1} / {activeQuestions.length}
             </span>
             <span
               className={`rounded-full px-3 py-1 text-[11px] font-extrabold ${
@@ -144,7 +157,7 @@ export function FondasiLogikaMission({
           </div>
 
           <div className="flex gap-1.5">
-            {FONDASI_QUESTIONS.map((item, idx) => (
+            {activeQuestions.map((item, idx) => (
               <div
                 key={item.id}
                 title={item.stageBadge}

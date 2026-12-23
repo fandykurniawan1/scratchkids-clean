@@ -13,7 +13,8 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { LEVELS, type LevelId } from "@/data/logicData";
+import { LEVELS, QUESTIONS, type LevelId } from "@/data/logicData";
+import { GRADE_MISSION_IDS, GRADE_OPTIONS } from "@/lib/gradeLevel";
 import type { LevelStatSummary, ProgressState, WeeklyRecommendation } from "@/hooks/useProgress";
 
 interface ParentDashboardProps {
@@ -303,6 +304,97 @@ export function ParentDashboard({
             </div>
           </div>
         </div>
+
+        {/* Progres Terpisah Per Kelas (Level 1) */}
+        {(() => {
+          const l1Map = new Map(
+            QUESTIONS.filter((q) => q.level === 1).map((q) => [q.id, q]),
+          );
+
+          return (
+            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-lg font-bold text-slate-900">
+                    Progres Per Kelas (Level 1 • Taman Hijau)
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Setiap tingkat kelas memiliki daftar misi dan pencapaian bintang yang tersimpan terpisah
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-3">
+                {GRADE_OPTIONS.map((gradeOpt) => {
+                  const missionIds = GRADE_MISSION_IDS[gradeOpt.id];
+                  const bucket = progress.gradeProgress?.[gradeOpt.id] ?? {
+                    solvedIds: [],
+                    nodeStars: {},
+                  };
+                  const solvedCount = bucket.solvedIds.filter((id) =>
+                    missionIds.includes(id),
+                  ).length;
+                  const pct =
+                    missionIds.length > 0
+                      ? Math.round((solvedCount / missionIds.length) * 100)
+                      : 0;
+
+                  return (
+                    <div
+                      key={gradeOpt.id}
+                      className="flex flex-col rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold ${gradeOpt.badgeClass}`}
+                        >
+                          {gradeOpt.label} ({gradeOpt.shortTag})
+                        </span>
+                        <span className="text-xs font-extrabold text-slate-700">
+                          {solvedCount}/{missionIds.length} Misi
+                        </span>
+                      </div>
+
+                      <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+                        <div
+                          className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {missionIds.map((mId, idx) => {
+                          const q = l1Map.get(mId);
+                          const isSolved = bucket.solvedIds.includes(mId);
+                          const stars = bucket.nodeStars[mId] ?? 0;
+                          const num = String(idx + 1).padStart(2, "0");
+                          return (
+                            <span
+                              key={mId}
+                              title={q?.categoryTag ?? mId}
+                              className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold ${
+                                isSolved
+                                  ? "bg-emerald-100 text-emerald-800 ring-1 ring-emerald-200"
+                                  : "bg-white text-slate-500 ring-1 ring-slate-200"
+                              }`}
+                            >
+                              <span>{num}</span>
+                              {isSolved && (
+                                <span className="text-amber-600">
+                                  {"★".repeat(Math.max(1, stars))}
+                                </span>
+                              )}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()}
       </section>
 
       {/* IN-PAGE CONFIRMATION MODAL FOR RESET PROGRESS */}

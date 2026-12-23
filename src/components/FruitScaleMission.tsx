@@ -4,12 +4,33 @@ import { FRUIT_SCALE_QUESTIONS, getFruitItem, type FruitScaleQuestion } from "@/
 import { CodeIcon } from "@/components/CodeIcon";
 import { FruitScale3D } from "@/components/three/FruitScale3D";
 import { playLockedSound, playNodeClickSound } from "@/lib/soundEffects";
+import type { GradeLevel } from "@/lib/gradeLevel";
 
 interface FruitScaleMissionProps {
+  gradeLevel?: GradeLevel;
   soundMuted: boolean;
   onWrongAttempt: () => void;
   onAllSolved: () => void;
 }
+
+const EXTRA_CHALLENGE_SCALE_QUESTIONS: FruitScaleQuestion[] = [
+  {
+    id: "fs-extra-1",
+    leftKeys: ["nanas", "nanas", "jeruk"],
+    operator: "-",
+    rightKeys: ["stroberi"],
+    answer: 11,
+    stepText: "2 Nanas (5+5) + 1 Jeruk (3) − 1 Stroberi (2) = 13 − 2 = 11",
+  },
+  {
+    id: "fs-extra-2",
+    leftKeys: ["apel", "apel", "naga"],
+    operator: "-",
+    rightKeys: ["pisang"],
+    answer: 8,
+    stepText: "2 Apel (3+3) + 1 Buah Naga (6) − 1 Pisang (4) = 12 − 4 = 8",
+  },
+];
 
 interface ScaleCardState {
   value: string;
@@ -23,13 +44,21 @@ function sumWeights(keys: string[]): number {
 }
 
 export function FruitScaleMission({
+  gradeLevel = "3-4",
   soundMuted,
   onWrongAttempt,
   onAllSolved,
 }: FruitScaleMissionProps) {
+  const activeQuestions =
+    gradeLevel === "1-2"
+      ? FRUIT_SCALE_QUESTIONS.slice(0, 5)
+      : gradeLevel === "5-6"
+        ? [...FRUIT_SCALE_QUESTIONS, ...EXTRA_CHALLENGE_SCALE_QUESTIONS]
+        : FRUIT_SCALE_QUESTIONS;
+
   const [cardsState, setCardsState] = useState<Record<string, ScaleCardState>>(() => {
     const initial: Record<string, ScaleCardState> = {};
-    for (const q of FRUIT_SCALE_QUESTIONS) {
+    for (const q of activeQuestions) {
       initial[q.id] = { value: "", status: "idle", hint: null, shakeKey: 0 };
     }
     return initial;
@@ -38,12 +67,12 @@ export function FruitScaleMission({
   const [activeCardIdx, setActiveCardIdx] = useState(0);
   const [burstTrigger, setBurstTrigger] = useState(0);
 
-  const solvedCount = FRUIT_SCALE_QUESTIONS.filter(
+  const solvedCount = activeQuestions.filter(
     (q) => cardsState[q.id]?.status === "solved",
   ).length;
-  const allSolved = solvedCount === FRUIT_SCALE_QUESTIONS.length;
+  const allSolved = solvedCount === activeQuestions.length;
 
-  const activeQ = FRUIT_SCALE_QUESTIONS[activeCardIdx] ?? FRUIT_SCALE_QUESTIONS[0];
+  const activeQ = activeQuestions[activeCardIdx] ?? activeQuestions[0];
   const activeState = cardsState[activeQ.id];
   const activeLeftWeight = sumWeights(activeQ.leftKeys);
   const activeRightWeight = sumWeights(activeQ.rightKeys);
@@ -81,7 +110,7 @@ export function FruitScaleMission({
             hint: null,
           },
         };
-        const nextUnsolvedIdx = FRUIT_SCALE_QUESTIONS.findIndex(
+        const nextUnsolvedIdx = activeQuestions.findIndex(
           (item) => nextState[item.id]?.status !== "solved",
         );
         if (nextUnsolvedIdx !== -1) {
@@ -125,13 +154,13 @@ export function FruitScaleMission({
       <div className="flex items-center justify-between text-xs font-bold text-slate-600">
         <span>Timbangan terselesaikan:</span>
         <span className="rounded-full bg-amber-50 px-3 py-1 text-amber-800 ring-1 ring-amber-200">
-          {solvedCount} / {FRUIT_SCALE_QUESTIONS.length} Kartu
+          {solvedCount} / {activeQuestions.length} Kartu
         </span>
       </div>
 
       {/* Warm Pastel Fruit Scale Cards Grid */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {FRUIT_SCALE_QUESTIONS.map((q, idx) => {
+        {activeQuestions.map((q, idx) => {
           const st = cardsState[q.id];
           const leftTotal = sumWeights(q.leftKeys);
           const rightTotal = sumWeights(q.rightKeys);

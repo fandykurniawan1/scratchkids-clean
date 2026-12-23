@@ -12,6 +12,18 @@ export type GameId =
   | "wave-jump"
   | "dekomposisi-bangun"
   | "rakit-bangun-ajaib"
+  | "gabung-grid"
+  | "koordinat-tabel"
+  | "radar-koordinat"
+  | "hitung-objek"
+  | "detektif-blok"
+  | "sandi-segitiga"
+  | "pola-bertumbuh"
+  | "pola-berulang"
+  | "pola-bintang-kilau"
+  | "pola-blok"
+  | "algoritma-arah"
+  | "sandi-cuaca"
   | "detektif-beda"
   | "detektif-beda-2"
   | "detektif-beda-3"
@@ -46,6 +58,18 @@ export function loadGameBestScores(): GameBestScores {
       "wave-jump",
       "dekomposisi-bangun",
       "rakit-bangun-ajaib",
+      "gabung-grid",
+      "koordinat-tabel",
+      "radar-koordinat",
+      "hitung-objek",
+      "detektif-blok",
+      "sandi-segitiga",
+      "pola-bertumbuh",
+      "pola-berulang",
+      "pola-bintang-kilau",
+      "pola-blok",
+      "algoritma-arah",
+      "sandi-cuaca",
       "detektif-beda",
       "detektif-beda-2",
       "detektif-beda-3",

@@ -267,7 +267,19 @@ export type QuestionType =
   | "line-symbol"
   | "wave-signal"
   | "wave-jump"
-  | "shape-decompose";
+  | "shape-decompose"
+  | "grid-or"
+  | "table-coord"
+  | "radar-coord"
+  | "count-objects"
+  | "block-detective"
+  | "triangle-cipher"
+  | "growing-pattern"
+  | "repeat-pattern"
+  | "star-sparkle-pattern"
+  | "block-pattern"
+  | "direction-algo"
+  | "weather-cipher";
 
 export type LoopShapeKind =
   | "circle"
@@ -1647,6 +1659,163 @@ export const QUESTIONS: LogicQuestion[] = [
     correctChoiceId: "all-solved",
     explanation:
       "Keren! Di koding dan aljabar, setiap buah seperti ini disebut Variabel. Perhatikan juga: Apel dan Jeruk sama-sama bernilai 3, jadi nilainya bisa saling menggantikan!",
+  },
+  {
+    id: "l1-gabung-grid",
+    level: 1,
+    type: "grid-or",
+    categoryTag: "Gabung Grid (OR)",
+    prompt: "Gabungkan Grid A dan Grid B dengan aturan OR: jika salah satu hitam, hasilnya hitam!",
+    contextBox:
+      "Bayangkan dua kertas transparan ditumpuk: kotak hitam (1) tetap terlihat hitam di hasil gabungan.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Mantap! Menggabungkan dua grid seperti ini di Python dan ilmu komputer disebut operasi Bitwise OR (gridA | gridB)!",
+  },
+  {
+    id: "l1-koordinat-tabel",
+    level: 1,
+    type: "table-coord",
+    categoryTag: "Koordinat Tabel",
+    prompt: "Temukan bentuk dan warna berdasarkan posisi baris dan kolom pada tabel!",
+    contextBox:
+      "Ikuti baris ke kiri untuk melihat bentuknya, lalu ikuti kolom ke atas untuk melihat warnanya.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Hebat! Membaca posisi baris dan kolom seperti tabel[baris][kolom] adalah dasar bekerja dengan tabel data dan matriks di Python!",
+  },
+  {
+    id: "l1-radar-koordinat",
+    level: 1,
+    type: "radar-coord",
+    categoryTag: "Radar Koordinat",
+    prompt: "Temukan koordinat (Kolom, Baris) setiap benda pada peta grid 9×9!",
+    contextBox:
+      "Baca huruf kolom (A–I) di bagian atas dulu, lalu ikuti garis ke angka baris (1–9) di sebelah kiri.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Luar biasa! Menentukan posisi benda dengan pasangan (Kolom, Baris) adalah dasar koordinat peta dan game 2D di Python!",
+  },
+  {
+    id: "l1-hitung-objek",
+    level: 1,
+    type: "count-objects",
+    categoryTag: "Hitung Objek",
+    prompt: "Hitung jumlah bangun datar yang dicari di dalam kotak kolase!",
+    contextBox:
+      "Kamu boleh mengetuk bentuk di dalam kotak satu per satu untuk menandainya sambil berhitung.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      'Keren! Menghitung jumlah benda tertentu di dalam kumpulan data di Python ditulis dengan data.count("objek")!',
+  },
+  {
+    id: "l1-detektif-blok",
+    level: 1,
+    type: "block-detective",
+    categoryTag: "Detektif Blok",
+    prompt: "Temukan dan hitung jumlah blok yang bentuknya sama persis dengan target!",
+    contextBox:
+      "Ketuk blok di dalam arena untuk menandainya sambil menghitung, lalu pilih jumlah yang tepat.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      'Hebat! Mencocokkan bentuk blok yang sama persis lalu menghitungnya di Python memakai pola == target dan perulangan!',
+  },
+  {
+    id: "l1-sandi-segitiga",
+    level: 1,
+    type: "triangle-cipher",
+    categoryTag: "Sandi Segitiga",
+    prompt: "Ubah 4 angka pada segitiga menjadi susunan warna yang tepat!",
+    contextBox:
+      "Cocokkan angka di bagian atas, tengah terbalik, kiri bawah, dan kanan bawah dengan legenda warna.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Mantap! Mengubah daftar angka menjadi daftar warna seperti warna[angka] adalah cara kerja Dictionary dan List di Python!",
+  },
+  {
+    id: "l1-pola-bertumbuh",
+    level: 1,
+    type: "growing-pattern",
+    categoryTag: "Pola Bertumbuh",
+    prompt: "Amati pola yang bertambah di setiap langkah, lalu pilih bentuk ke-4 yang tepat!",
+    contextBox:
+      "Perhatikan berapa banyak lingkaran, kotak, bintang, atau titik yang bertambah dari langkah 1 ke 2 dan 3.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Keren! Pola yang bertambah secara teratur di setiap langkah adalah dasar dari perulangan for i in range(...) di Python!",
+  },
+  {
+    id: "l1-pola-berulang",
+    level: 1,
+    type: "repeat-pattern",
+    categoryTag: "Pola Berulang",
+    prompt: "Amati urutan pola yang berulang, lalu lengkapi bagian [?] yang hilang!",
+    contextBox:
+      "Temukan satu siklus pola yang berulang dari awal, lalu tentukan isi kotak [?] secara berurutan.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Hebat! Mengenali siklus pola yang berulang adalah inti dari loop for dan operator modulo (pola[i % n]) di Python!",
+  },
+  {
+    id: "l1-pola-bintang-kilau",
+    level: 1,
+    type: "star-sparkle-pattern",
+    categoryTag: "Pola Bintang & Kilau",
+    prompt: "Bandingkan lencana bintang dan kilau dari awal deretan, lalu lengkapi bagian [?]!",
+    contextBox:
+      "Amati bentuk dan jumlah sudut setiap lencana (bintang 5-sudut, kilau 4-sudut, bulan, atau hati) untuk menemukan polanya.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Keren! Membedakan detail visual dan melengkapi pola berulang adalah latihan penting untuk pengenalan pola (pattern recognition)!",
+  },
+  {
+    id: "l1-pola-blok",
+    level: 1,
+    type: "block-pattern",
+    categoryTag: "Pola Blok",
+    prompt: "Amati urutan bentuk blok dari kiri, lalu lengkapi bagian [?] yang hilang!",
+    contextBox:
+      "Temukan urutan blok yang berulang dari awal deretan sebelum ia mulai mengulang kembali.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Hebat! Mengidentifikasi pola bentuk blok berulang melatih logika perulangan (loop) dan prediksi urutan data!",
+  },
+  {
+    id: "l1-algoritma-arah",
+    level: 1,
+    type: "direction-algo",
+    categoryTag: "Algoritma Arah",
+    prompt: "Ikuti urutan panah dari kotak START untuk menemukan kendaraan tujuan!",
+    contextBox:
+      "Telusuri satu panah demi satu panah mulai dari (0,0) START di pojok kiri atas.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Hebat! Mengikuti langkah-langkah berurutan seperti panah arah ini adalah inti dari Algoritma di pemrograman Python!",
+  },
+  {
+    id: "l1-sandi-cuaca",
+    level: 1,
+    type: "weather-cipher",
+    categoryTag: "Sandi Cuaca",
+    prompt:
+      "Terjemahkan setiap simbol cuaca pada kotak 2×3 menjadi lingkaran (●), segitiga (▲), atau persegi (■)!",
+    contextBox:
+      "Gunakan kamus kode: Bintang = ●, Awan = ▲, dan Matahari = ■.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Keren! Mengubah satu simbol menjadi simbol lain berdasarkan aturan kamus adalah konsep Encode & Decode dalam pemrograman!",
   },
   {
     id: "l1-jalan-angka",

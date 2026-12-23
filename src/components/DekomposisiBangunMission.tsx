@@ -14,9 +14,11 @@ import { DecomposeSparkle3D } from "@/components/three/DecomposeSparkle3D";
 import { RakitBangunBonusGame } from "@/components/RakitBangunBonusGame";
 import { useAnimation3D } from "@/hooks/useAnimation3D";
 import { loadGameBestScores, saveGameBestScore } from "@/lib/gameScores";
+import { shuffleDeterministic, type GradeLevel } from "@/lib/gradeLevel";
 import { playLockedSound, playNodeClickSound } from "@/lib/soundEffects";
 
 interface DekomposisiBangunMissionProps {
+  gradeLevel?: GradeLevel;
   soundMuted: boolean;
   onMarkCompleted?: () => void;
   onWrongAttempt: () => void;
@@ -1344,6 +1346,7 @@ function LineMergeSvg({
 }
 
 export function DekomposisiBangunMission({
+  gradeLevel = "3-4",
   soundMuted,
   onMarkCompleted,
   onWrongAttempt,
@@ -1364,12 +1367,28 @@ export function DekomposisiBangunMission({
     () => loadGameBestScores()["dekomposisi-bangun"] ?? 0,
   );
 
-  const q = QUESTIONS[idx];
+  const baseQuestions = gradeLevel === "1-2" ? QUESTIONS.slice(0, 8) : QUESTIONS;
+  const activeQuestions =
+    gradeLevel === "5-6"
+      ? baseQuestions.map((item, qIdx) => {
+          const labels: ("a" | "b" | "c")[] = ["a", "b", "c"];
+          const shuffled = shuffleDeterministic(item.options, qIdx + 91);
+          let nextCorrect = item.correctOptionId;
+          const relabeled = shuffled.map((o, i) => {
+            const nextId = labels[i] ?? o.id;
+            if (o.id === item.correctOptionId) nextCorrect = nextId;
+            return { ...o, id: nextId };
+          });
+          return { ...item, options: relabeled, correctOptionId: nextCorrect };
+        })
+      : baseQuestions;
+
+  const q = activeQuestions[idx];
   if (!q) return null;
 
-  const isLast = idx === QUESTIONS.length - 1;
+  const isLast = idx === activeQuestions.length - 1;
   const solvedProgressCount = idx + (status === "correct" ? 1 : 0);
-  const progressPct = Math.round((solvedProgressCount / QUESTIONS.length) * 100);
+  const progressPct = Math.round((solvedProgressCount / activeQuestions.length) * 100);
 
   const handleChoose = (optId: "a" | "b" | "c") => {
     if (status === "correct") return;
@@ -1489,7 +1508,7 @@ export function DekomposisiBangunMission({
               {idx + 1}
             </span>
             <span className="rounded-full bg-indigo-50 px-3 py-1 text-indigo-700 ring-1 ring-indigo-200">
-              {solvedProgressCount} / {QUESTIONS.length} Soal
+              {solvedProgressCount} / {activeQuestions.length} Soal
             </span>
           </div>
           <div className="flex items-center gap-1.5">

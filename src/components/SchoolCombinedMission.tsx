@@ -3,8 +3,10 @@ import { CheckCircle2, ChevronRight, Sparkles } from "lucide-react";
 import { SchoolCodeMission } from "@/components/SchoolCodeMission";
 import { SchoolLogicMission } from "@/components/SchoolLogicMission";
 import { playNodeClickSound } from "@/lib/soundEffects";
+import type { GradeLevel } from "@/lib/gradeLevel";
 
 interface SchoolCombinedMissionProps {
+  gradeLevel?: GradeLevel;
   soundMuted: boolean;
   onHighlightItems?: (ids: number[]) => void;
   onWrongAttempt: () => void;
@@ -12,6 +14,7 @@ interface SchoolCombinedMissionProps {
 }
 
 export function SchoolCombinedMission({
+  gradeLevel = "3-4",
   soundMuted,
   onHighlightItems,
   onWrongAttempt,
@@ -23,6 +26,16 @@ export function SchoolCombinedMission({
   return (
     <div className="space-y-4">
       {/* 2-Stage Mini Stepper */}
+      {gradeLevel === "1-2" && (
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/90 px-3.5 py-2 text-xs font-bold text-emerald-800">
+          💡 Mode Dasar (Kelas 1–2): Cocokkan gambar benda dengan angka di tabel kode atas!
+        </div>
+      )}
+      {gradeLevel === "5-6" && (
+        <div className="rounded-2xl border border-violet-200 bg-violet-50/90 px-3.5 py-2 text-xs font-bold text-violet-800">
+          🏆 Mode Tantangan (Kelas 5–6): Selesaikan kedua tahap untuk meraih +5 ⭐ bonus!
+        </div>
+      )}
       <div className="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-3">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -67,6 +80,7 @@ export function SchoolCombinedMission({
       {stage === 1 ? (
         <div className="space-y-4">
           <SchoolCodeMission
+            gradeLevel={gradeLevel}
             soundMuted={soundMuted}
             onActiveItemsChange={onHighlightItems}
             onWrongAttempt={onWrongAttempt}
