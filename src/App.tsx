@@ -132,7 +132,13 @@ export function App() {
       </header>
 
       {/* MAIN CONTENT */}
-      <main className="mx-auto max-w-6xl px-3 pt-3 sm:px-6 sm:pt-4">
+      <main
+        className={
+          pathname === "/main-belajar"
+            ? "w-full overflow-x-clip"
+            : "mx-auto max-w-6xl px-3 pt-3 sm:px-6 sm:pt-4"
+        }
+      >
         <Routes>
           <Route path="/" element={<Navigate to="/beranda" replace />} />
           <Route path="/beranda" element={<LandingPage onStartPlay={handleStartPlay} />} />

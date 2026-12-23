@@ -457,11 +457,11 @@ export function PlayLab({
           isActive ? "z-20" : "z-10 hover:z-30"
         }`}
       >
-        {/* Mascot placed beside active node without covering LANJUT! or mission label */}
+        {/* Mascot placed beside active node without covering LANJUT! or nearby labels */}
         {isActive && (
           <div
-            className={`pointer-events-none absolute -top-2 z-20 flex -translate-y-1/2 flex-col items-center ${
-              nodeMeta.xPct > 50 ? "right-full mr-3" : "left-full ml-3"
+            className={`pointer-events-none absolute -top-4 z-20 flex -translate-y-1/2 flex-col items-center ${
+              nodeMeta.xPct > 50 ? "right-full mr-4" : "left-full ml-4"
             }`}
           >
             <div className="animate-float">
@@ -587,7 +587,7 @@ export function PlayLab({
   );
 
   return (
-    <div className="space-y-3 pb-24 sm:space-y-4 sm:pb-12">
+    <div className="w-full pb-24 sm:pb-12">
       {/* Single World Atmosphere Three.js Canvas (hidden while modal is open to obey max 1 WebGL canvas) */}
       {!openMissionId && (
         <WorldAtmosphere3D visibleZone={visibleZone} burstKey={atmosphereBurstKey} />
@@ -601,9 +601,9 @@ export function PlayLab({
         onComplete={() => setRewardBurst((prev) => ({ ...prev, active: false }))}
       />
 
-      {/* STICKY WORLD PROGRESS HEADER */}
-      <header className="sticky top-[56px] z-30 rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-md backdrop-blur-md sm:top-[68px] sm:p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* STICKY WORLD PROGRESS HEADER (Full-Width Frosted Glass) */}
+      <header className="sticky top-[56px] z-30 w-full border-b border-white/60 bg-white/90 shadow-md backdrop-blur-md sm:top-[64px]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-6 sm:py-3.5">
           <div className="min-w-0 flex-1 space-y-0.5">
             <div className="flex flex-wrap items-center gap-1.5">
               <span
@@ -656,8 +656,8 @@ export function PlayLab({
         </div>
       </header>
 
-      {/* CONTINUOUS VERTICAL WORLD MAP (Top: Zona 3 -> Middle: Zona 2 -> Bottom: Zona 1) */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 shadow-2xl">
+      {/* CONTINUOUS VERTICAL WORLD MAP (Full-Bleed Edge-to-Edge) */}
+      <div className="relative w-full overflow-hidden">
         {/* ==================== ZONA 3 • KOTA GALAKSI (TOP) ==================== */}
         <section
           ref={(el) => {
@@ -676,7 +676,7 @@ export function PlayLab({
 
           <div
             style={{ aspectRatio: `400 / ${ZONES[3].svgHeight}` }}
-            className="relative mx-auto w-full max-w-[500px]"
+            className="relative mx-auto w-full max-w-[620px]"
           >
             <svg
               viewBox={`0 0 400 ${ZONES[3].svgHeight}`}
@@ -746,7 +746,7 @@ export function PlayLab({
 
           <div
             style={{ aspectRatio: `400 / ${ZONES[2].svgHeight}` }}
-            className="relative mx-auto w-full max-w-[500px]"
+            className="relative mx-auto w-full max-w-[620px]"
           >
             <svg
               viewBox={`0 0 400 ${ZONES[2].svgHeight}`}
@@ -806,16 +806,16 @@ export function PlayLab({
           aria-label="Zona 1 Taman Hijau"
           className="relative w-full scroll-mt-28 overflow-hidden pt-10"
         >
-          {/* Ambient full-width blurred backdrop */}
+          {/* Ambient full-bleed blurred backdrop */}
           <img
             src="/maps/zona1-taman.jpg.webp"
             alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full scale-105 select-none object-cover blur-md brightness-95 saturate-110"
+            className="pointer-events-none absolute inset-0 h-full w-full scale-110 select-none object-cover opacity-85 blur-xl brightness-95 saturate-110"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-emerald-950/10 via-transparent to-emerald-950/20"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-emerald-900/15 via-emerald-800/10 to-emerald-950/25"
           />
           {/* Floating garden pollen particles */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -845,11 +845,11 @@ export function PlayLab({
           </div>
 
           {/* Synchronized 9:16 Map Canvas */}
-          <div className="relative mx-auto aspect-[9/16] w-full max-w-[540px] sm:max-w-[580px] lg:max-w-[640px]">
+          <div className="relative mx-auto aspect-[9/16] w-full max-w-[760px] lg:max-w-[920px]">
             <img
               src="/maps/zona1-taman.jpg.webp"
               alt="Peta Zona 1 Taman Hijau"
-              className="pointer-events-none h-full w-full select-none object-cover [mask-image:linear-gradient(to_right,transparent_0%,black_15%,black_85%,transparent_100%)]"
+              className="pointer-events-none h-full w-full select-none object-cover [mask-image:linear-gradient(to_right,transparent_0%,black_12%,black_88%,transparent_100%)]"
             />
 
             <div key={`z1-nodes-${selectedGrade}`} className="animate-slide-fade-in absolute inset-0">
