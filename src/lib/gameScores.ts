@@ -22,6 +22,27 @@ export type GameId =
   | "pola-berulang"
   | "pola-bintang-kilau"
   | "pola-blok"
+  | "puzzle-tepi"
+  | "susun-gambar"
+  | "ukur-panjang"
+  | "pola-nanas"
+  | "pola-pir"
+  | "rantai-angka"
+  | "tebak-operator"
+  | "cari-mainan"
+  | "gambar-kode"
+  | "logika-suwit"
+  | "cari-tanpa-pasangan"
+  | "urutan-lapisan"
+  | "tampak-atas-menara"
+  | "urutkan-hasil"
+  | "hitung-dadu-mainan"
+  | "timbangan-angka"
+  | "aljabar-buah"
+  | "aljabar-kue"
+  | "aljabar-grid"
+  | "setara-nilai"
+  | "pola-segi-titik"
   | "algoritma-arah"
   | "sandi-cuaca"
   | "detektif-beda"
@@ -68,6 +89,27 @@ export function loadGameBestScores(): GameBestScores {
       "pola-berulang",
       "pola-bintang-kilau",
       "pola-blok",
+      "puzzle-tepi",
+      "susun-gambar",
+      "ukur-panjang",
+      "pola-nanas",
+      "pola-pir",
+      "rantai-angka",
+      "tebak-operator",
+      "cari-mainan",
+      "gambar-kode",
+      "logika-suwit",
+      "cari-tanpa-pasangan",
+      "urutan-lapisan",
+      "tampak-atas-menara",
+      "urutkan-hasil",
+      "hitung-dadu-mainan",
+      "timbangan-angka",
+      "aljabar-buah",
+      "aljabar-kue",
+      "aljabar-grid",
+      "setara-nilai",
+      "pola-segi-titik",
       "algoritma-arah",
       "sandi-cuaca",
       "detektif-beda",

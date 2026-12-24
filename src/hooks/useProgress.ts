@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { LEVELS, QUESTIONS, type LevelId } from "@/data/logicData";
 import {
   GRADE_MISSION_IDS,
+  GRADE_Z2_MISSION_IDS,
   getGradeMissionKey,
+  getZ2GradeMissionKey,
   type GradeLevel,
 } from "@/lib/gradeLevel";
 
@@ -31,6 +33,7 @@ export interface ProgressState {
   lastCompletedIds: Partial<Record<LevelId, string>>;
   gradeHistory: Record<string, GradeLevel>;
   gradeProgress: Record<GradeLevel, GradeProgressBucket>;
+  z2GradeProgress: Record<GradeLevel, GradeProgressBucket>;
   retryCount: number;
   lastUpdated: string;
 }
@@ -67,6 +70,7 @@ function createInitialState(): ProgressState {
     lastCompletedIds: {},
     gradeHistory: {},
     gradeProgress: createInitialGradeProgress(),
+    z2GradeProgress: createInitialGradeProgress(),
     retryCount: 0,
     lastUpdated: new Date().toISOString(),
   };
@@ -142,11 +146,21 @@ function migrateLevel1Progress(state: ProgressState): ProgressState {
   const validL2Ids = new Set(QUESTIONS.filter((q) => q.level === 2).map((q) => q.id));
   const lvl2 = state.levels[2];
   const migratedL2Solved = Array.from(new Set(lvl2.solvedIds.filter((id) => validL2Ids.has(id))));
-  const isL2Completed = migratedL2Solved.length >= validL2Ids.size;
+  const isL2Completed = validL2Ids.size > 0 && migratedL2Solved.length >= validL2Ids.size;
+
+  // Prune any obsolete Level 2 IDs from nodeStars & lastCompletedIds
+  for (const oldL2Id of ["l2-q1", "l2-q2", "l2-q3", "l2-q4", "l2-q5", "l2-q6"]) {
+    delete nextNodeStars[oldL2Id];
+  }
+  const nextLastCompletedIds = { ...state.lastCompletedIds };
+  if (nextLastCompletedIds[2] && !validL2Ids.has(nextLastCompletedIds[2])) {
+    delete nextLastCompletedIds[2];
+  }
 
   return {
     ...state,
     levels: {
+      ...state,
       ...state.levels,
       1: {
         ...lvl1,
@@ -160,6 +174,7 @@ function migrateLevel1Progress(state: ProgressState): ProgressState {
       },
     },
     nodeStars: nextNodeStars,
+    lastCompletedIds: nextLastCompletedIds,
   };
 }
 
@@ -281,6 +296,52 @@ function loadProgressFromStorage(): ProgressState {
       };
     }
 
+    if (parsed?.z2GradeProgress && typeof parsed.z2GradeProgress === "object") {
+      (["1-2", "3-4", "5-6"] as GradeLevel[]).forEach((g) => {
+        const cand = (parsed.z2GradeProgress as Record<string, unknown>)?.[g];
+        if (cand && typeof cand === "object") {
+          const c = cand as Record<string, unknown>;
+          const validIds = new Set(GRADE_Z2_MISSION_IDS[g]);
+          const solvedIds = Array.isArray(c.solvedIds)
+            ? c.solvedIds.filter((id): id is string => typeof id === "string" && validIds.has(id))
+            : [];
+          const cleanStars: Record<string, number> = {};
+          if (c.nodeStars && typeof c.nodeStars === "object") {
+            for (const [k, v] of Object.entries(c.nodeStars)) {
+              if (validIds.has(k) && typeof v === "number" && v >= 1 && v <= 3) {
+                cleanStars[k] = v;
+              }
+            }
+          }
+          base.z2GradeProgress[g] = {
+            solvedIds,
+            nodeStars: cleanStars,
+            lastCompletedId:
+              typeof c.lastCompletedId === "string" && validIds.has(c.lastCompletedId)
+                ? c.lastCompletedId
+                : undefined,
+          };
+        }
+      });
+    } else if (base.levels[2].solvedIds.length > 0) {
+      const validZ2_34 = new Set(GRADE_Z2_MISSION_IDS["3-4"]);
+      const legacyZ2Solved = base.levels[2].solvedIds.filter((id) => validZ2_34.has(id));
+      const legacyZ2Stars: Record<string, number> = {};
+      for (const id of legacyZ2Solved) {
+        if (typeof base.nodeStars[id] === "number") {
+          legacyZ2Stars[id] = base.nodeStars[id];
+        }
+      }
+      base.z2GradeProgress["3-4"] = {
+        solvedIds: legacyZ2Solved,
+        nodeStars: legacyZ2Stars,
+        lastCompletedId:
+          base.lastCompletedIds[2] && validZ2_34.has(base.lastCompletedIds[2])
+            ? base.lastCompletedIds[2]
+            : undefined,
+      };
+    }
+
     if (typeof parsed?.retryCount === "number" && parsed.retryCount >= 0) {
       base.retryCount = parsed.retryCount;
     }
@@ -348,7 +409,9 @@ export function useProgress() {
         const alreadySolvedInGrade =
           level === 1 && gradeLevel
             ? prev.gradeProgress[gradeLevel].solvedIds.includes(questionId)
-            : alreadySolvedInLevel;
+            : level === 2 && gradeLevel
+              ? prev.z2GradeProgress[gradeLevel].solvedIds.includes(questionId)
+              : alreadySolvedInLevel;
 
         const nextSolvedIds =
           isCorrect && !alreadySolvedInLevel
@@ -367,16 +430,26 @@ export function useProgress() {
         const earnedQuestionStar = isCorrect && !alreadySolvedInGrade ? 10 : 0;
         const earnedLevelBonus = newlyCompleted ? 25 : 0;
         const earnedChallengeBonus =
-          isCorrect && !alreadySolvedInGrade && level === 1 && gradeLevel === "5-6" ? 5 : 0;
+          isCorrect &&
+          !alreadySolvedInGrade &&
+          (level === 1 || level === 2) &&
+          gradeLevel === "5-6"
+            ? 5
+            : 0;
 
         let nextNodeStars = prev.nodeStars;
         let nextGradeProgress = prev.gradeProgress;
+        let nextZ2GradeProgress = prev.z2GradeProgress;
 
         if (isCorrect) {
           const earnedForNode = wrongAttemptsInRun <= 0 ? 3 : wrongAttemptsInRun === 1 ? 2 : 1;
           const prevNodeStar = prev.nodeStars[questionId] ?? 0;
           const gradeKey =
-            level === 1 && gradeLevel ? getGradeMissionKey(gradeLevel, questionId) : null;
+            level === 1 && gradeLevel
+              ? getGradeMissionKey(gradeLevel, questionId)
+              : level === 2 && gradeLevel
+                ? getZ2GradeMissionKey(gradeLevel, questionId)
+                : null;
           const prevGradeKeyStar = gradeKey ? (prev.nodeStars[gradeKey] ?? 0) : 0;
 
           if (earnedForNode > prevNodeStar || (gradeKey && earnedForNode > prevGradeKeyStar)) {
@@ -397,6 +470,23 @@ export function useProgress() {
             const prevBucketStar = curBucket.nodeStars[questionId] ?? 0;
             nextGradeProgress = {
               ...prev.gradeProgress,
+              [gradeLevel]: {
+                solvedIds: nextBucketSolved,
+                nodeStars:
+                  earnedForNode > prevBucketStar
+                    ? { ...curBucket.nodeStars, [questionId]: earnedForNode }
+                    : curBucket.nodeStars,
+                lastCompletedId: questionId,
+              },
+            };
+          } else if (level === 2 && gradeLevel) {
+            const curBucket = prev.z2GradeProgress[gradeLevel];
+            const nextBucketSolved = curBucket.solvedIds.includes(questionId)
+              ? curBucket.solvedIds
+              : [...curBucket.solvedIds, questionId];
+            const prevBucketStar = curBucket.nodeStars[questionId] ?? 0;
+            nextZ2GradeProgress = {
+              ...prev.z2GradeProgress,
               [gradeLevel]: {
                 solvedIds: nextBucketSolved,
                 nodeStars:
@@ -434,6 +524,7 @@ export function useProgress() {
             : prev.lastCompletedIds,
           gradeHistory: nextGradeHistory,
           gradeProgress: nextGradeProgress,
+          z2GradeProgress: nextZ2GradeProgress,
           lastUpdated: new Date().toISOString(),
         };
       });

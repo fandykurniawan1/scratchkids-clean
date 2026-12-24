@@ -6,8 +6,10 @@ import {
   type ParkingCarColor,
 } from "@/data/logicData";
 import { playLockedSound, playNodeClickSound } from "@/lib/soundEffects";
+import { shuffleDeterministic, type GradeLevel } from "@/lib/gradeLevel";
 
 interface ParkirMobilMissionProps {
+  gradeLevel?: GradeLevel;
   soundMuted: boolean;
   onWrongAttempt: () => void;
   onAllSolved: () => void;
@@ -94,10 +96,23 @@ function ParkingCarSvg({
 }
 
 export function ParkirMobilMission({
+  gradeLevel = "3-4",
   soundMuted,
   onWrongAttempt,
   onAllSolved,
 }: ParkirMobilMissionProps) {
+  const activeCars =
+    gradeLevel === "1-2" ? PARKING_HIDDEN_CARS.slice(0, 4) : PARKING_HIDDEN_CARS;
+  const activeBonusQuestions = (
+    gradeLevel === "1-2"
+      ? PARKING_BONUS_QUESTIONS.slice(0, 2)
+      : PARKING_BONUS_QUESTIONS
+  ).map((bq, qIdx) =>
+    gradeLevel === "5-6"
+      ? { ...bq, options: shuffleDeterministic(bq.options, qIdx + 163) }
+      : bq,
+  );
+
   const [revealedNumbers, setRevealedNumbers] = useState<number[]>([]);
   const [drivingOutNumbers, setDrivingOutNumbers] = useState<number[]>([]);
   const [activeCarNum, setActiveCarNum] = useState<number | null>(3);
@@ -106,7 +121,7 @@ export function ParkirMobilMission({
   const [shakeNum, setShakeNum] = useState<number | null>(null);
   const [shakeKey, setShakeKey] = useState(0);
 
-  // Stage 2: 3 Bonus Logic Questions
+  // Stage 2: Bonus Logic Questions
   const [bonusIdx, setBonusIdx] = useState(0);
   const [selectedBonusId, setSelectedBonusId] = useState<string | null>(null);
   const [bonusStatus, setBonusStatus] = useState<"idle" | "correct" | "wrong">("idle");
@@ -114,11 +129,11 @@ export function ParkirMobilMission({
 
   const carByNumber = useMemo(() => {
     const map = new Map<number, (typeof PARKING_HIDDEN_CARS)[number]>();
-    for (const c of PARKING_HIDDEN_CARS) map.set(c.number, c);
+    for (const c of activeCars) map.set(c.number, c);
     return map;
-  }, []);
+  }, [activeCars]);
 
-  const allCarsRevealed = revealedNumbers.length === PARKING_HIDDEN_CARS.length;
+  const allCarsRevealed = revealedNumbers.length === activeCars.length;
   const activeCar = activeCarNum !== null ? carByNumber.get(activeCarNum) : undefined;
 
   const quickOptions = useMemo(() => {
@@ -146,7 +161,7 @@ export function ParkirMobilMission({
       window.setTimeout(() => {
         setRevealedNumbers((prev) => {
           const next = prev.includes(target) ? prev : [...prev, target];
-          const nextHidden = PARKING_HIDDEN_CARS.find((c) => !next.includes(c.number));
+          const nextHidden = activeCars.find((c) => !next.includes(c.number));
           setActiveCarNum(nextHidden ? nextHidden.number : null);
           return next;
         });
@@ -161,7 +176,7 @@ export function ParkirMobilMission({
     }
   };
 
-  const currentBonusQ = PARKING_BONUS_QUESTIONS[bonusIdx];
+  const currentBonusQ = activeBonusQuestions[bonusIdx];
 
   const handleSelectBonus = (optId: string) => {
     if (bonusStatus === "correct" || allBonusDone || !currentBonusQ) return;
@@ -169,7 +184,7 @@ export function ParkirMobilMission({
     if (optId === currentBonusQ.correctOptionId) {
       playNodeClickSound(soundMuted);
       setBonusStatus("correct");
-      if (bonusIdx === PARKING_BONUS_QUESTIONS.length - 1) {
+      if (bonusIdx === activeBonusQuestions.length - 1) {
         setAllBonusDone(true);
         onAllSolved();
       }
@@ -186,7 +201,7 @@ export function ParkirMobilMission({
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600">
         <span>Ketuk mobil di tempat parkir untuk menebak angkanya:</span>
         <span className="rounded-full bg-indigo-50 px-3 py-1 text-indigo-700 ring-1 ring-indigo-200">
-          {revealedNumbers.length} / {PARKING_HIDDEN_CARS.length} Mobil Terbuka
+          {revealedNumbers.length} / {activeCars.length} Mobil Terbuka
         </span>
       </div>
 
@@ -317,7 +332,7 @@ export function ParkirMobilMission({
         <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-extrabold text-slate-700">
-              Soal Logika Bonus {bonusIdx + 1} / {PARKING_BONUS_QUESTIONS.length}
+              Soal Logika Bonus {bonusIdx + 1} / {activeBonusQuestions.length}
             </span>
             <span
               className={`rounded-full px-3 py-0.5 text-[11px] font-extrabold ${
@@ -391,7 +406,7 @@ export function ParkirMobilMission({
                       Coba Lagi
                     </button>
                   )}
-                  {bonusStatus === "correct" && bonusIdx + 1 < PARKING_BONUS_QUESTIONS.length && (
+                  {bonusStatus === "correct" && bonusIdx + 1 < activeBonusQuestions.length && (
                     <button
                       type="button"
                       onClick={() => {

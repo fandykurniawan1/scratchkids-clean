@@ -5,12 +5,14 @@ interface GradeSelectorProps {
   value: GradeLevel;
   onChange: (grade: GradeLevel) => void;
   variant?: "banner" | "compact";
+  title?: string;
 }
 
 export const GradeSelector: React.FC<GradeSelectorProps> = ({
   value,
   onChange,
   variant = "banner",
+  title = "🎓 Pilihan Kelas Level 1",
 }) => {
   if (variant === "compact") {
     return (
@@ -55,7 +57,7 @@ export const GradeSelector: React.FC<GradeSelectorProps> = ({
     >
       <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5 px-1">
         <span className="text-[11px] font-black uppercase tracking-wider text-emerald-900 sm:text-xs">
-          🎓 Pilihan Kelas Level 1
+          {title}
         </span>
         <span className="text-[11px] font-bold text-slate-600">
           {getGradeMeta(value).description}

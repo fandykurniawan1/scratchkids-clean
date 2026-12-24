@@ -1,6 +1,7 @@
 export type GradeLevel = "1-2" | "3-4" | "5-6";
 
 export const GRADE_STORAGE_KEY = "nalarkode_selected_grade";
+export const Z2_GRADE_STORAGE_KEY = "nalarkode_z2_grade";
 
 export const GRADE_MISSION_IDS: Record<GradeLevel, string[]> = {
   "1-2": [
@@ -12,6 +13,8 @@ export const GRADE_MISSION_IDS: Record<GradeLevel, string[]> = {
     "l1-pola-berulang",
     "l1-pola-bintang-kilau",
     "l1-pola-blok",
+    "l1-puzzle-tepi",
+    "l1-susun-gambar",
     "l1-timbangan-buah",
   ],
   "3-4": [
@@ -24,6 +27,8 @@ export const GRADE_MISSION_IDS: Record<GradeLevel, string[]> = {
     "l1-pola-berulang",
     "l1-pola-bintang-kilau",
     "l1-pola-blok",
+    "l1-puzzle-tepi",
+    "l1-susun-gambar",
     "l1-timbangan-buah",
     "l1-jalan-angka",
   ],
@@ -36,6 +41,8 @@ export const GRADE_MISSION_IDS: Record<GradeLevel, string[]> = {
     "l1-pola-berulang",
     "l1-pola-bintang-kilau",
     "l1-pola-blok",
+    "l1-puzzle-tepi",
+    "l1-susun-gambar",
     "l1-timbangan-buah",
     "l1-jalan-angka",
   ],
@@ -50,6 +57,111 @@ export const GRADE_BOSS_ID: Record<GradeLevel, string> = {
 export function getGradeMissionKey(grade: GradeLevel, missionId: string): string {
   const prefix = grade === "1-2" ? "k12" : grade === "3-4" ? "k34" : "k56";
   return `${prefix}:${missionId}`;
+}
+
+export const GRADE_Z2_MISSION_IDS: Record<GradeLevel, string[]> = {
+  "1-2": [
+    "l2-parkir-mobil",
+    "l2-sandi-cupcake",
+    "l2-ukur-panjang",
+    "l2-pola-nanas",
+    "l2-pola-pir",
+    "l2-rantai-angka",
+    "l2-tebak-operator",
+    "l2-cari-mainan",
+    "l2-gambar-kode",
+    "l2-logika-suwit",
+    "l2-cari-tanpa-pasangan",
+    "l2-urutan-lapisan",
+    "l2-tampak-atas-menara",
+    "l2-urutkan-hasil",
+    "l2-hitung-dadu-mainan",
+    "l2-timbangan-angka",
+    "l2-aljabar-buah",
+    "l2-aljabar-kue",
+    "l2-aljabar-grid",
+    "l2-setara-nilai",
+    "l2-pola-segi-titik",
+    "l2-jalur-profesi",
+  ],
+  "3-4": [
+    "l2-parkir-mobil",
+    "l2-sandi-mobil-kata",
+    "l2-sandi-cupcake",
+    "l2-ukur-panjang",
+    "l2-pola-nanas",
+    "l2-pola-pir",
+    "l2-rantai-angka",
+    "l2-tebak-operator",
+    "l2-cari-mainan",
+    "l2-gambar-kode",
+    "l2-logika-suwit",
+    "l2-cari-tanpa-pasangan",
+    "l2-urutan-lapisan",
+    "l2-tampak-atas-menara",
+    "l2-urutkan-hasil",
+    "l2-hitung-dadu-mainan",
+    "l2-timbangan-angka",
+    "l2-aljabar-buah",
+    "l2-aljabar-kue",
+    "l2-aljabar-grid",
+    "l2-setara-nilai",
+    "l2-pola-segi-titik",
+    "l2-jalur-profesi",
+  ],
+  "5-6": [
+    "l2-sandi-mobil-kata",
+    "l2-ukur-panjang",
+    "l2-parkir-mobil",
+    "l2-pola-nanas",
+    "l2-pola-pir",
+    "l2-rantai-angka",
+    "l2-tebak-operator",
+    "l2-cari-mainan",
+    "l2-gambar-kode",
+    "l2-logika-suwit",
+    "l2-cari-tanpa-pasangan",
+    "l2-urutan-lapisan",
+    "l2-tampak-atas-menara",
+    "l2-urutkan-hasil",
+    "l2-hitung-dadu-mainan",
+    "l2-timbangan-angka",
+    "l2-aljabar-buah",
+    "l2-aljabar-kue",
+    "l2-aljabar-grid",
+    "l2-setara-nilai",
+    "l2-pola-segi-titik",
+    "l2-jalur-profesi",
+  ],
+};
+
+export function getZ2GradeMissionKey(grade: GradeLevel, missionId: string): string {
+  const prefix = grade === "1-2" ? "k12" : grade === "3-4" ? "k34" : "k56";
+  return `z2:${prefix}:${missionId}`;
+}
+
+export function loadSelectedZ2Grade(): GradeLevel {
+  try {
+    if (typeof window === "undefined" || !window.localStorage) {
+      return "3-4";
+    }
+    const raw = window.localStorage.getItem(Z2_GRADE_STORAGE_KEY);
+    if (raw === "1-2" || raw === "3-4" || raw === "5-6") {
+      return raw;
+    }
+    return "3-4";
+  } catch {
+    return "3-4";
+  }
+}
+
+export function saveSelectedZ2Grade(grade: GradeLevel): void {
+  try {
+    if (typeof window === "undefined" || !window.localStorage) return;
+    window.localStorage.setItem(Z2_GRADE_STORAGE_KEY, grade);
+  } catch {
+    // Abaikan error penyimpanan
+  }
 }
 
 export interface GradeOptionMeta {

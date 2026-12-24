@@ -6,14 +6,17 @@ import {
 } from "@/data/logicData";
 import { CupcakeSvg, type CupcakeLetter } from "@/components/CupcakeSvg";
 import { WordCipherMission } from "@/components/WordCipherMission";
+import type { GradeLevel } from "@/lib/gradeLevel";
 
 interface SandiCupcakeMissionProps {
+  gradeLevel?: GradeLevel;
   soundMuted: boolean;
   onWrongAttempt: () => void;
   onAllSolved: () => void;
 }
 
 export function SandiCupcakeMission({
+  gradeLevel = "3-4",
   soundMuted,
   onWrongAttempt,
   onAllSolved,
@@ -21,6 +24,7 @@ export function SandiCupcakeMission({
   return (
     <WordCipherMission
       gameId="sandi-cupcake"
+      gradeLevel={gradeLevel}
       tableTitle="Tabel Sandi Cupcake"
       entries={CUPCAKE_CIPHER_TABLE}
       words={CUPCAKE_WORD_CHALLENGES}

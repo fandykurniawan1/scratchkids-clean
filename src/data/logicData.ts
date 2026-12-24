@@ -278,6 +278,27 @@ export type QuestionType =
   | "repeat-pattern"
   | "star-sparkle-pattern"
   | "block-pattern"
+  | "edge-puzzle"
+  | "image-grid-sort"
+  | "measure-length"
+  | "pineapple-sequence"
+  | "pear-sequence"
+  | "number-chain"
+  | "guess-operator"
+  | "find-toy"
+  | "draw-code"
+  | "rps-logic"
+  | "find-unpaired"
+  | "layer-order"
+  | "tower-top-view"
+  | "sort-results"
+  | "dice-toys"
+  | "number-scale"
+  | "fruit-algebra"
+  | "cake-algebra"
+  | "grid-algebra"
+  | "set-equality"
+  | "polygon-dot-pattern"
   | "direction-algo"
   | "weather-cipher";
 
@@ -1791,6 +1812,32 @@ export const QUESTIONS: LogicQuestion[] = [
       "Hebat! Mengidentifikasi pola bentuk blok berulang melatih logika perulangan (loop) dan prediksi urutan data!",
   },
   {
+    id: "l1-puzzle-tepi",
+    level: 1,
+    type: "edge-puzzle",
+    categoryTag: "Puzzle Tepi",
+    prompt: "Cocokkan keempat sisi potongan puzzle (atas, kanan, bawah, kiri) pada kotak [?]!",
+    contextBox:
+      "Pastikan setiap setengah bentuk di sisi potongan puzzle menyatu sempurna dengan sisi tetangganya.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Keren! Mencocokkan keempat sisi sekaligus adalah latihan logika spasial dan syarat majemuk (DAN) di Python!",
+  },
+  {
+    id: "l1-susun-gambar",
+    level: 1,
+    type: "image-grid-sort",
+    categoryTag: "Susun Gambar",
+    prompt: "Susun potongan gambar berlabel huruf (A, B, C, ...) agar kembali menjadi gambar utuh!",
+    contextBox:
+      "Amati posisi langit/awan di atas, benda di tengah, dan dasar di bawah untuk menyusun matriks huruf yang tepat.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Hebat! Menyusun potongan gambar ke posisi baris dan kolom yang tepat adalah konsep matriks 2D (array bersarang) di Python!",
+  },
+  {
     id: "l1-algoritma-arah",
     level: 1,
     type: "direction-algo",
@@ -1832,124 +1879,6 @@ export const QUESTIONS: LogicQuestion[] = [
   },
   // ================= LEVEL 2 =================
   {
-    id: "l2-q1",
-    level: 2,
-    type: "mystery-choice",
-    categoryTag: "Tebak Benda (DAN)",
-    storyRule:
-      "Hasil pengurangan Handuk − Gayung. Syarat: kodenya lebih besar dari 4 DAN warnanya BUKAN hijau.",
-    prompt: "Benda apakah aku?",
-    contextBox: "Hitung dulu Handuk − Gayung menggunakan tabel kode, lalu cek warnanya.",
-    choices: [
-      { id: "item-3", label: "Gayung", codeItemIds: [3] },
-      { id: "item-5", label: "Selang", codeItemIds: [5] },
-      { id: "item-6", label: "Bola", codeItemIds: [6] },
-      { id: "item-8", label: "Handuk", codeItemIds: [8] },
-    ],
-    correctChoiceId: "item-5",
-    explanation:
-      "Handuk (8) − Gayung (3) = 5. Benda bernomor 5 adalah Selang merah (lebih dari 4 dan bukan hijau).",
-    explanationSteps: [
-      "Langkah 1: Handuk (8) − Gayung (3) = 5.",
-      "Langkah 2: Kode 5 adalah Selang merah (lebih dari 4 dan bukan hijau).",
-      "Kesimpulan: Jawabannya adalah Selang.",
-    ],
-  },
-  {
-    id: "l2-q2",
-    level: 2,
-    type: "mystery-choice",
-    categoryTag: "Aturan ATAU + DAN",
-    storyRule:
-      "Pilih hasil dari Payung + Ember ATAU Bebek − Payung, DAN angkanya harus genap.",
-    prompt: "Benda manakah yang tepat?",
-    contextBox:
-      "Hitung kedua penjumlahan dan pengurangan tersebut, lalu pilih angka yang genap.",
-    choices: [
-      { id: "item-3", label: "Gayung", codeItemIds: [3] },
-      { id: "item-4", label: "Jas Hujan", codeItemIds: [4] },
-      { id: "item-8", label: "Handuk", codeItemIds: [8] },
-      { id: "item-9", label: "Bebek", codeItemIds: [9] },
-    ],
-    correctChoiceId: "item-8",
-    explanation:
-      "Payung (1) + Ember (2) = 3 (ganjil), sedangkan Bebek (9) − Payung (1) = 8 (genap). Jadi jawabannya Handuk.",
-    explanationSteps: [
-      "Langkah 1: Payung (1) + Ember (2) = 3 (ganjil).",
-      "Langkah 2: Bebek (9) − Payung (1) = 8 (genap).",
-      "Kesimpulan: Karena harus genap, jawabannya adalah Handuk.",
-    ],
-  },
-  {
-    id: "l2-q3",
-    level: 2,
-    type: "true-false",
-    categoryTag: "Uji Janji (Jika–Maka)",
-    storyRule: "JIKA angka benda lebih dari 6, MAKA benda itu adalah Shower atau Handuk.",
-    prompt: "Apakah aturan ini ditepati oleh Bebek?",
-    contextBox:
-      "Cek angka Bebek di tabel kode. Apakah lebih dari 6, dan apakah Bebek termasuk Shower atau Handuk?",
-    choices: [
-      { id: "true", label: "Benar (Ditepati)", sublabel: "Sesuai aturan" },
-      { id: "false", label: "Salah (Dilanggar)", sublabel: "Tidak sesuai aturan" },
-    ],
-    correctChoiceId: "false",
-    explanation:
-      "Bebek bernilai 9 (> 6), sehingga syarat JIKA terpenuhi. Namun Bebek bukan Shower atau Handuk, jadi aturan dilanggar.",
-    explanationSteps: [
-      "Langkah 1: Bebek bernilai 9 (lebih dari 6), jadi syarat JIKA terpenuhi.",
-      "Langkah 2: Bebek bukan Shower maupun Handuk, jadi syarat MAKA gagal.",
-      "Kesimpulan: Aturan dilanggar (Salah).",
-    ],
-  },
-  {
-    id: "l2-q4",
-    level: 2,
-    type: "true-false",
-    categoryTag: "Uji Janji (Jika–Maka)",
-    storyRule:
-      "JIKA langit hujan, MAKA Raka memakai Payung atau Jas Hujan. Fakta: Hari ini cerah dan Raka bermain Bola.",
-    prompt: "Apakah Raka menepati aturan?",
-    contextBox:
-      "Periksa apakah hari ini hujan. Jika syarat JIKA tidak terjadi, apakah aturan dilanggar?",
-    choices: [
-      { id: "true", label: "Benar (Ditepati)", sublabel: "Aturan tidak dilanggar" },
-      { id: "false", label: "Salah (Dilanggar)", sublabel: "Aturan dilanggar" },
-    ],
-    correctChoiceId: "true",
-    explanation:
-      "Karena hari ini cerah (tidak hujan), syarat JIKA tidak terjadi sehingga aturan tidak dilanggar.",
-    explanationSteps: [
-      "Langkah 1: Hari ini cerah (tidak hujan), jadi syarat JIKA tidak terjadi.",
-      "Langkah 2: Raka tidak melanggar janji karena aturan hanya berlaku saat hujan.",
-      "Kesimpulan: Aturan tetap aman ditepati (Benar).",
-    ],
-  },
-  {
-    id: "l2-q5",
-    level: 2,
-    type: "mystery-choice",
-    categoryTag: "Tebak Benda (DAN)",
-    storyRule: "Angkaku adalah hasil Bola + Payung, bernilai ganjil, DAN lebih kecil dari Handuk.",
-    prompt: "Benda apakah aku?",
-    contextBox:
-      "Jumlahkan Bola dan Payung di tabel kode, lalu cek apakah hasilnya ganjil dan lebih kecil dari Handuk.",
-    choices: [
-      { id: "item-5", label: "Selang", codeItemIds: [5] },
-      { id: "item-6", label: "Bola", codeItemIds: [6] },
-      { id: "item-7", label: "Shower", codeItemIds: [7] },
-      { id: "item-8", label: "Handuk", codeItemIds: [8] },
-    ],
-    correctChoiceId: "item-7",
-    explanation:
-      "Bola (6) + Payung (1) = 7. Angka 7 adalah bilangan ganjil dan lebih kecil dari Handuk (8).",
-    explanationSteps: [
-      "Langkah 1: Bola (6) + Payung (1) = 7.",
-      "Langkah 2: Angka 7 adalah bilangan ganjil dan lebih kecil dari Handuk (8).",
-      "Kesimpulan: Jawabannya adalah Shower.",
-    ],
-  },
-  {
     id: "l2-parkir-mobil",
     level: 2,
     type: "car-parking",
@@ -1989,6 +1918,253 @@ export const QUESTIONS: LogicQuestion[] = [
       "Keren! Sandi cupcake ini mengenalkan konsep pemetaan simbol ke huruf seperti penggunaan dictionary di Python!",
   },
   {
+    id: "l2-ukur-panjang",
+    level: 2,
+    type: "measure-length",
+    categoryTag: "Ukur Panjang",
+    prompt: "Hitung panjang benda di atas penggaris menggunakan selisih angka akhir dan angka awal!",
+    contextBox:
+      "Perhatikan angka awal dan angka akhir tempat benda berada di atas penggaris 0–10 cm.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Hebat! Menghitung selisih `akhir - awal` sama seperti menghitung panjang irisan (slicing) dan fungsi `len()` di Python!",
+  },
+  {
+    id: "l2-pola-nanas",
+    level: 2,
+    type: "pineapple-sequence",
+    categoryTag: "Pola Bilangan Nanas",
+    prompt: "Temukan pola bilangan pada deretan 5 nanas, lalu lengkapi angka di nanas [?]!",
+    contextBox:
+      "Hitung selisih atau kelipatan antar angka yang bersebelahan untuk menemukan angka yang hilang.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Hebat! Pola bilangan berjarak tetap seperti ini sama seperti fungsi range(awal, akhir, langkah) di Python!",
+  },
+  {
+    id: "l2-pola-pir",
+    level: 2,
+    type: "pear-sequence",
+    categoryTag: "Pola Bilangan Pir",
+    prompt: "Temukan pola bilangan menurun pada deretan 5 pir, lalu lengkapi angka di pir [?]!",
+    contextBox:
+      "Hitung pengurangan atau pembagian antar angka yang bersebelahan untuk menemukan angka yang hilang.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Keren! Deret bilangan menurun seperti ini bisa dibuat di Python menggunakan langkah negatif: range(awal, akhir, -langkah)!",
+  },
+  {
+    id: "l2-rantai-angka",
+    level: 2,
+    type: "number-chain",
+    categoryTag: "Rantai Angka",
+    prompt: "Hitung nilai akhir pada rantai angka dengan mengikuti setiap operasi panah dari kiri!",
+    contextBox:
+      "Mulai dari lingkaran paling kiri, lalu perbarui angkanya langkah demi langkah sampai tanda [?].",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Hebat! Memperbarui angka secara berurutan seperti ini adalah cara kerja variabel di Python: x = x + 2, x = x - 3!",
+  },
+  {
+    id: "l2-tebak-operator",
+    level: 2,
+    type: "guess-operator",
+    categoryTag: "Tebak Operator",
+    prompt: "Pilih pasangan operator (+, -, ×) yang tepat agar persamaan menghasilkan angka target!",
+    contextBox:
+      "Uji setiap pasangan operator dari kiri ke kanan untuk melihat apakah hasilnya sama dengan angka di sebelah kanan tanda =.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Keren! Menemukan operator yang membuat persamaan bernilai True melatih logika evaluasi ekspresi seperti eval() di Python!",
+  },
+  {
+    id: "l2-cari-mainan",
+    level: 2,
+    type: "find-toy",
+    categoryTag: "Cari Mainan",
+    prompt: "Ikuti blok arah koding dari posisi karakter untuk menemukan mainan tujuan!",
+    contextBox:
+      "Baca setiap blok arah dan jumlah langkahnya secara berurutan, lalu pilih mainan tempat karakter berhenti!",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Hebat! Mengikuti urutan blok arah berbobot seperti ini sama dengan mengeksekusi fungsi pergerakan berurutan di Python!",
+  },
+  {
+    id: "l2-gambar-kode",
+    level: 2,
+    type: "draw-code",
+    categoryTag: "Gambar Kode",
+    prompt: "Terjemahkan blok arah koding menjadi gambar jalur garis yang tepat!",
+    contextBox:
+      "Mulai dari tanda titik & garis merah | sebagai awal pena, lalu ikuti setiap arah dan panjang langkah secara berurutan!",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Keren! Mengubah perintah arah menjadi gambar garis adalah dasar Turtle Graphics di Python!",
+  },
+  {
+    id: "l2-logika-suwit",
+    level: 2,
+    type: "rps-logic",
+    categoryTag: "Logika Suwit",
+    prompt: "Tentukan simbol Batu, Gunting, atau Kertas yang tepat sesuai aturan kondisi!",
+    contextBox:
+      "Ingat aturan suwit: Batu > Gunting, Gunting > Kertas, Kertas > Batu. Baca apakah targetnya MENANG, KALAH, atau SERI!",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Hebat! Menentukan pilihan berdasarkan kondisi lawan adalah cara kerja percabangan if / elif / else di Python!",
+  },
+  {
+    id: "l2-cari-tanpa-pasangan",
+    level: 2,
+    type: "find-unpaired",
+    categoryTag: "Cari Tanpa Pasangan",
+    prompt: "Temukan 1 lingkaran pola titik yang tidak memiliki pasangan!",
+    contextBox:
+      "Pasangkan dua lingkaran yang persis sama satu per satu, lalu pilih pola tunggal yang tersisa!",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Keren! Mencari elemen tunggal yang jumlahnya 1 adalah cara kerja count(x) == 1 atau operator XOR di Python!",
+  },
+  {
+    id: "l2-urutan-lapisan",
+    level: 2,
+    type: "layer-order",
+    categoryTag: "Urutan Lapisan",
+    prompt: "Tentukan gambar tumpukan bentuk yang sesuai dengan urutan lapisan dari atas ke bawah!",
+    contextBox:
+      "Objek paling kiri berada di lapisan paling atas (depan), sedangkan objek paling kanan berada di lapisan paling bawah (belakang).",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Hebat! Menentukan urutan lapisan depan ke belakang sama seperti mengatur z-index atau urutan gambar di layar!",
+  },
+  {
+    id: "l2-tampak-atas-menara",
+    level: 2,
+    type: "tower-top-view",
+    categoryTag: "Tampak Atas Menara",
+    prompt: "Bayangkan menara cincin dilihat tepat dari atas, lalu pilih lingkaran konsentris yang sesuai!",
+    contextBox:
+      "Cincin paling atas menjadi lingkaran paling dalam, sedangkan cincin paling bawah menjadi lingkaran paling luar.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Keren! Mengubah menara 3D menjadi lingkaran konsentris 2D melatih kemampuan proyeksi spasial dan urutan lapisan!",
+  },
+  {
+    id: "l2-urutkan-hasil",
+    level: 2,
+    type: "sort-results",
+    categoryTag: "Urutkan Hasil",
+    prompt: "Hitung hasil ketiga ekspresi lalu pilih ekspresi yang tepat untuk mengisi kotak ?",
+    contextBox:
+      "Perhatikan tanda < (terkecil ke terbesar) atau > (terbesar ke terkecil), lalu bandingkan hasil ketiganya!",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Hebat! Membandingkan dan mengurutkan hasil perhitungan sama seperti menggunakan fungsi sorted() di Python!",
+  },
+  {
+    id: "l2-hitung-dadu-mainan",
+    level: 2,
+    type: "dice-toys",
+    categoryTag: "Hitung Dadu & Mainan",
+    prompt: "Cari jumlah mainan yang hilang pada kotak ? agar total penjumlahannya tepat!",
+    contextBox:
+      "Hitung jumlah mainan dan titik dadu yang sudah ada, lalu kurangkan dari angka total di sebelah kanan tanda =.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Keren! Mencari nilai yang hilang dari persamaan penjumlahan sama seperti menyelesaikan variabel x = total - a - b di Python!",
+  },
+  {
+    id: "l2-timbangan-angka",
+    level: 2,
+    type: "number-scale",
+    categoryTag: "Timbangan Angka",
+    prompt: "Cari angka yang tepat untuk mengganti tanda ? agar kedua sisi timbangan seimbang!",
+    contextBox:
+      "Hitung nilai sisi timbangan yang sudah lengkap, lalu samakan sisi yang memiliki tanda ? agar kiri == kanan.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Hebat! Menyamakan nilai kedua sisi timbangan adalah dasar persamaan aljabar dan operator == di Python!",
+  },
+  {
+    id: "l2-aljabar-buah",
+    level: 2,
+    type: "fruit-algebra",
+    categoryTag: "Aljabar Buah",
+    prompt: "Temukan nilai setiap buah dari persamaan di atas, lalu hitung nilai tanda ?!",
+    contextBox:
+      "Cari nilai 1 buah dari baris pertama dan kedua, lalu substitusikan nilainya ke persamaan terakhir.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Keren! Mengganti gambar buah dengan nilainya sama seperti membuat variabel apel = 10 dan jeruk = 5 di Python!",
+  },
+  {
+    id: "l2-aljabar-kue",
+    level: 2,
+    type: "cake-algebra",
+    categoryTag: "Aljabar Kue",
+    prompt: "Temukan nilai ketiga jenis kue dari persamaan di atas, lalu hitung nilai tanda ?!",
+    contextBox:
+      "Cari nilai 1 kue dari setiap baris, lalu substitusikan ketiga nilainya ke persamaan terakhir.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Hebat! Menyelesaikan 3 variabel kue sekaligus adalah dasar substitusi variabel di Python!",
+  },
+  {
+    id: "l2-aljabar-grid",
+    level: 2,
+    type: "grid-algebra",
+    categoryTag: "Aljabar Grid",
+    prompt: "Gunakan jumlah setiap baris dan kolom untuk menemukan nilai bentuk yang ditanyakan!",
+    contextBox:
+      "Mulai dari baris atau kolom yang memiliki bentuk kembar, lalu hitung nilai bentuk lainnya satu per satu!",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Keren! Menyelesaikan sistem persamaan pada grid baris dan kolom melatih pemecahan masalah terstruktur seperti matriks di Python!",
+  },
+  {
+    id: "l2-setara-nilai",
+    level: 2,
+    type: "set-equality",
+    categoryTag: "Setara Nilai",
+    prompt: "Pilih himpunan bentuk yang jumlah nilainya sama dengan kotak di atas!",
+    contextBox:
+      "Hitung jumlah nilai bentuk di Kotak 1 dan Kotak 2 menggunakan kamus di atas, lalu cari pilihan yang jumlahnya sama!",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Hebat! Membandingkan jumlah dua himpunan nilai sama seperti memeriksa sum(kotak_1) == sum(kotak_2) di Python!",
+  },
+  {
+    id: "l2-pola-segi-titik",
+    level: 2,
+    type: "polygon-dot-pattern",
+    categoryTag: "Pola Segi & Titik",
+    prompt: "Amati jumlah sisi bangun dan titik di dalamnya, lalu pilih bangun yang tepat untuk mengisi tanda ?!",
+    contextBox:
+      "Perhatikan dua aturan sekaligus: perubahan jumlah sisi poligon dan pola titik di dalamnya!",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Keren! Mengenali beberapa aturan pola sekaligus melatih logika perulangan (loop) dan kondisi di Python!",
+  },
+  {
     id: "l2-jalur-profesi",
     level: 2,
     type: "profession-path",
@@ -2001,31 +2177,8 @@ export const QUESTIONS: LogicQuestion[] = [
     explanation:
       "Hebat! Menggambar garis yang berulang seperti kotak atau zig-zag sama seperti menulis Loop (for i in range(6):) di Python!",
   },
-  {
-    id: "l2-q6",
-    level: 2,
-    type: "mystery-choice",
-    categoryTag: "Aturan DAN + Negasi",
-    storyRule: "Angkaku kurang dari 5, bernilai genap, DAN BUKAN Ember.",
-    prompt: "Benda apakah aku?",
-    contextBox: "Cari angka 1 sampai 4 yang genap, lalu singkirkan Ember.",
-    choices: [
-      { id: "item-1", label: "Payung", codeItemIds: [1] },
-      { id: "item-2", label: "Ember", codeItemIds: [2] },
-      { id: "item-3", label: "Gayung", codeItemIds: [3] },
-      { id: "item-4", label: "Jas Hujan", codeItemIds: [4] },
-    ],
-    correctChoiceId: "item-4",
-    explanation:
-      "Angka kurang dari 5 yang genap adalah 2 (Ember) dan 4 (Jas Hujan). Karena BUKAN Ember, jawabannya Jas Hujan.",
-    explanationSteps: [
-      "Langkah 1: Angka kurang dari 5 yang genap adalah 2 dan 4.",
-      "Langkah 2: Angka 2 adalah Ember, padahal syaratnya BUKAN Ember.",
-      "Kesimpulan: Jawabannya adalah Jas Hujan.",
-    ],
-  },
 
-  // ================= LEVEL 3 (Usia 13-15 th) =================
+  // ================= LEVEL 3 =================
   {
     id: "l3-q1",
     level: 3,

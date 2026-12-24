@@ -12,6 +12,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { loadGameBestScores, saveGameBestScore, type GameId } from "@/lib/gameScores";
+import { shuffleDeterministic, type GradeLevel } from "@/lib/gradeLevel";
 import { RewardStar3D } from "@/components/three/RewardStar3D";
 import { playLockedSound, playNodeClickSound } from "@/lib/soundEffects";
 
@@ -44,6 +45,7 @@ interface WordCipherMissionProps {
   reflectionBanner: ReactNode;
   renderSymbol: (letter: string, className?: string) => ReactNode;
   showSecretSentenceBanner?: boolean;
+  gradeLevel?: GradeLevel;
   soundMuted: boolean;
   onWrongAttempt: () => void;
   onAllSolved: () => void;
@@ -65,15 +67,25 @@ export function WordCipherMission({
   reflectionBanner,
   renderSymbol,
   showSecretSentenceBanner = false,
+  gradeLevel = "3-4",
   soundMuted,
   onWrongAttempt,
   onAllSolved,
 }: WordCipherMissionProps) {
+  const activeWords = gradeLevel === "1-2" ? words.slice(0, 4) : words;
+  const activeBonusQuestions = (
+    gradeLevel === "1-2" ? bonusQuestions.slice(0, 2) : bonusQuestions
+  ).map((bq, qIdx) =>
+    gradeLevel === "5-6"
+      ? { ...bq, options: shuffleDeterministic(bq.options, qIdx + 149) }
+      : bq,
+  );
+
   const [stage, setStage] = useState<"words" | "bonus">("words");
   const [wordIdx, setWordIdx] = useState(0);
   const [solvedWordIds, setSolvedWordIds] = useState<string[]>([]);
   const [slots, setSlots] = useState<(string | null)[]>(() =>
-    Array.from({ length: words[0]?.letters.length ?? 4 }, () => null),
+    Array.from({ length: activeWords[0]?.letters.length ?? 4 }, () => null),
   );
   const [activeSlotIdx, setActiveSlotIdx] = useState(0);
   const [wrongSlotIndices, setWrongSlotIndices] = useState<number[]>([]);
@@ -91,21 +103,21 @@ export function WordCipherMission({
   const [selectedBonusId, setSelectedBonusId] = useState<string | null>(null);
   const [bonusStatus, setBonusStatus] = useState<"idle" | "correct" | "wrong">("idle");
 
-  const challenge = words[wordIdx] ?? words[0];
+  const challenge = activeWords[wordIdx] ?? activeWords[0];
   const wordLen = challenge.letters.length;
   const allSlotsFilled = slots.length === wordLen && slots.every((s) => s !== null);
-  const isLastWord = wordIdx === words.length - 1;
+  const isLastWord = wordIdx === activeWords.length - 1;
 
   const initSlotsForIndex = useCallback(
     (idx: number) => {
-      const len = words[idx]?.letters.length ?? 4;
+      const len = activeWords[idx]?.letters.length ?? 4;
       setSlots(Array.from({ length: len }, () => null));
       setActiveSlotIdx(0);
       setWrongSlotIndices([]);
       setWordStatus("playing");
       setWordHint(null);
     },
-    [words],
+    [activeWords],
   );
 
   const handlePlaceLetter = useCallback(
@@ -265,8 +277,8 @@ export function WordCipherMission({
   };
 
   // Stage 2 handlers
-  const bonusQ = bonusQuestions[bonusIdx];
-  const isLastBonus = bonusIdx === bonusQuestions.length - 1;
+  const bonusQ = activeBonusQuestions[bonusIdx];
+  const isLastBonus = bonusIdx === activeBonusQuestions.length - 1;
 
   const handleCheckBonus = () => {
     if (!selectedBonusId || bonusStatus === "correct" || !bonusQ) return;
@@ -300,7 +312,7 @@ export function WordCipherMission({
     }
   };
 
-  const allWordsSolved = solvedWordIds.length === words.length;
+  const allWordsSolved = solvedWordIds.length === activeWords.length;
 
   return (
     <div className="space-y-4">
@@ -316,8 +328,8 @@ export function WordCipherMission({
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
         <span className="rounded-full bg-indigo-50 px-3 py-1 text-indigo-700 ring-1 ring-indigo-200">
           {stage === "words"
-            ? `Kata ${wordIdx + 1} / ${words.length}`
-            : `Bonus Logika ${bonusIdx + 1} / ${bonusQuestions.length}`}
+            ? `Kata ${wordIdx + 1} / ${activeWords.length}`
+            : `Bonus Logika ${bonusIdx + 1} / ${activeBonusQuestions.length}`}
         </span>
 
         <div className="flex items-center gap-1.5">
@@ -376,7 +388,7 @@ export function WordCipherMission({
             Kalimat Rahasia
           </p>
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            {words.map((w) => {
+            {activeWords.map((w) => {
               const unlocked = solvedWordIds.includes(w.id);
               return (
                 <span
@@ -394,7 +406,7 @@ export function WordCipherMission({
           </div>
           {allWordsSolved && (
             <p className="mt-2 text-xs font-extrabold text-emerald-700 sm:text-sm">
-              ✨ Kalimat lengkap: &quot;{words.map((w) => w.word).join(" ")}&quot;
+              ✨ Kalimat lengkap: &quot;{activeWords.map((w) => w.word).join(" ")}&quot;
             </p>
           )}
         </div>
@@ -535,7 +547,7 @@ export function WordCipherMission({
             <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-slate-600">
-                  Soal Bonus {bonusIdx + 1} / {bonusQuestions.length}
+                  Soal Bonus {bonusIdx + 1} / {activeBonusQuestions.length}
                 </span>
                 <span
                   className={`rounded-full px-3 py-1 text-[11px] font-extrabold ${

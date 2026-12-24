@@ -7,14 +7,17 @@ import {
 } from "@/data/logicData";
 import { CipherCarSvg } from "@/components/CipherCarSvg";
 import { WordCipherMission } from "@/components/WordCipherMission";
+import type { GradeLevel } from "@/lib/gradeLevel";
 
 interface SandiMobilKataMissionProps {
+  gradeLevel?: GradeLevel;
   soundMuted: boolean;
   onWrongAttempt: () => void;
   onAllSolved: () => void;
 }
 
 export function SandiMobilKataMission({
+  gradeLevel = "3-4",
   soundMuted,
   onWrongAttempt,
   onAllSolved,
@@ -22,6 +25,7 @@ export function SandiMobilKataMission({
   return (
     <WordCipherMission
       gameId="sandi-mobil-kata"
+      gradeLevel={gradeLevel}
       tableTitle="Tabel Sandi Mobil"
       entries={CIPHER_CAR_TABLE}
       words={CIPHER_WORD_CHALLENGES}
