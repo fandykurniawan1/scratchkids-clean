@@ -82,7 +82,7 @@ export function LandingPage({ onStartPlay }: LandingPageProps) {
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
-            <div className="space-y-5 lg:col-span-6">
+            <div className="w-full min-w-0 space-y-5 lg:col-span-6">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3.5 py-1.5 text-xs font-bold text-indigo-700 ring-1 ring-indigo-200">
                 <Sparkles className="size-3.5 shrink-0" />
                 Kelas 1–6 (Dasar s.d. Tantangan) • Tabel Kode 1–9
@@ -120,14 +120,14 @@ export function LandingPage({ onStartPlay }: LandingPageProps) {
             </div>
 
           {/* MINI SIMULATOR SAKLAR LOGIKA <-> PYTHON */}
-          <div className="lg:col-span-6">
-            <div className="rounded-3xl border border-slate-200 bg-slate-50/90 p-5 shadow-inner sm:p-6">
-              <div className="mb-4 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex size-8 items-center justify-center rounded-xl bg-amber-100 text-amber-600">
+          <div className="w-full min-w-0 lg:col-span-6">
+            <div className="w-full max-w-full overflow-hidden rounded-3xl border border-slate-200 bg-slate-50/90 p-4 shadow-inner sm:p-6">
+              <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600">
                     <Zap className="size-4" />
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <h2 className="text-base font-bold text-slate-900">Saklar Logika ↔ Python</h2>
                     <p className="text-xs text-slate-500">
                       Coba ubah saklar &amp; aturan untuk melihat efeknya
@@ -135,7 +135,7 @@ export function LandingPage({ onStartPlay }: LandingPageProps) {
                   </div>
                 </div>
                 <span
-                  className={`rounded-full px-3 py-1 text-xs font-extrabold transition ${
+                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-extrabold transition ${
                     isLampOn
                       ? "bg-emerald-100 text-emerald-700 ring-1 ring-emerald-300"
                       : "bg-slate-200 text-slate-600"
@@ -146,11 +146,11 @@ export function LandingPage({ onStartPlay }: LandingPageProps) {
               </div>
 
               {/* Controls: Saklar A, Operator, Saklar B + Lampu */}
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid w-full min-w-0 grid-cols-1 gap-3 sm:grid-cols-3">
                 <button
                   type="button"
                   onClick={() => setSwitchA((v) => !v)}
-                  className={`flex cursor-pointer flex-col items-center justify-between rounded-2xl border-2 p-3.5 text-center transition ${
+                  className={`flex w-full min-w-0 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 p-4 text-center transition ${
                     switchA
                       ? "border-emerald-400 bg-emerald-50 text-emerald-900"
                       : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
@@ -172,7 +172,7 @@ export function LandingPage({ onStartPlay }: LandingPageProps) {
                 <button
                   type="button"
                   onClick={() => setSwitchB((v) => !v)}
-                  className={`flex cursor-pointer flex-col items-center justify-between rounded-2xl border-2 p-3.5 text-center transition ${
+                  className={`flex w-full min-w-0 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 p-4 text-center transition ${
                     switchB
                       ? "border-emerald-400 bg-emerald-50 text-emerald-900"
                       : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
@@ -193,7 +193,7 @@ export function LandingPage({ onStartPlay }: LandingPageProps) {
 
                 {/* Lamp Visual 3D */}
                 <div
-                  className={`flex flex-col items-center justify-center rounded-2xl border-2 p-2.5 transition-all duration-300 ${
+                  className={`flex w-full min-w-0 flex-col items-center justify-center rounded-2xl border-2 p-4 text-center transition-all duration-300 ${
                     isLampOn
                       ? "border-amber-300 bg-amber-50/90 shadow-md shadow-amber-200/60"
                       : "border-slate-200 bg-white"
@@ -207,7 +207,7 @@ export function LandingPage({ onStartPlay }: LandingPageProps) {
               </div>
 
               {/* Operator Pills */}
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="mt-4 flex flex-wrap items-center gap-2">
                 {(
                   [
                     { id: "DAN", label: "DAN (and)" },
@@ -219,7 +219,7 @@ export function LandingPage({ onStartPlay }: LandingPageProps) {
                     key={op.id}
                     type="button"
                     onClick={() => setOperator(op.id)}
-                    className={`cursor-pointer rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                    className={`min-w-fit flex-1 cursor-pointer rounded-xl px-3.5 py-2 text-center text-xs font-bold transition ${
                       operator === op.id
                         ? "bg-indigo-600 text-white shadow-sm"
                         : "border border-slate-200 bg-white text-slate-700 hover:border-indigo-300"
@@ -233,14 +233,14 @@ export function LandingPage({ onStartPlay }: LandingPageProps) {
               <p className="mt-3 text-xs font-medium text-slate-600">{operatorMeaning}</p>
 
               {/* Real-time Python Block */}
-              <div className="mt-3 overflow-hidden rounded-2xl bg-slate-900 p-4 text-xs text-slate-100 shadow-sm">
-                <div className="mb-2 flex items-center justify-between border-b border-slate-800 pb-2 text-[11px] text-slate-400">
+              <div className="mt-3 w-full max-w-full overflow-hidden rounded-2xl bg-slate-900 p-4 text-xs text-slate-100 shadow-sm">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2 text-[11px] text-slate-400">
                   <span className="font-mono font-semibold text-indigo-300">
                     simulasi_saklar.py
                   </span>
                   <span>Output real-time</span>
                 </div>
-                <pre className="overflow-x-auto leading-relaxed">
+                <pre className="w-full max-w-full overflow-x-auto leading-relaxed">
                   <code>
                     <span className="text-sky-300">saklar_a</span> ={" "}
                     <span className={switchA ? "text-emerald-400" : "text-amber-400"}>
