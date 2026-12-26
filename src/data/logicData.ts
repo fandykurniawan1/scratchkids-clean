@@ -299,6 +299,23 @@ export type QuestionType =
   | "grid-algebra"
   | "set-equality"
   | "polygon-dot-pattern"
+  | "fruit-balance-z2"
+  | "rotate-object"
+  | "garden-algebra"
+  | "number-table-pattern"
+  | "arrow-matrix"
+  | "shape-seesaw"
+  | "arrow-trail"
+  | "grid-motion"
+  | "ferris-wheel"
+  | "radar-grid-python"
+  | "count-logic-python"
+  | "dict-cipher-python"
+  | "for-loop-python"
+  | "operator-chain-python"
+  | "algebra-balance-python"
+  | "trail-grid-python"
+  | "crossword-and-python"
   | "direction-algo"
   | "weather-cipher";
 
@@ -2165,6 +2182,123 @@ export const QUESTIONS: LogicQuestion[] = [
       "Keren! Mengenali beberapa aturan pola sekaligus melatih logika perulangan (loop) dan kondisi di Python!",
   },
   {
+    id: "l2-timbangan-buah",
+    level: 2,
+    type: "fruit-balance-z2",
+    categoryTag: "Timbangan Buah",
+    prompt: "Gunakan timbangan petunjuk di atas untuk menyeimbangkan timbangan pertanyaan!",
+    contextBox:
+      "Tukar setiap buah dengan nilainya dalam satuan jeruk, lalu pilih kombinasi buah yang beratnya sama!",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Hebat! Menukar buah dengan nilainya sama seperti substitusi variabel (x = 2, y = 3) di Python!",
+  },
+  {
+    id: "l2-putar-benda",
+    level: 2,
+    type: "rotate-object",
+    categoryTag: "Putar Benda",
+    prompt: "Ikuti panah arah putar di atas, lalu pilih gambar hasil putaran yang paling tepat!",
+    contextBox:
+      "Perhatikan arah panah merah (searah atau berlawanan jarum jam) dan hati-hati terhadap jebakan gambar cermin!",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Keren! Memutar objek tanpa mencerminkannya melatih logika transformasi spasial seperti rotasi gambar di Python!",
+  },
+  {
+    id: "l2-aljabar-taman",
+    level: 2,
+    type: "garden-algebra",
+    categoryTag: "Aljabar Taman",
+    prompt: "Temukan nilai setiap ikon taman dari atas ke bawah, lalu hitung nilai tanda ?!",
+    contextBox:
+      "Mulai dari persamaan yang hanya punya 1 jenis ikon, lalu substitusikan nilainya ke baris berikutnya!",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Hebat! Menyelesaikan persamaan berantai dari atas ke bawah melatih logika substitusi variabel di Python!",
+  },
+  {
+    id: "l2-tabel-pola-angka",
+    level: 2,
+    type: "number-table-pattern",
+    categoryTag: "Tabel Pola Angka",
+    prompt: "Amati pola bilangan pada tabel 2×5 di atas, lalu temukan angka untuk mengisi tanda ?!",
+    contextBox:
+      "Hitung selisih antar angka yang berurutan dari kiri ke kanan, lalu lanjutkan ke baris kedua!",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Keren! Membaca pola bilangan pada tabel 2×5 melatih penggunaan range() dan list di Python!",
+  },
+  {
+    id: "l2-matriks-panah",
+    level: 2,
+    type: "arrow-matrix",
+    categoryTag: "Matriks Panah",
+    prompt: "Amati pola rotasi panah di dalam matriks 3×3, lalu pilih panah yang tepat untuk mengisi tanda ?!",
+    contextBox:
+      "Perhatikan perubahan sudut antar kolom dan antar baris (45° atau 90°), lalu pilih arah panah yang sesuai!",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Hebat! Mengenali rotasi sudut di dalam matriks 3×3 melatih logika spasial dan array 2D di Python!",
+  },
+  {
+    id: "l2-timbangan-bentuk",
+    level: 2,
+    type: "shape-seesaw",
+    categoryTag: "Timbangan Bentuk",
+    prompt: "Gunakan dua timbangan petunjuk di atas untuk mencari nilai bentuk pada tanda ?!",
+    contextBox:
+      "Mulai dari timbangan yang berisi bentuk kembar (bagi rata), lalu kurangkan pada timbangan berikutnya!",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Keren! Menyelesaikan nilai bentuk dari dua timbangan seimbang adalah dasar aljabar dan substitusi variabel di Python!",
+  },
+  {
+    id: "l2-jejak-panah",
+    level: 2,
+    type: "arrow-trail",
+    categoryTag: "Jejak Panah",
+    prompt: "Ikuti jejak langkah panah mulai dari karakter berlari (🏃) untuk menemukan arah yang hilang (?)!",
+    contextBox:
+      "Telusuri setiap langkah panah secara berurutan di atas grid hingga tepat mendarat di angka tujuan!",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Hebat! Melacak rute langkah demi langkah dan menemukan langkah yang hilang adalah inti dari debugging algoritma di Python!",
+  },
+  {
+    id: "l2-gerak-grid",
+    level: 2,
+    type: "grid-motion",
+    categoryTag: "Gerak Grid",
+    prompt: "Amati pergeseran setiap objek dari Frame 1 → 2 → 3, lalu pilih gambar yang tepat untuk tanda ?!",
+    contextBox:
+      "Perhatikan arah gerak masing-masing objek! Jika keluar dari tepi grid, objek akan muncul di sisi seberangnya (wrap-around).",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Keren! Melacak posisi beberapa objek sekaligus dengan wrap-around melatih operasi modulo (%) pada array 2D di Python!",
+  },
+  {
+    id: "l2-putar-bianglala",
+    level: 2,
+    type: "ferris-wheel",
+    categoryTag: "Putar Bianglala",
+    prompt: "Amati posisi hewan pada bianglala sebelum dan sesudah berputar, lalu isi kursi bertanda A? dan B?!",
+    contextBox:
+      "Perhatikan arah panah putaran dan urutan hewan searah jarum jam!",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Hebat! Melacak urutan melingkar saat bianglala berputar melatih konsep circular array & operasi modulo (%) di Python!",
+  },
+  {
     id: "l2-jalur-profesi",
     level: 2,
     type: "profession-path",
@@ -2180,221 +2314,69 @@ export const QUESTIONS: LogicQuestion[] = [
 
   // ================= LEVEL 3 =================
   {
-    id: "l3-q1",
+    id: "l3-radar-koordinat",
     level: 3,
-    type: "python-bool",
-    categoryTag: "Operator and & ==",
-    prompt: "Tebak output yang akan dicetak oleh program Python di sebelah kanan!",
-    visualConditions: [
-      {
-        label: "Kondisi 1",
-        expression: "Ember (2) + Gayung (3) sama dengan Selang (5)",
-        hint: "Apakah 2 + 3 == 5?",
-      },
-      {
-        label: "Kondisi 2",
-        expression: "Bebek (9) lebih besar dari Handuk (8)",
-        hint: "Apakah 9 > 8?",
-      },
-      {
-        label: "Operator Penghubung",
-        expression: "DAN (and) — Keduanya harus True",
-      },
-    ],
-    pythonCode: `hasil = (
-    kode["ember"] + kode["gayung"] == kode["selang"]
-) and (
-    kode["bebek"] > kode["handuk"]
-)
-print(hasil)`,
-    choices: [
-      { id: "True", label: "True", sublabel: "Kedua kondisi bernilai benar" },
-      { id: "False", label: "False", sublabel: "Ada kondisi yang salah" },
-    ],
-    correctChoiceId: "True",
-    evaluationSteps: [
-      'kode["ember"] + kode["gayung"] = 2 + 3 = 5',
-      '5 == kode["selang"] → 5 == 5 bernilai True',
-      'kode["bebek"] > kode["handuk"] → 9 > 8 bernilai True',
-      "True and True menghasilkan True",
-    ],
-    explanation:
-      "Kedua ekspresi di kiri dan kanan `and` sama-sama bernilai True, sehingga output akhirnya adalah True.",
-  },
-  {
-    id: "l3-q2",
-    level: 3,
-    type: "python-bool",
-    categoryTag: "Operator not & !=",
-    prompt: "Perhatikan operator `!=` (tidak sama dengan) dan `not` (kebalikan). Apa outputnya?",
-    visualConditions: [
-      {
-        label: "Langkah 1 (cek)",
-        expression: "Apakah Bola (6) TIDAK SAMA DENGAN Jas Hujan (4) + Ember (2)?",
-        hint: "4 + 2 = 6, lalu bandingkan 6 != 6",
-      },
-      {
-        label: "Langkah 2 (not)",
-        expression: "Ambil KEBALIKAN (not) dari hasil cek",
-      },
-    ],
-    pythonCode: `cek = kode["bola"] != (kode["jas_hujan"] + kode["ember"])
-hasil = not cek
-print(hasil)`,
-    choices: [
-      { id: "True", label: "True", sublabel: "Kebalikan dari False" },
-      { id: "False", label: "False", sublabel: "Kebalikan dari True" },
-    ],
-    correctChoiceId: "True",
-    evaluationSteps: [
-      'kode["jas_hujan"] + kode["ember"] = 4 + 2 = 6',
-      'kode["bola"] != 6 → 6 != 6 bernilai False (karena nilainya sama)',
-      "Variabel cek menyimpan nilai False",
-      "not False membalikkan nilai menjadi True",
-    ],
-    explanation:
-      "Ekspresi `6 != 6` bernilai False karena keduanya sama. Operator `not` membalikkan False menjadi True.",
-  },
-  {
-    id: "l3-q3",
-    level: 3,
-    type: "python-bool",
-    categoryTag: "Kombinasi or & and",
-    prompt: "Evaluasi ekspresi gabungan `or` dan `and` berikut. Apakah hasilnya True atau False?",
-    visualConditions: [
-      {
-        label: "bagian_a (ATAU)",
-        expression: "Payung (1) > Ember (2)  ATAU  Shower (7) - Gayung (3) == Jas Hujan (4)",
-      },
-      {
-        label: "Penggabungan (DAN)",
-        expression: "bagian_a  DAN  Handuk (8) tidak sama dengan 8",
-      },
-    ],
-    pythonCode: `bagian_a = (
-    kode["payung"] > kode["ember"]
-) or (
-    kode["shower"] - kode["gayung"] == kode["jas_hujan"]
-)
-hasil = bagian_a and (kode["handuk"] != 8)
-print(hasil)`,
-    choices: [
-      { id: "True", label: "True", sublabel: "Hasil akhir bernilai True" },
-      { id: "False", label: "False", sublabel: "Hasil akhir bernilai False" },
-    ],
-    correctChoiceId: "False",
-    evaluationSteps: [
-      'kode["payung"] > kode["ember"] → 1 > 2 bernilai False',
-      'kode["shower"] - kode["gayung"] == kode["jas_hujan"] → 7 - 3 == 4 bernilai True',
-      "bagian_a = False or True → bernilai True",
-      'kode["handuk"] != 8 → 8 != 8 bernilai False',
-      "True and False menghasilkan False",
-    ],
-    explanation:
-      "Walaupun `bagian_a` bernilai True, kondisi kedua `(8 != 8)` bernilai False. Dengan operator `and`, `True and False` menghasilkan False.",
-  },
-  {
-    id: "l3-q4",
-    level: 3,
-    type: "python-bool",
-    categoryTag: "Operator and + not",
-    prompt: "Cek nilai dictionary `kode` dan fungsi `not` pada kondisi kedua!",
-    visualConditions: [
-      {
-        label: "Kondisi Kiri",
-        expression: "Selang (5) + Jas Hujan (4) == Bebek (9)",
-      },
-      {
-        label: "Kondisi Kanan",
-        expression: "BUKAN (Bola (6) lebih kecil dari 5)",
-      },
-      {
-        label: "Penghubung",
-        expression: "DAN (and)",
-      },
-    ],
-    pythonCode: `hasil = (
-    kode["selang"] + kode["jas_hujan"] == kode["bebek"]
-) and not (kode["bola"] < 5)
-print(hasil)`,
-    choices: [
-      { id: "True", label: "True", sublabel: "Kedua bagian menghasilkan True" },
-      { id: "False", label: "False", sublabel: "Salah satu bagian False" },
-    ],
-    correctChoiceId: "True",
-    evaluationSteps: [
-      'kode["selang"] + kode["jas_hujan"] = 5 + 4 = 9',
-      '9 == kode["bebek"] → 9 == 9 bernilai True',
-      'kode["bola"] < 5 → 6 < 5 bernilai False',
-      "not (False) berubah menjadi True",
-      "True and True menghasilkan True",
-    ],
-    explanation:
-      "Kondisi kiri bernilai True (5 + 4 == 9), dan karena Bola (6) tidak lebih kecil dari 5, `not False` juga bernilai True. Hasil akhirnya True!",
-  },
-  {
-    id: "l3-q5",
-    level: 3,
-    type: "python-bool",
-    categoryTag: "Modulo & Operator or",
-    prompt: "Operator `%` menghitung sisa bagi. Tebak hasil program Python ini!",
-    visualConditions: [
-      {
-        label: "apakah_genap",
-        expression: "Apakah Gayung (3) habis dibagi 2?",
-        hint: "3 dibagi 2 bersisa 1",
-      },
-      {
-        label: "cek_jumlah",
-        expression: "Apakah Handuk (8) == Selang (5) + Ember (2)?",
-      },
-      {
-        label: "Penghubung",
-        expression: "ATAU (or) — Cukup satu True untuk jadi True",
-      },
-    ],
-    pythonCode: `apakah_genap = kode["gayung"] % 2 == 0
-cek_jumlah = kode["handuk"] == (kode["selang"] + kode["ember"])
-print(apakah_genap or cek_jumlah)`,
-    choices: [
-      { id: "True", label: "True", sublabel: "Minimal satu kondisi True" },
-      { id: "False", label: "False", sublabel: "Kedua kondisi bernilai False" },
-    ],
-    correctChoiceId: "False",
-    evaluationSteps: [
-      'kode["gayung"] % 2 == 0 → 3 % 2 = 1, lalu 1 == 0 bernilai False',
-      'kode["selang"] + kode["ember"] = 5 + 2 = 7',
-      'kode["handuk"] == 7 → 8 == 7 bernilai False',
-      "False or False menghasilkan False",
-    ],
-    explanation:
-      "Operator `or` hanya bernilai False jika kedua kondisinya False. Karena Gayung (3) ganjil dan 8 ≠ 7, hasilnya False.",
-  },
-  {
-    id: "l3-bentuk-loop",
-    level: 3,
-    type: "shape-loop",
-    categoryTag: "Bentuk & Loop (4×)",
-    prompt: "Tebali 4 bentuk yang sama di setiap baris, lalu jawab 4 soal logika Loop!",
+    type: "radar-grid-python",
+    categoryTag: "Radar Koordinat (grid[r][c])",
+    prompt: "Hubungkan peta grid visual dengan indeks list 2D Python grid[baris][kolom]!",
     contextBox:
-      "Gunakan jari atau mouse untuk menebali garis putus-putus pada ke-4 bentuk di setiap baris.",
+      "Ingat! Indeks Python selalu dimulai dari 0: baris pertama adalah 0, kolom pertama adalah 0.",
     choices: [],
     correctChoiceId: "all-solved",
     explanation:
-      "Keren! Menggambar 4 bentuk yang sama dalam satu baris persis seperti Perulangan (Loop 4×) di Python!",
+      "Hebat! Membaca dan menulis indeks list 2D grid[r][c] adalah fondasi penting untuk game dan matriks di Python!",
   },
   {
-    id: "l3-pola-garis",
+    id: "l3-hitung-objek-python",
     level: 3,
-    type: "line-symbol",
-    categoryTag: "Pola Garis & Simbol",
-    prompt: "Tebali pola garis & simbol berulang, lalu jawab 4 soal logikanya!",
+    type: "count-logic-python",
+    categoryTag: "Hitung Objek & Detektif Blok (count(), ==, !=)",
+    prompt: "Hitung jumlah objek di Panel Kiri lalu cocokan dengan kode count(), ==, !=, dan loop di Python!",
     contextBox:
-      "Gunakan jari atau mouse untuk menebali pola garis putus-putus di setiap baris.",
+      "Kamu bisa mengetuk objek di Panel Kiri untuk menandai hitunganmu sebelum memilih jawaban.",
     choices: [],
     correctChoiceId: "all-solved",
     explanation:
-      "Mantap! Garis < artinya kurang dari, sedangkan / artinya pembagian di Python. Dengan menghitung berapa kali pola diulang (6× atau 8×), kamu sudah melatih for i in range(n):!",
+      "Keren! Menggabungkan count(), ==, !=, dan perulangan for adalah inti dari analisis data di Python!",
+  },
+  {
+    id: "l3-sandi-dict-python",
+    level: 3,
+    type: "dict-cipher-python",
+    categoryTag: "Sandi Segitiga & Cuaca (dict)",
+    prompt: "Gunakan kamus pasangan kunci–nilai (dict) untuk menerjemahkan pesan sandi dan melacak aksi!",
+    contextBox:
+      "Sorot atau ketuk simbol pada pesan untuk melihat pasangan kunci–nilai yang sesuai di kamus Python.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Hebat! Dictionary (dict) di Python memudahkan kita memetakan kunci ke nilai dengan cepat dan rapi!",
+  },
+  {
+    id: "l3-pola-bilangan-python",
+    level: 3,
+    type: "for-loop-python",
+    categoryTag: "Pola Bilangan & Tabel Pola Angka (for loop)",
+    prompt: "Hubungkan barisan & tabel pola angka visual dengan perulangan for dan range() di Python!",
+    contextBox:
+      "Amati nilai awal (start), batas berhenti (stop), dan besar lompatan (step) pada kode Python.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Keren! Menguasai for-loop dan range(start, stop, step) adalah dasar penting untuk mengulang aksi di Python!",
+  },
+  {
+    id: "l3-tebak-operator-rantai-python",
+    level: 3,
+    type: "operator-chain-python",
+    categoryTag: "Tebak Operator & Rantai Angka",
+    prompt: "Lacak pembaruan variabel dan operator matematika (+, -, *) pada rantai angka di Python!",
+    contextBox:
+      "Hitung langkah demi langkah dari nilai awal hingga hasil akhir atau temukan operator yang hilang.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Hebat! Memahami pembaruan variabel berantai dan prioritas operator adalah kunci logika pemrograman Python!",
   },
   {
     id: "l3-wave-signal",

@@ -86,6 +86,20 @@ import { AljabarKueMission } from "@/components/AljabarKueMission";
 import { AljabarGridMission } from "@/components/AljabarGridMission";
 import { SetaraNilaiMission } from "@/components/SetaraNilaiMission";
 import { PolaSegiTitikMission } from "@/components/PolaSegiTitikMission";
+import { TimbanganBuahZ2Mission } from "@/components/TimbanganBuahZ2Mission";
+import { PutarBendaMission } from "@/components/PutarBendaMission";
+import { AljabarTamanMission } from "@/components/AljabarTamanMission";
+import { TabelPolaAngkaMission } from "@/components/TabelPolaAngkaMission";
+import { MatriksPanahMission } from "@/components/MatriksPanahMission";
+import { TimbanganBentukMission } from "@/components/TimbanganBentukMission";
+import { JejakPanahMission } from "@/components/JejakPanahMission";
+import { GerakGridMission } from "@/components/GerakGridMission";
+import { PutarBianglalaMission } from "@/components/PutarBianglalaMission";
+import { RadarKoordinatPythonMission } from "@/components/RadarKoordinatPythonMission";
+import { HitungObjekPythonMission } from "@/components/HitungObjekPythonMission";
+import { SandiDictPythonMission } from "@/components/SandiDictPythonMission";
+import { PolaBilanganPythonMission } from "@/components/PolaBilanganPythonMission";
+import { TebakOperatorRantaiPythonMission } from "@/components/TebakOperatorRantaiPythonMission";
 import { AlgoritmaArahMission } from "@/components/AlgoritmaArahMission";
 import { SandiCuacaMission } from "@/components/SandiCuacaMission";
 import { playLockedSound, playNodeClickSound, playWinSound } from "@/lib/soundEffects";
@@ -981,7 +995,13 @@ export function PlayLab({
                     Misi Boss
                   </span>
                 )}
-                {(currentQuestion.level === 1 || currentQuestion.level === 2) && (
+                {(currentQuestion.level === 1 ||
+                  currentQuestion.level === 2 ||
+                  currentQuestion.type === "radar-grid-python" ||
+                  currentQuestion.type === "count-logic-python" ||
+                  currentQuestion.type === "dict-cipher-python" ||
+                  currentQuestion.type === "for-loop-python" ||
+                  currentQuestion.type === "operator-chain-python") && (
                   <div className="flex flex-wrap items-center gap-1.5">
                     <GradeSelector
                       value={currentQuestion.level === 1 ? selectedGrade : selectedZ2Grade}
@@ -1057,6 +1077,20 @@ export function PlayLab({
                 currentQuestion.type !== "grid-algebra" &&
                 currentQuestion.type !== "set-equality" &&
                 currentQuestion.type !== "polygon-dot-pattern" &&
+                currentQuestion.type !== "fruit-balance-z2" &&
+                currentQuestion.type !== "rotate-object" &&
+                currentQuestion.type !== "garden-algebra" &&
+                currentQuestion.type !== "number-table-pattern" &&
+                currentQuestion.type !== "arrow-matrix" &&
+                currentQuestion.type !== "shape-seesaw" &&
+                currentQuestion.type !== "arrow-trail" &&
+                currentQuestion.type !== "grid-motion" &&
+                currentQuestion.type !== "ferris-wheel" &&
+                currentQuestion.type !== "radar-grid-python" &&
+                currentQuestion.type !== "count-logic-python" &&
+                currentQuestion.type !== "dict-cipher-python" &&
+                currentQuestion.type !== "for-loop-python" &&
+                currentQuestion.type !== "operator-chain-python" &&
                 currentQuestion.type !== "direction-algo" &&
                 currentQuestion.type !== "weather-cipher" && (
                   <CodeTableBar
@@ -2092,6 +2126,356 @@ export function PlayLab({
                 />
               ) : currentQuestion.type === "polygon-dot-pattern" ? (
                 <PolaSegiTitikMission
+                  key={`${currentQuestion.id}-${selectedZ2Grade}`}
+                  gradeLevel={selectedZ2Grade}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                      selectedZ2Grade,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : currentQuestion.type === "fruit-balance-z2" ? (
+                <TimbanganBuahZ2Mission
+                  key={`${currentQuestion.id}-${selectedZ2Grade}`}
+                  gradeLevel={selectedZ2Grade}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                      selectedZ2Grade,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : currentQuestion.type === "rotate-object" ? (
+                <PutarBendaMission
+                  key={`${currentQuestion.id}-${selectedZ2Grade}`}
+                  gradeLevel={selectedZ2Grade}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                      selectedZ2Grade,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : currentQuestion.type === "garden-algebra" ? (
+                <AljabarTamanMission
+                  key={`${currentQuestion.id}-${selectedZ2Grade}`}
+                  gradeLevel={selectedZ2Grade}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                      selectedZ2Grade,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : currentQuestion.type === "number-table-pattern" ? (
+                <TabelPolaAngkaMission
+                  key={`${currentQuestion.id}-${selectedZ2Grade}`}
+                  gradeLevel={selectedZ2Grade}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                      selectedZ2Grade,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : currentQuestion.type === "arrow-matrix" ? (
+                <MatriksPanahMission
+                  key={`${currentQuestion.id}-${selectedZ2Grade}`}
+                  gradeLevel={selectedZ2Grade}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                      selectedZ2Grade,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : currentQuestion.type === "shape-seesaw" ? (
+                <TimbanganBentukMission
+                  key={`${currentQuestion.id}-${selectedZ2Grade}`}
+                  gradeLevel={selectedZ2Grade}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                      selectedZ2Grade,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : currentQuestion.type === "arrow-trail" ? (
+                <JejakPanahMission
+                  key={`${currentQuestion.id}-${selectedZ2Grade}`}
+                  gradeLevel={selectedZ2Grade}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                      selectedZ2Grade,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : currentQuestion.type === "grid-motion" ? (
+                <GerakGridMission
+                  key={`${currentQuestion.id}-${selectedZ2Grade}`}
+                  gradeLevel={selectedZ2Grade}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                      selectedZ2Grade,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : currentQuestion.type === "ferris-wheel" ? (
+                <PutarBianglalaMission
+                  key={`${currentQuestion.id}-${selectedZ2Grade}`}
+                  gradeLevel={selectedZ2Grade}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                      selectedZ2Grade,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : currentQuestion.type === "radar-grid-python" ? (
+                <RadarKoordinatPythonMission
+                  key={`${currentQuestion.id}-${selectedZ2Grade}`}
+                  gradeLevel={selectedZ2Grade}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                      selectedZ2Grade,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : currentQuestion.type === "count-logic-python" ? (
+                <HitungObjekPythonMission
+                  key={`${currentQuestion.id}-${selectedZ2Grade}`}
+                  gradeLevel={selectedZ2Grade}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                      selectedZ2Grade,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : currentQuestion.type === "dict-cipher-python" ? (
+                <SandiDictPythonMission
+                  key={`${currentQuestion.id}-${selectedZ2Grade}`}
+                  gradeLevel={selectedZ2Grade}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                      selectedZ2Grade,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : currentQuestion.type === "for-loop-python" ? (
+                <PolaBilanganPythonMission
+                  key={`${currentQuestion.id}-${selectedZ2Grade}`}
+                  gradeLevel={selectedZ2Grade}
+                  soundMuted={soundMuted}
+                  onWrongAttempt={() => {
+                    setWrongAttemptsInRun((c) => c + 1);
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      false,
+                      wrongAttemptsInRun,
+                    );
+                  }}
+                  onAllSolved={() => {
+                    onRecordAnswer(
+                      currentQuestion.level,
+                      currentQuestion.id,
+                      true,
+                      wrongAttemptsInRun,
+                      selectedZ2Grade,
+                    );
+                    handleFinishMission();
+                  }}
+                />
+              ) : currentQuestion.type === "operator-chain-python" ? (
+                <TebakOperatorRantaiPythonMission
                   key={`${currentQuestion.id}-${selectedZ2Grade}`}
                   gradeLevel={selectedZ2Grade}
                   soundMuted={soundMuted}

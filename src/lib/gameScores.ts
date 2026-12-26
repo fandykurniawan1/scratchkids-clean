@@ -43,6 +43,23 @@ export type GameId =
   | "aljabar-grid"
   | "setara-nilai"
   | "pola-segi-titik"
+  | "timbangan-buah-z2"
+  | "putar-benda"
+  | "aljabar-taman"
+  | "tabel-pola-angka"
+  | "matriks-panah"
+  | "timbangan-bentuk"
+  | "jejak-panah"
+  | "gerak-grid"
+  | "putar-bianglala"
+  | "radar-koordinat-python"
+  | "hitung-objek-python"
+  | "sandi-dict-python"
+  | "pola-bilangan-python"
+  | "tebak-operator-rantai-python"
+  | "timbangan-aljabar-python"
+  | "jejak-gerak-python"
+  | "tts-penjumlahan-python"
   | "algoritma-arah"
   | "sandi-cuaca"
   | "detektif-beda"
@@ -110,6 +127,23 @@ export function loadGameBestScores(): GameBestScores {
       "aljabar-grid",
       "setara-nilai",
       "pola-segi-titik",
+      "timbangan-buah-z2",
+      "putar-benda",
+      "aljabar-taman",
+      "tabel-pola-angka",
+      "matriks-panah",
+      "timbangan-bentuk",
+      "jejak-panah",
+      "gerak-grid",
+      "putar-bianglala",
+      "radar-koordinat-python",
+      "hitung-objek-python",
+      "sandi-dict-python",
+      "pola-bilangan-python",
+      "tebak-operator-rantai-python",
+      "timbangan-aljabar-python",
+      "jejak-gerak-python",
+      "tts-penjumlahan-python",
       "algoritma-arah",
       "sandi-cuaca",
       "detektif-beda",
