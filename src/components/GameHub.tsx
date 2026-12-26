@@ -90,6 +90,8 @@ const GAME_CARDS: GameCardItem[] = [
   },
 ];
 
+export const AVAILABLE_GAMES_COUNT = GAME_CARDS.filter((g) => g.available).length;
+
 function GameThumbnailIllustration({ id }: { id: GameId }) {
   if (id === "pipa-gelembung") {
     return (

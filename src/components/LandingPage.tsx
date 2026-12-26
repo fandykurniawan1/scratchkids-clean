@@ -1,15 +1,20 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   ArrowRight,
-  Brain,
+  BarChart3,
   Code2,
-  Puzzle,
-  ShieldCheck,
+  Gamepad2,
+  GraduationCap,
+  HardDrive,
   Sparkles,
   Terminal,
+  Unlock,
   Zap,
 } from "lucide-react";
-import { LEVELS, type LevelId } from "@/data/logicData";
+import { getQuestionsByLevel, LEVELS, type LevelId } from "@/data/logicData";
+import { GRADE_MISSION_IDS, GRADE_Z2_MISSION_IDS } from "@/lib/gradeLevel";
+import { AVAILABLE_GAMES_COUNT } from "@/components/GameHub";
 import { FloatingLogicBlocks3D } from "@/components/three/FloatingLogicBlocks3D";
 import { LogicLamp3D } from "@/components/three/LogicLamp3D";
 
@@ -21,27 +26,27 @@ interface LandingPageProps {
 
 const BENEFITS = [
   {
-    icon: Brain,
-    title: "Berpikir Runtut",
-    desc: "Anak terbiasa memecah masalah langkah demi langkah sebelum menebak jawaban.",
+    icon: Unlock,
+    title: "Bebas Pilih Misi (Tanpa Gembok)",
+    desc: "Seluruh misi di Level 1, Level 2, dan Level 3 terbuka langsung tanpa gembok atau urutan paksa.",
     color: "bg-indigo-100 text-indigo-600",
   },
   {
-    icon: Puzzle,
-    title: "Paham Pola & Aturan",
-    desc: "Menghubungkan simbol visual dengan angka dan aturan DAN, ATAU, serta Jika–Maka.",
+    icon: GraduationCap,
+    title: "Pilihan Kelas Bertingkat",
+    desc: "Tersedia mode Kelas 1–2 (Dasar), Kelas 3–4 (Standar), dan Kelas 5–6 (Tantangan) sesuai kesiapan anak.",
     color: "bg-emerald-100 text-emerald-600",
   },
   {
-    icon: Code2,
-    title: "Jembatan ke Python",
-    desc: "Transisi mulus dari logika sehari-hari menuju sintaks Python yang nyata.",
+    icon: HardDrive,
+    title: "Simpan Progres di Perangkat",
+    desc: "Progres misi dan skor tersimpan di perangkat (localStorage) serta terhubung ke /game dan /laporan-orang-tua.",
     color: "bg-amber-100 text-amber-600",
   },
   {
-    icon: ShieldCheck,
-    title: "Aman & Terukur",
-    desc: "Tanpa iklan atau akun rumit; progres tersimpan rapi untuk dipantau orang tua.",
+    icon: Code2,
+    title: "Widget & Dual-View Python",
+    desc: "Uji logika secara langsung lewat Saklar Logika ↔ Python dan misi interaktif Dual-View di Level 3.",
     color: "bg-slate-100 text-slate-700",
   },
 ];
@@ -50,6 +55,45 @@ export function LandingPage({ onStartPlay }: LandingPageProps) {
   const [switchA, setSwitchA] = useState(true);
   const [switchB, setSwitchB] = useState(false);
   const [operator, setOperator] = useState<SimOperator>("DAN");
+
+  const missionStats = useMemo(() => {
+    const l1Unique = new Set([
+      ...GRADE_MISSION_IDS["1-2"],
+      ...GRADE_MISSION_IDS["3-4"],
+      ...GRADE_MISSION_IDS["5-6"],
+    ]).size;
+    const l1Min = Math.min(
+      GRADE_MISSION_IDS["1-2"].length,
+      GRADE_MISSION_IDS["3-4"].length,
+      GRADE_MISSION_IDS["5-6"].length,
+    );
+    const l1Max = Math.max(
+      GRADE_MISSION_IDS["1-2"].length,
+      GRADE_MISSION_IDS["3-4"].length,
+      GRADE_MISSION_IDS["5-6"].length,
+    );
+
+    const l2Unique = new Set([
+      ...GRADE_Z2_MISSION_IDS["1-2"],
+      ...GRADE_Z2_MISSION_IDS["3-4"],
+      ...GRADE_Z2_MISSION_IDS["5-6"],
+    ]).size;
+    const l2Min = Math.min(
+      GRADE_Z2_MISSION_IDS["1-2"].length,
+      GRADE_Z2_MISSION_IDS["3-4"].length,
+      GRADE_Z2_MISSION_IDS["5-6"].length,
+    );
+    const l2Max = Math.max(
+      GRADE_Z2_MISSION_IDS["1-2"].length,
+      GRADE_Z2_MISSION_IDS["3-4"].length,
+      GRADE_Z2_MISSION_IDS["5-6"].length,
+    );
+
+    const l3Count = getQuestionsByLevel(3).length;
+    const totalUnique = l1Unique + l2Unique + l3Count;
+
+    return { l1Unique, l1Min, l1Max, l2Unique, l2Min, l2Max, l3Count, totalUnique };
+  }, []);
 
   const isLampOn =
     operator === "DAN"
@@ -85,7 +129,7 @@ export function LandingPage({ onStartPlay }: LandingPageProps) {
             <div className="w-full min-w-0 space-y-5 lg:col-span-6">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3.5 py-1.5 text-xs font-bold text-indigo-700 ring-1 ring-indigo-200">
                 <Sparkles className="size-3.5 shrink-0" />
-                Kelas 1–6 (Dasar s.d. Tantangan) • Tabel Kode 1–9
+                {missionStats.totalUnique} Misi Aktif • {AVAILABLE_GAMES_COUNT} Mini-Game • Kelas 1–6
               </span>
 
               <h1 className="text-2xl font-extrabold leading-tight text-slate-900 sm:text-3xl lg:text-5xl">
@@ -93,9 +137,9 @@ export function LandingPage({ onStartPlay }: LandingPageProps) {
               </h1>
 
               <p className="max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base lg:text-lg">
-                Belajar logika matematika tidak harus kaku. Lewat permainan tebak kode gambar 1–9,
-                anak naik bertahap dari cek fakta sederhana hingga membaca logika Python secara
-                menyenangkan.
+                Belajar logika matematika lewat visual interaktif yang terstruktur. Anak berlatih
+                mulai dari cek fakta &amp; negasi, aturan DAN/ATAU/Jika–Maka, hingga Dual-View
+                logika dan kode Python secara langsung di browser.
               </p>
 
               <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
@@ -116,6 +160,23 @@ export function LandingPage({ onStartPlay }: LandingPageProps) {
                   <Terminal className="size-4 text-indigo-600" />
                   Intip Level Python
                 </button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-semibold text-slate-600">
+                <Link
+                  to="/game"
+                  className="inline-flex items-center gap-1.5 text-indigo-600 hover:text-indigo-700 hover:underline"
+                >
+                  <Gamepad2 className="size-4" />
+                  Buka {AVAILABLE_GAMES_COUNT} Mini-Game Logika
+                </Link>
+                <Link
+                  to="/laporan-orang-tua"
+                  className="inline-flex items-center gap-1.5 text-slate-600 hover:text-slate-900 hover:underline"
+                >
+                  <BarChart3 className="size-4" />
+                  Lihat Laporan Orang Tua
+                </Link>
               </div>
             </div>
 
@@ -330,12 +391,34 @@ export function LandingPage({ onStartPlay }: LandingPageProps) {
                   ? "hover:border-indigo-300"
                   : "hover:border-amber-300";
 
-            const gradeBadge =
+            const levelSummary =
               lvl.id === 1
-                ? "Kelas 1–2 (Dasar)"
+                ? {
+                    badge: `Zona Taman Hijau • ${missionStats.l1Unique} Misi Unik`,
+                    title: "Level 1 • Zona Taman Hijau",
+                    subtitle: "Cek Fakta & Negasi",
+                    description: `Latihan logika visual, pencocokan pola, kode & tabel, serta Cek Fakta (BENAR/SALAH) dan Negasi (BUKAN). Tersedia ${missionStats.l1Min}–${missionStats.l1Max} misi per pilihan kelas.`,
+                    examples:
+                      "Contoh misi: Dekomposisi Bangun, Alat Sekolah, Radar Koordinat, Hitung Objek, Sandi Cuaca, dan Timbangan Buah.",
+                  }
                 : lvl.id === 2
-                  ? "Kelas 3–4 (Standar)"
-                  : "Kelas 5–6 (Tantangan)";
+                  ? {
+                      badge: `Zona Lembah Biru • ${missionStats.l2Unique} Misi Unik`,
+                      title: "Level 2 • Zona Lembah Biru",
+                      subtitle: "Aturan DAN, ATAU & Janji",
+                      description: `Penalaran terstruktur lewat aljabar visual, timbangan, pola bilangan/tabel, rotasi, jejak arah, serta Tahap 2: Aturan DAN, ATAU & Janji (JIKA... MAKA...). Tersedia ${missionStats.l2Min}–${missionStats.l2Max} misi per kelas.`,
+                      examples:
+                        "Contoh misi: Ukur Panjang, Pola Segi & Titik, Timbangan Buah, Putar Benda, Aljabar Taman, Tabel Pola Angka, Matriks Panah, Jejak Panah, Gerak Grid, dan Putar Bianglala.",
+                    }
+                  : {
+                      badge: `Zona Kota Galaksi • ${missionStats.l3Count} Misi Aktif`,
+                      title: "Level 3 • Dual-View Logika & Python",
+                      subtitle: "Tahap Awal, Menengah & Lanjutan",
+                      description:
+                        "Jembatan langsung dari visual ke kode Python (grid[r][c], count(), dict, for loop & range(), variabel, operator, serta ekspresi boolean and, or, not).",
+                      examples:
+                        "Contoh misi: Radar Koordinat (grid[r][c]), Hitung Objek & Detektif Blok, Sandi Segitiga & Cuaca (dict), Pola Bilangan & Tabel (for loop), Tebak Operator & Rantai Angka, dan Gelombang & Sinyal.",
+                    };
 
             return (
               <div
@@ -345,15 +428,22 @@ export function LandingPage({ onStartPlay }: LandingPageProps) {
                 <div className="flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <span className={`rounded-full px-3 py-1 text-xs font-bold ${pillStyle}`}>
-                      {gradeBadge}
+                      {levelSummary.badge}
                     </span>
                     <span className="text-2xl" aria-hidden="true">
                       {lvl.badgeEmoji}
                     </span>
                   </div>
-                  <h3 className="mt-3 text-lg font-bold text-slate-900">{lvl.title}</h3>
-                  <p className="mt-1 text-xs font-semibold text-indigo-600">{lvl.subtitle}</p>
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-600">{lvl.description}</p>
+                  <h3 className="mt-3 text-lg font-bold text-slate-900">{levelSummary.title}</h3>
+                  <p className="mt-1 text-xs font-semibold text-indigo-600">
+                    {levelSummary.subtitle}
+                  </p>
+                  <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+                    {levelSummary.description}
+                  </p>
+                  <p className="mt-2.5 rounded-2xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-600 ring-1 ring-slate-200/70">
+                    {levelSummary.examples}
+                  </p>
                 </div>
 
                 <button
@@ -361,7 +451,7 @@ export function LandingPage({ onStartPlay }: LandingPageProps) {
                   onClick={() => onStartPlay(lvl.id)}
                   className="mt-5 inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-indigo-600"
                 >
-                  Coba Level {lvl.id}
+                  Buka Level {lvl.id}
                   <ArrowRight className="size-4" />
                 </button>
               </div>
