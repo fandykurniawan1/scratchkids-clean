@@ -73,50 +73,51 @@ export function LandingPage({ onStartPlay }: LandingPageProps) {
         : "Janji 'Jika A maka B': lampu hanya mati jika A NYALA tetapi B MATI!";
 
   return (
-    <div className="space-y-12 pb-10">
-      {/* HERO SECTION */}
-      <section className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
+    <div className="w-full space-y-10 pb-12 sm:space-y-14">
+      {/* HERO SECTION (Full-Bleed Edge-to-Edge) */}
+      <section className="relative w-full overflow-hidden border-b border-slate-200 bg-white py-8 shadow-sm sm:py-12 lg:py-16">
         <div className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-indigo-100/70 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 -left-16 size-72 rounded-full bg-emerald-100/70 blur-3xl" />
         <FloatingLogicBlocks3D />
 
-        <div className="relative z-10 grid items-center gap-8 lg:grid-cols-12">
-          <div className="space-y-5 lg:col-span-6">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3.5 py-1.5 text-xs font-bold text-indigo-700 ring-1 ring-indigo-200">
-              <Sparkles className="size-3.5" />
-              Untuk Anak Usia 7–15 Tahun • Tabel Kode 1–9
-            </span>
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+            <div className="space-y-5 lg:col-span-6">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3.5 py-1.5 text-xs font-bold text-indigo-700 ring-1 ring-indigo-200">
+                <Sparkles className="size-3.5 shrink-0" />
+                Kelas 1–6 (Dasar s.d. Tantangan) • Tabel Kode 1–9
+              </span>
 
-            <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl lg:text-[42px]">
-              Latih Anak Berpikir Runtut, Kritis, dan Siap Berkarya di Era AI
-            </h1>
+              <h1 className="text-2xl font-extrabold leading-tight text-slate-900 sm:text-3xl lg:text-5xl">
+                Latih Anak Berpikir Runtut, Kritis, dan Siap Berkarya di Era AI
+              </h1>
 
-            <p className="max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-              Belajar logika matematika tidak harus kaku. Lewat permainan tebak kode gambar 1–9,
-              anak naik bertahap dari cek fakta sederhana hingga membaca logika Python secara
-              menyenangkan.
-            </p>
+              <p className="max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base lg:text-lg">
+                Belajar logika matematika tidak harus kaku. Lewat permainan tebak kode gambar 1–9,
+                anak naik bertahap dari cek fakta sederhana hingga membaca logika Python secara
+                menyenangkan.
+              </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => onStartPlay(1)}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-indigo-600 px-6 py-3.5 text-base font-bold text-white shadow-md shadow-indigo-600/20 transition hover:bg-indigo-700 active:scale-[0.99]"
-              >
-                Mulai Misi Pertama
-                <ArrowRight className="size-5" />
-              </button>
+              <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
+                <button
+                  type="button"
+                  onClick={() => onStartPlay(1)}
+                  className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-6 py-3.5 text-base font-bold text-white shadow-md shadow-indigo-600/20 transition hover:bg-indigo-700 active:scale-[0.99] sm:w-auto"
+                >
+                  Mulai Misi Pertama
+                  <ArrowRight className="size-5" />
+                </button>
 
-              <button
-                type="button"
-                onClick={() => onStartPlay(3)}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-slate-300 bg-white px-5 py-3.5 text-sm font-bold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50/40"
-              >
-                <Terminal className="size-4 text-indigo-600" />
-                Intip Level Python
-              </button>
+                <button
+                  type="button"
+                  onClick={() => onStartPlay(3)}
+                  className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-slate-300 bg-white px-5 py-3.5 text-sm font-bold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50/40 sm:w-auto"
+                >
+                  <Terminal className="size-4 text-indigo-600" />
+                  Intip Level Python
+                </button>
+              </div>
             </div>
-          </div>
 
           {/* MINI SIMULATOR SAKLAR LOGIKA <-> PYTHON */}
           <div className="lg:col-span-6">
@@ -264,14 +265,15 @@ export function LandingPage({ onStartPlay }: LandingPageProps) {
               </div>
             </div>
           </div>
+          </div>
         </div>
       </section>
 
       {/* 4 MANFAAT UTAMA */}
-      <section className="space-y-4">
+      <section className="mx-auto max-w-7xl space-y-5 px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="text-2xl font-bold text-slate-900">
+            <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
               Mengapa Belajar Logika di NalarKode?
             </h2>
             <p className="text-sm text-slate-600">
@@ -280,16 +282,16 @@ export function LandingPage({ onStartPlay }: LandingPageProps) {
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-5">
           {BENEFITS.map((benefit) => {
             const Icon = benefit.icon;
             return (
               <div
                 key={benefit.title}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-indigo-200"
+                className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-indigo-200"
               >
                 <div
-                  className={`mb-3 inline-flex size-11 items-center justify-center rounded-2xl ${benefit.color}`}
+                  className={`mb-3 inline-flex size-11 shrink-0 items-center justify-center rounded-2xl ${benefit.color}`}
                 >
                   <Icon className="size-5" />
                 </div>
@@ -301,16 +303,18 @@ export function LandingPage({ onStartPlay }: LandingPageProps) {
         </div>
       </section>
 
-      {/* 3 KARTU TAHAP USIA */}
-      <section className="space-y-4">
+      {/* 3 KARTU TAHAP BELAJAR BERTINGKAT */}
+      <section className="mx-auto max-w-7xl space-y-5 px-4 sm:px-6 lg:px-8">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">3 Tahap Belajar Sesuai Usia</h2>
+          <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
+            3 Tahap Belajar Bertingkat
+          </h2>
           <p className="text-sm text-slate-600">
-            Pilih level yang cocok dengan usia anak, atau ikuti secara berurutan.
+            Pilih level yang sesuai dengan kesiapan kelas anak, atau ikuti secara berurutan.
           </p>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
           {LEVELS.map((lvl) => {
             const pillStyle =
               lvl.accentColor === "emerald"
@@ -326,15 +330,22 @@ export function LandingPage({ onStartPlay }: LandingPageProps) {
                   ? "hover:border-indigo-300"
                   : "hover:border-amber-300";
 
+            const gradeBadge =
+              lvl.id === 1
+                ? "Kelas 1–2 (Dasar)"
+                : lvl.id === 2
+                  ? "Kelas 3–4 (Standar)"
+                  : "Kelas 5–6 (Tantangan)";
+
             return (
               <div
                 key={lvl.id}
-                className={`flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition ${borderHover}`}
+                className={`flex h-full flex-col rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition sm:p-6 ${borderHover}`}
               >
-                <div>
+                <div className="flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <span className={`rounded-full px-3 py-1 text-xs font-bold ${pillStyle}`}>
-                      {lvl.ageRange}
+                      {gradeBadge}
                     </span>
                     <span className="text-2xl" aria-hidden="true">
                       {lvl.badgeEmoji}
@@ -348,7 +359,7 @@ export function LandingPage({ onStartPlay }: LandingPageProps) {
                 <button
                   type="button"
                   onClick={() => onStartPlay(lvl.id)}
-                  className="mt-5 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-indigo-600"
+                  className="mt-5 inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-indigo-600"
                 >
                   Coba Level {lvl.id}
                   <ArrowRight className="size-4" />

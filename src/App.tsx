@@ -49,10 +49,10 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-16 text-slate-900 sm:pb-0">
+    <div className="min-h-screen w-full overflow-x-hidden bg-slate-50 pb-16 text-slate-900 sm:pb-0">
       {/* TOP NAVIGATION BAR */}
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:flex-wrap sm:gap-3 sm:px-6 sm:py-3">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2.5 sm:flex-wrap sm:gap-3 sm:px-6 sm:py-3 lg:px-8">
           {/* Logo */}
           <Link to="/beranda" className="flex items-center gap-2 text-left sm:gap-2.5">
             <span className="inline-flex size-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-600/30 sm:size-10 sm:rounded-2xl">
@@ -134,7 +134,7 @@ export function App() {
       {/* MAIN CONTENT */}
       <main
         className={
-          pathname === "/main-belajar"
+          pathname === "/main-belajar" || pathname === "/beranda"
             ? "w-full overflow-x-clip"
             : "mx-auto max-w-6xl px-3 pt-3 sm:px-6 sm:pt-4"
         }
