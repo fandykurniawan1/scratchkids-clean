@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Check, Sparkles, Trophy, RotateCcw } from "lucide-react";
+import { Check, ChevronRight, Sparkles, Trophy, RotateCcw, X } from "lucide-react";
 import { DecomposeSparkle3D } from "@/components/three/DecomposeSparkle3D";
 import { loadGameBestScores, saveGameBestScore } from "@/lib/gameScores";
 import { adaptThreeOptions, type GradeLevel } from "@/lib/gradeLevel";
@@ -329,6 +329,135 @@ interface SandiCuacaMissionProps {
   onAllSolved?: () => void;
 }
 
+function createSeededRng(seed: number) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+function build20WeatherQuestions(grade: GradeLevel): WeatherQuestion[] {
+  const seed = grade === "1-2" ? 4901 : grade === "3-4" ? 5901 : 6901;
+  const rng = createSeededRng(seed);
+  const syms: WeatherSymbol[] = ["bintang", "awan", "matahari", ""];
+  const list: WeatherQuestion[] = [...WEATHER_QUESTIONS];
+
+  for (let i = WEATHER_QUESTIONS.length; i < 20; i += 1) {
+    const sourceGrid: WeatherSymbol[][] = Array.from({ length: 2 }, () =>
+      Array.from({ length: 3 }, () => syms[Math.floor(rng() * syms.length)]),
+    );
+    if (sourceGrid.flat().every((c) => c === "")) {
+      sourceGrid[0][0] = "bintang";
+      sourceGrid[1][1] = "matahari";
+    }
+    const targetShape: ShapeSymbol[][] = sourceGrid.map((r) =>
+      r.map((c) => (c === "" ? "" : WEATHER_TO_SHAPE[c])),
+    );
+    const mutate = (g: ShapeSymbol[][], mr: number, mc: number): ShapeSymbol[][] =>
+      g.map((r, ri) =>
+        r.map((v, ci) => {
+          if (ri === mr && ci === mc) {
+            return v === "●" ? "■" : v === "▲" ? "●" : "▲";
+          }
+          return v;
+        }),
+      );
+    const d1 = mutate(targetShape, 0, Math.floor(rng() * 3));
+    const d2 = mutate(targetShape, 1, Math.floor(rng() * 3));
+    list.push({
+      id: i + 1,
+      title: `Sandi Cuaca #${i + 1}`,
+      sourceGrid,
+      options: [
+        { label: "a", grid: targetShape },
+        { label: "b", grid: d1 },
+        { label: "c", grid: d2 },
+      ],
+      correctLabel: "a",
+      toastCode: `encode_grid(cuaca_${i + 1}) == "a" ✓`,
+      hint: "Periksa kamus kode: bintang = ●, awan = ▲, matahari = ■!",
+    });
+  }
+  return list;
+}
+
+interface WeatherStage2Question {
+  id: string;
+  tag: string;
+  prompt: string;
+  choices: Array<{ id: string; label: string; shape?: ShapeSymbol; weather?: Exclude<WeatherSymbol, ""> }>;
+  correctId: string;
+  okFeedback: string;
+  badFeedback: string;
+}
+
+const WEATHER_STAGE2_QUESTIONS: WeatherStage2Question[] = [
+  {
+    id: "sc-s2-1",
+    tag: "Soal 1 • Cek Fakta",
+    prompt: "Cek Fakta: Pada kamus cuaca, simbol Bintang (⭐) berubah menjadi Lingkaran (●).",
+    choices: [
+      { id: "true", label: "BENAR" },
+      { id: "false", label: "SALAH" },
+    ],
+    correctId: "true",
+    okFeedback: "✓ Benar! Di kamus kode cuaca, bintang ⭐ dipetakan menjadi ●.",
+    badFeedback: "✗ Lihat kamus di atas: bintang ⭐ → ●.",
+  },
+  {
+    id: "sc-s2-2",
+    tag: "Soal 2 • Cek Fakta Ganda",
+    prompt: "Cek Fakta Ganda: Awan (☁️) berubah menjadi Segitiga (▲) DAN Matahari (☀️) menjadi Persegi (■).",
+    choices: [
+      { id: "true", label: "BENAR" },
+      { id: "false", label: "SALAH" },
+    ],
+    correctId: "true",
+    okFeedback: "✓ Benar! Keduanya tepat sesuai kamus: ☁️→▲ DAN ☀️→■.",
+    badFeedback: "✗ Periksa pasangan di kamus atas: ☁️→▲ dan ☀️→■.",
+  },
+  {
+    id: "sc-s2-3",
+    tag: "Soal 3 • Negasi Dasar (BUKAN)",
+    prompt: "Pilih simbol yang BUKAN berubah menjadi Persegi (■)!",
+    choices: [
+      { id: "a", label: "a. Matahari", weather: "matahari" },
+      { id: "b", label: "b. Awan", weather: "awan" },
+      { id: "c", label: "c. Kode ■", shape: "■" },
+    ],
+    correctId: "b",
+    okFeedback: "✓ Tepat! Awan (☁️) berubah menjadi Segitiga (▲), BUKAN Persegi (■).",
+    badFeedback: "✗ Matahari berubah menjadi ■; cari yang BUKAN ■.",
+  },
+  {
+    id: "sc-s2-4",
+    tag: "Soal 4 • Negasi & Cek Fakta",
+    prompt: "Pernyataan: Simbol Bintang (⭐) TIDAK berubah menjadi Segitiga (▲).",
+    choices: [
+      { id: "true", label: "BENAR" },
+      { id: "false", label: "SALAH" },
+    ],
+    correctId: "true",
+    okFeedback: "✓ Benar! Bintang berubah menjadi ●, jadi memang TIDAK menjadi ▲.",
+    badFeedback: "✗ Karena ⭐→● (bukan ▲), pernyataan bernilai BENAR.",
+  },
+  {
+    id: "sc-s2-5",
+    tag: "Soal 5 • Tantangan Negasi",
+    prompt: "Pilih bentuk kode yang BUKAN Lingkaran (●), TETAPI merupakan hasil dari Awan (☁️)!",
+    choices: [
+      { id: "a", label: "a. Lingkaran (●)", shape: "●" },
+      { id: "b", label: "b. Segitiga (▲)", shape: "▲" },
+      { id: "c", label: "c. Persegi (■)", shape: "■" },
+    ],
+    correctId: "b",
+    okFeedback: "✓ Tepat! Segitiga (▲) bukan ● DAN merupakan hasil kode dari Awan (☁️).",
+    badFeedback: "✗ Syaratnya dua: BUKAN ● DAN merupakan kode dari Awan (☁️→▲).",
+  },
+];
+
 export const SandiCuacaMission: React.FC<SandiCuacaMissionProps> = ({
   gradeLevel = "3-4",
   soundMuted = false,
@@ -336,6 +465,10 @@ export const SandiCuacaMission: React.FC<SandiCuacaMissionProps> = ({
   onAllSolved,
 }) => {
   const [stepIndex, setStepIndex] = useState(0);
+  const [stage2Mode, setStage2Mode] = useState(false);
+  const [s2Idx, setS2Idx] = useState(0);
+  const [s2Selected, setS2Selected] = useState<string | null>(null);
+  const [s2Status, setS2Status] = useState<"idle" | "correct" | "wrong">("idle");
   const [selectedLabel, setSelectedLabel] = useState<"a" | "b" | "c" | null>(
     null,
   );
@@ -354,8 +487,7 @@ export const SandiCuacaMission: React.FC<SandiCuacaMissionProps> = ({
   });
 
   const audioCtxRef = useRef<AudioContext | null>(null);
-  const baseQuestions =
-    gradeLevel === "1-2" ? WEATHER_QUESTIONS.slice(0, 4) : WEATHER_QUESTIONS;
+  const baseQuestions = build20WeatherQuestions(gradeLevel);
   const activeQuestions = baseQuestions.map((item, qIdx) => {
     const adapted = adaptThreeOptions(item.options, item.correctLabel, gradeLevel, qIdx + 1);
     return {
@@ -472,9 +604,10 @@ export const SandiCuacaMission: React.FC<SandiCuacaMissionProps> = ({
       const score = Math.max(400, 1000 - mistakes * 80);
       saveGameBestScore("sandi-cuaca", score);
       setBestScore((prev) => Math.max(prev, score));
-      setCompletedAll(true);
-      setCelebrateTrigger((c) => c + 1);
-      playTone("win");
+      setStage2Mode(true);
+      setS2Idx(0);
+      setS2Selected(null);
+      setS2Status("idle");
     }
   };
 
@@ -494,12 +627,206 @@ export const SandiCuacaMission: React.FC<SandiCuacaMissionProps> = ({
     ? 100
     : Math.round(((stepIndex + (isSolvedStep ? 1 : 0)) / totalSteps) * 100);
 
+  if (stage2Mode) {
+    const q2 = WEATHER_STAGE2_QUESTIONS[s2Idx];
+    const isLastS2 = s2Idx === WEATHER_STAGE2_QUESTIONS.length - 1;
+    return (
+      <div className="relative space-y-4">
+        <DecomposeSparkle3D
+          burstTrigger={burstTrigger}
+          celebrateTrigger={celebrateTrigger}
+        />
+
+        <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-extrabold">
+          <button
+            type="button"
+            onClick={() => setStage2Mode(false)}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-100 px-3 py-1 text-emerald-800"
+          >
+            <Check className="h-3.5 w-3.5" />
+            Tahap 1: 20 Soal Sandi Cuaca
+          </button>
+          <span className="text-slate-400">→</span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-400 bg-purple-100 px-3 py-1 text-purple-900 ring-2 ring-purple-200">
+            Tahap 2: Cek Fakta &amp; Negasi
+          </span>
+        </div>
+
+        <div className="space-y-3 rounded-3xl border-2 border-purple-200 bg-gradient-to-b from-purple-50/70 via-white to-sky-50/40 p-4 text-center shadow-sm">
+          <div className="flex items-center justify-between text-xs font-bold">
+            <span className="rounded-full bg-purple-100 px-3 py-1 font-black text-purple-900">
+              Tahap 2 • {q2.tag}
+            </span>
+            <span className="text-slate-500">
+              {s2Idx + 1} / {WEATHER_STAGE2_QUESTIONS.length}
+            </span>
+          </div>
+
+          <div className="mx-auto grid max-w-sm grid-cols-3 gap-2 rounded-2xl border border-purple-200 bg-white p-3 shadow-xs">
+            {(["bintang", "awan", "matahari"] as const).map((sym) => (
+              <div
+                key={`w2-${sym}`}
+                className="flex flex-col items-center gap-1 rounded-xl border border-slate-200 bg-sky-50/60 py-2"
+              >
+                <span className="text-2xl leading-none">
+                  {sym === "bintang" ? "⭐" : sym === "awan" ? "☁️" : "☀️"}
+                </span>
+                <span className="text-xs font-black text-slate-400">↓</span>
+                <span className="text-xl font-black text-[#222052]">
+                  {WEATHER_TO_SHAPE[sym]}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <p className="text-sm font-extrabold text-slate-900 sm:text-base">{q2.prompt}</p>
+        </div>
+
+        <div
+          className={`grid gap-3 ${
+            q2.choices.length === 2 ? "grid-cols-2" : "grid-cols-1 sm:grid-cols-3"
+          }`}
+        >
+          {q2.choices.map((ch) => {
+            const isSelected = s2Selected === ch.id;
+            const isCorrect = s2Status === "correct" && ch.id === q2.correctId;
+            const isWrong = s2Status === "wrong" && isSelected;
+            return (
+              <button
+                key={ch.id}
+                type="button"
+                disabled={s2Status === "correct"}
+                onClick={() => {
+                  setS2Selected(ch.id);
+                  if (ch.id === q2.correctId) {
+                    playTone("good");
+                    setS2Status("correct");
+                    setBurstTrigger((c) => c + 1);
+                  } else {
+                    playTone("bad");
+                    setS2Status("wrong");
+                    onWrongAttempt?.();
+                  }
+                }}
+                className={`flex min-h-[54px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-b-4 p-3 text-sm font-extrabold transition-all ${
+                  isCorrect
+                    ? "border-emerald-500 border-b-emerald-700 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-300"
+                    : isWrong
+                      ? "animate-gentle-shake border-amber-500 border-b-amber-700 bg-amber-50 text-amber-900"
+                      : "border-slate-200 border-b-slate-300 bg-white text-slate-800 hover:border-purple-400"
+                }`}
+              >
+                {ch.weather && (
+                  <span className="text-2xl leading-none">
+                    {ch.weather === "bintang" ? "⭐" : ch.weather === "awan" ? "☁️" : "☀️"}
+                  </span>
+                )}
+                {ch.shape && (
+                  <span className="text-2xl font-black text-[#222052] leading-none">
+                    {ch.shape}
+                  </span>
+                )}
+                <div className="flex items-center gap-1.5">
+                  {ch.id === "true" && <Check className="size-4 text-emerald-600" />}
+                  {ch.id === "false" && <X className="size-4 text-rose-600" />}
+                  <span>{ch.label}</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {s2Status === "correct" && (
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-bold text-emerald-900 sm:text-sm">
+            {q2.okFeedback}
+          </div>
+        )}
+        {s2Status === "wrong" && (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs font-bold text-amber-900 sm:text-sm">
+            {q2.badFeedback}
+          </div>
+        )}
+
+        <div className="sticky bottom-0 z-20 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur-md">
+          {s2Status === "correct" ? (
+            <button
+              type="button"
+              onClick={() => {
+                if (isLastS2) {
+                  const bonus = gradeLevel === "5-6" ? 150 : 0;
+                  const finalScore = Math.max(400, 1000 - mistakes * 80) + bonus;
+                  saveGameBestScore("sandi-cuaca", finalScore);
+                  setBestScore((prev) => Math.max(prev, finalScore));
+                  try {
+                    window.localStorage.setItem(
+                      `nalarkode:sandi-cuaca:stage2:${gradeLevel}`,
+                      JSON.stringify({ done: true, score: finalScore }),
+                    );
+                  } catch {
+                    // Ignore storage errors
+                  }
+                  setStage2Mode(false);
+                  setCompletedAll(true);
+                  setCelebrateTrigger((c) => c + 1);
+                  playTone("win");
+                } else {
+                  setS2Idx((i) => i + 1);
+                  setS2Selected(null);
+                  setS2Status("idle");
+                }
+              }}
+              className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-b-4 border-emerald-800 bg-gradient-to-b from-emerald-500 to-emerald-700 px-5 py-2.5 text-sm font-extrabold text-white shadow-md"
+            >
+              {isLastS2 ? "Lihat Hasil & Ambil Bintang!" : "Lanjut Soal Berikutnya"}
+              <ChevronRight className="size-4" />
+            </button>
+          ) : s2Status === "wrong" ? (
+            <button
+              type="button"
+              onClick={() => {
+                setS2Selected(null);
+                setS2Status("idle");
+              }}
+              className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-b-4 border-amber-700 bg-gradient-to-b from-amber-400 to-amber-600 px-5 py-2.5 text-sm font-extrabold text-white shadow-md"
+            >
+              <RotateCcw className="size-4" />
+              Coba Lagi
+            </button>
+          ) : (
+            <p className="text-center text-xs font-semibold text-slate-500">
+              Pilih jawaban di atas ya!
+            </p>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="relative space-y-4">
       <DecomposeSparkle3D
         burstTrigger={burstTrigger}
         celebrateTrigger={celebrateTrigger}
       />
+
+      <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-extrabold">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-400 bg-sky-100 px-3 py-1 text-sky-900 ring-2 ring-sky-200">
+          Tahap 1: 20 Soal Sandi Cuaca
+        </span>
+        <span className="text-slate-400">→</span>
+        <button
+          type="button"
+          onClick={() => {
+            setStage2Mode(true);
+            setS2Idx(0);
+            setS2Selected(null);
+            setS2Status("idle");
+          }}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-purple-200 bg-purple-50 px-3 py-1 text-purple-700 hover:brightness-95"
+        >
+          Tahap 2: Cek Fakta &amp; Negasi
+        </button>
+      </div>
 
       {/* Progress & Best Score */}
       <div className="rounded-2xl border-2 border-indigo-100 bg-gradient-to-r from-sky-50 via-indigo-50/70 to-amber-50 p-3 shadow-sm">

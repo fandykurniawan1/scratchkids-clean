@@ -1108,9 +1108,7 @@ export function PlayLab({
                       currentQuestion.type === "school-combined" ||
                       currentQuestion.type === "school-code-fill" ||
                       currentQuestion.type === "school-logic-quiz"
-                        ? currentQuestion.type === "school-combined" && selectedGrade === "1-2"
-                          ? schoolCodeTable.slice(0, 5)
-                          : schoolCodeTable
+                        ? schoolCodeTable
                         : currentQuestion.type === "fruit-scale"
                           ? fruitWeightTable
                           : undefined

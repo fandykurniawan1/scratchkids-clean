@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CheckCircle2, ChevronRight, Flame, HelpCircle, Radar, RotateCcw, Sparkles, Trophy } from "lucide-react";
+import { Check, CheckCircle2, ChevronRight, Flame, HelpCircle, Radar, RotateCcw, Sparkles, Trophy, X } from "lucide-react";
 import { DecomposeSparkle3D } from "@/components/three/DecomposeSparkle3D";
 import { useAnimation3D } from "@/hooks/useAnimation3D";
 import { loadGameBestScores, saveGameBestScore } from "@/lib/gameScores";
@@ -160,6 +160,81 @@ function BlueStarfishSvg() {
   );
 }
 
+interface RadarStage2Question {
+  id: string;
+  tag: string;
+  prompt: string;
+  choices: Array<{ id: string; label: string }>;
+  correctId: string;
+  okFeedback: string;
+  badFeedback: string;
+}
+
+const RADAR_STAGE2_QUESTIONS: RadarStage2Question[] = [
+  {
+    id: "rc-s2-1",
+    tag: "Soal 1 • Cek Fakta",
+    prompt: "Cek Fakta: Mobil merah (🚗) berada di koordinat (A, 1).",
+    choices: [
+      { id: "true", label: "BENAR" },
+      { id: "false", label: "SALAH" },
+    ],
+    correctId: "true",
+    okFeedback: "✓ Benar! Mobil merah berada di kolom A baris 1.",
+    badFeedback: "✗ Lihat pojok kiri atas radar: 🚗 ada di (A, 1).",
+  },
+  {
+    id: "rc-s2-2",
+    tag: "Soal 2 • Cek Fakta Ganda",
+    prompt: "Cek Fakta Ganda: Pesawat (✈️) berada di kolom E DAN baris 3.",
+    choices: [
+      { id: "true", label: "BENAR" },
+      { id: "false", label: "SALAH" },
+    ],
+    correctId: "true",
+    okFeedback: "✓ Benar! ✈️ terletak tepat di pertemuan kolom E dan baris 3.",
+    badFeedback: "✗ Cek kolom E dan baris 3 pada peta radar: di sana ada ✈️.",
+  },
+  {
+    id: "rc-s2-3",
+    tag: "Soal 3 • Negasi Dasar (BUKAN)",
+    prompt: "Pilih benda yang BUKAN berada di baris 2!",
+    choices: [
+      { id: "a", label: "a. Bola basket (🏀)" },
+      { id: "b", label: "b. Gunting (✂️)" },
+      { id: "c", label: "c. Helikopter (🚁)" },
+    ],
+    correctId: "c",
+    okFeedback: "✓ Tepat! Helikopter ada di (B, 6), jadi BUKAN di baris 2.",
+    badFeedback: "✗ Bola basket (C, 2) dan Gunting (I, 2) ada di baris 2.",
+  },
+  {
+    id: "rc-s2-4",
+    tag: "Soal 4 • Negasi & Cek Fakta",
+    prompt: "Pernyataan: Rumah (🏠) TIDAK berada di kolom G.",
+    choices: [
+      { id: "true", label: "BENAR" },
+      { id: "false", label: "SALAH" },
+    ],
+    correctId: "true",
+    okFeedback: "✓ Benar! Rumah ada di kolom B baris 9, jadi memang TIDAK di kolom G.",
+    badFeedback: "✗ Di (G, 9) ada burung merah 🐦, sedangkan rumah 🏠 di (B, 9).",
+  },
+  {
+    id: "rc-s2-5",
+    tag: "Soal 5 • Tantangan Negasi",
+    prompt: "Pilih objek yang BUKAN berada di baris 1, TETAPI berada di kolom G!",
+    choices: [
+      { id: "a", label: "a. Boneka beruang (🧸)" },
+      { id: "b", label: "b. Burung merah (🐦)" },
+      { id: "c", label: "c. Rumah (🏠)" },
+    ],
+    correctId: "b",
+    okFeedback: "✓ Tepat! Burung merah ada di (G, 9): bukan baris 1 DAN di kolom G.",
+    badFeedback: "✗ 🧸 ada di baris 1 (G, 1), sedangkan 🏠 ada di kolom B.",
+  },
+];
+
 export function RadarKoordinatMission({
   gradeLevel = "3-4",
   soundMuted,
@@ -168,6 +243,8 @@ export function RadarKoordinatMission({
 }: RadarKoordinatMissionProps) {
   const { prefersReducedMotion } = useAnimation3D();
   const [idx, setIdx] = useState(0);
+  const [stage2Mode, setStage2Mode] = useState(false);
+  const [s2Idx, setS2Idx] = useState(0);
   const [selectedId, setSelectedId] = useState<"a" | "b" | "c" | null>(null);
   const [status, setStatus] = useState<"idle" | "correct" | "wrong">("idle");
   const [shakingOpt, setShakingOpt] = useState<"a" | "b" | "c" | null>(null);
@@ -230,11 +307,17 @@ export function RadarKoordinatMission({
     }
   };
 
+  const [s2Selected, setS2Selected] = useState<string | null>(null);
+  const [s2Status, setS2Status] = useState<"idle" | "correct" | "wrong">("idle");
+
   const handleNextOrFinish = () => {
     if (isLast) {
       const saved = saveGameBestScore("radar-koordinat", score);
       setBestScore(saved.bestScore);
-      onAllSolved();
+      setStage2Mode(true);
+      setS2Idx(0);
+      setS2Selected(null);
+      setS2Status("idle");
     } else {
       setIdx((i) => i + 1);
       setSelectedId(null);
@@ -244,11 +327,169 @@ export function RadarKoordinatMission({
     }
   };
 
+  if (stage2Mode) {
+    const q2 = RADAR_STAGE2_QUESTIONS[s2Idx];
+    const isLastS2 = s2Idx === RADAR_STAGE2_QUESTIONS.length - 1;
+    return (
+      <div className="relative overflow-hidden rounded-3xl p-1">
+        <DecomposeSparkle3D burstTrigger={burstKey} celebrateTrigger={celebrateKey} />
+        <div className="relative z-10 space-y-4">
+          <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-extrabold">
+            <button
+              type="button"
+              onClick={() => setStage2Mode(false)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-100 px-3 py-1 text-emerald-800"
+            >
+              <Check className="h-3.5 w-3.5" />
+              Tahap 1: Radar Koordinat
+            </button>
+            <span className="text-slate-400">→</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-400 bg-purple-100 px-3 py-1 text-purple-900 ring-2 ring-purple-200">
+              Tahap 2: Cek Fakta &amp; Negasi
+            </span>
+          </div>
+
+          <div className="rounded-3xl border-2 border-purple-200 bg-gradient-to-b from-purple-50/70 via-white to-sky-50/40 p-4 text-center shadow-sm">
+            <div className="mb-2 flex items-center justify-between text-xs font-bold">
+              <span className="rounded-full bg-purple-100 px-3 py-1 font-black text-purple-900">
+                Tahap 2 • {q2.tag}
+              </span>
+              <span className="text-slate-500">
+                {s2Idx + 1} / {RADAR_STAGE2_QUESTIONS.length}
+              </span>
+            </div>
+            <p className="text-sm font-extrabold text-slate-900 sm:text-base">{q2.prompt}</p>
+          </div>
+
+          <div
+            className={`grid gap-3 ${
+              q2.choices.length === 2 ? "grid-cols-2" : "grid-cols-1 sm:grid-cols-3"
+            }`}
+          >
+            {q2.choices.map((ch) => {
+              const isSelected = s2Selected === ch.id;
+              const isCorrect = s2Status === "correct" && ch.id === q2.correctId;
+              const isWrong = s2Status === "wrong" && isSelected;
+              return (
+                <button
+                  key={ch.id}
+                  type="button"
+                  disabled={s2Status === "correct"}
+                  onClick={() => {
+                    setS2Selected(ch.id);
+                    if (ch.id === q2.correctId) {
+                      playNodeClickSound(soundMuted);
+                      setS2Status("correct");
+                      setBurstKey((k) => k + 1);
+                    } else {
+                      playLockedSound(soundMuted);
+                      setS2Status("wrong");
+                      onWrongAttempt();
+                    }
+                  }}
+                  className={`flex min-h-[54px] cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-b-4 p-3 text-sm font-extrabold transition-all ${
+                    isCorrect
+                      ? "border-emerald-500 border-b-emerald-700 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-300"
+                      : isWrong
+                        ? "animate-gentle-shake border-amber-500 border-b-amber-700 bg-amber-50 text-amber-900"
+                        : "border-slate-200 border-b-slate-300 bg-white text-slate-800 hover:border-purple-400"
+                  }`}
+                >
+                  {ch.id === "true" && <Check className="size-4 text-emerald-600" />}
+                  {ch.id === "false" && <X className="size-4 text-rose-600" />}
+                  <span>{ch.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {s2Status === "correct" && (
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-bold text-emerald-900 sm:text-sm">
+              {q2.okFeedback}
+            </div>
+          )}
+          {s2Status === "wrong" && (
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs font-bold text-amber-900 sm:text-sm">
+              {q2.badFeedback}
+            </div>
+          )}
+
+          <div className="sticky bottom-0 z-20 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur-md">
+            {s2Status === "correct" ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (isLastS2) {
+                    const bonus = gradeLevel === "5-6" ? 150 : 0;
+                    const finalScore = Math.max(score, 400) + bonus;
+                    const saved = saveGameBestScore("radar-koordinat", finalScore);
+                    setBestScore(saved.bestScore);
+                    try {
+                      window.localStorage.setItem(
+                        `nalarkode:radar-koordinat:stage2:${gradeLevel}`,
+                        JSON.stringify({ done: true, score: finalScore }),
+                      );
+                    } catch {
+                      // Ignore storage errors
+                    }
+                    onAllSolved();
+                  } else {
+                    setS2Idx((i) => i + 1);
+                    setS2Selected(null);
+                    setS2Status("idle");
+                  }
+                }}
+                className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-b-4 border-emerald-800 bg-gradient-to-b from-emerald-500 to-emerald-700 px-5 py-2.5 text-sm font-extrabold text-white shadow-md"
+              >
+                {isLastS2 ? "Selesai & Ambil Bintang!" : "Lanjut Soal Berikutnya"}
+                <ChevronRight className="size-4" />
+              </button>
+            ) : s2Status === "wrong" ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setS2Selected(null);
+                  setS2Status("idle");
+                }}
+                className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-b-4 border-amber-700 bg-gradient-to-b from-amber-400 to-amber-600 px-5 py-2.5 text-sm font-extrabold text-white shadow-md"
+              >
+                <RotateCcw className="size-4" />
+                Coba Lagi
+              </button>
+            ) : (
+              <p className="text-center text-xs font-semibold text-slate-500">
+                Pilih jawaban di atas ya!
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="relative overflow-hidden rounded-3xl p-1">
       <DecomposeSparkle3D burstTrigger={burstKey} celebrateTrigger={celebrateKey} />
 
       <div className="relative z-10 space-y-3.5">
+        <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-extrabold">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-400 bg-sky-100 px-3 py-1 text-sky-900 ring-2 ring-sky-200">
+            Tahap 1: Radar Koordinat
+          </span>
+          <span className="text-slate-400">→</span>
+          <button
+            type="button"
+            onClick={() => {
+              setStage2Mode(true);
+              setS2Idx(0);
+              setS2Selected(null);
+              setS2Status("idle");
+            }}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-purple-200 bg-purple-50 px-3 py-1 text-purple-700 hover:brightness-95"
+          >
+            Tahap 2: Cek Fakta &amp; Negasi
+          </button>
+        </div>
         {/* Progress & Score Pills */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
           <div className="flex items-center gap-2">

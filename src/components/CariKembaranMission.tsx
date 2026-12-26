@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Check, Flame, Shuffle, Sparkles, Trophy } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, CheckCircle2, ChevronRight, Flame, RotateCcw, Sparkles, Trophy, X } from "lucide-react";
 import {
   TWIN_ANIMALS,
   TWIN_MATCH_ROWS,
@@ -30,22 +30,14 @@ function CuteBirdSvg({
 }) {
   return (
     <svg viewBox="0 0 64 64" fill="none" className={className} aria-label={label}>
-      {/* Tail */}
       <path d="M10 30L4 23L13 24L8 34L10 30Z" fill={wingColor} />
-      {/* Body */}
       <ellipse cx="32" cy="34" rx="18" ry="16" fill={bodyColor} stroke="#334155" strokeWidth="2.2" />
-      {/* Crest */}
       <path d="M30 18C29 12 34 10 36 15C38 11 41 13 38 18" fill={wingColor} stroke="#334155" strokeWidth="1.8" strokeLinecap="round" />
-      {/* Wing */}
       <ellipse cx="27" cy="36" rx="9" ry="6.5" transform="rotate(-10 27 36)" fill={wingColor} stroke="#334155" strokeWidth="1.8" />
-      {/* Eye */}
       <circle cx="40" cy="28" r="3.2" fill="#0F172A" />
       <circle cx="41" cy="27" r="1.1" fill="#FFFFFF" />
-      {/* Cheek */}
       <circle cx="37" cy="34" r="2.6" fill="#FDA4AF" opacity="0.7" />
-      {/* Beak */}
       <polygon points="48,30 58,33 48,37" fill="#FBBF24" stroke="#92400E" strokeWidth="1.8" strokeLinejoin="round" />
-      {/* Legs */}
       <path d="M27 50V56M37 50V56" stroke="#EA580C" strokeWidth="2.5" strokeLinecap="round" />
     </svg>
   );
@@ -73,7 +65,6 @@ function TwinAnimalIcon({ item }: { item: TwinAnimalItem }) {
     );
   }
 
-  // Distinct hue-rotate filter for same-shape, different-color decoys
   const filterClass =
     item.id === "blue-chick"
       ? "hue-rotate-[175deg] saturate-150"
@@ -94,33 +85,143 @@ function TwinAnimalIcon({ item }: { item: TwinAnimalItem }) {
   );
 }
 
-function shuffleArray<T>(arr: T[]): T[] {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
+function build20TwinRows(grade: GradeLevel): TwinMatchRow[] {
+  const allIds = Object.keys(TWIN_ANIMALS);
+  const seed = grade === "1-2" ? 3101 : grade === "3-4" ? 4101 : 5101;
+  const optCount = grade === "1-2" ? 3 : 5;
 
-function generateExtraChallengeRows(): TwinMatchRow[] {
-  const configs: { targetId: string; decoyId: string; others: string[] }[] = [
-    { targetId: "pink-bird", decoyId: "blue-bird", others: ["chick", "turtle"] },
-    { targetId: "chick", decoyId: "blue-chick", others: ["hedgehog", "caterpillar"] },
-    { targetId: "turtle", decoyId: "orange-turtle", others: ["pink-bird", "chick"] },
-    { targetId: "caterpillar", decoyId: "purple-caterpillar", others: ["hedgehog", "turtle"] },
-    { targetId: "pink-bird", decoyId: "blue-bird", others: ["caterpillar", "hedgehog"] },
+  const base: TwinMatchRow[] = TWIN_MATCH_ROWS.map((row, rIdx) => {
+    if (grade === "1-2") {
+      const distractors = row.optionIds.filter((id) => id !== row.targetId).slice(0, 2);
+      const merged = shuffleDeterministic([row.targetId, ...distractors], seed + rIdx * 13);
+      return { ...row, optionIds: merged };
+    }
+    if (grade === "5-6") {
+      return {
+        ...row,
+        optionIds: shuffleDeterministic(row.optionIds, seed + rIdx * 19),
+      };
+    }
+    return row;
+  });
+
+  const rows: TwinMatchRow[] = [...base];
+  const pairDecoys: Array<[string, string]> = [
+    ["pink-bird", "blue-bird"],
+    ["blue-bird", "pink-bird"],
+    ["chick", "blue-chick"],
+    ["blue-chick", "chick"],
+    ["turtle", "orange-turtle"],
+    ["orange-turtle", "turtle"],
+    ["caterpillar", "purple-caterpillar"],
+    ["purple-caterpillar", "caterpillar"],
+    ["hedgehog", "turtle"],
   ];
 
-  return shuffleArray(configs).map((cfg, idx) => {
-    // Include TWO identical targets + 1 same-shape different-color decoy + 2 other animals
-    const options = shuffleArray([cfg.targetId, cfg.targetId, cfg.decoyId, ...cfg.others]);
-    return {
-      id: `extra-${idx}-${Date.now()}`,
-      targetId: cfg.targetId,
-      optionIds: options,
-    };
-  });
+  for (let i = base.length; i < 20; i += 1) {
+    const [targetId, sameShapeDecoy] = pairDecoys[i % pairDecoys.length];
+    const others = shuffleDeterministic(
+      allIds.filter((id) => id !== targetId && id !== sameShapeDecoy),
+      seed + i * 31,
+    );
+    const optionPool =
+      i < 7
+        ? [targetId, ...others.slice(0, optCount - 1)]
+        : [targetId, sameShapeDecoy, ...others.slice(0, optCount - 2)];
+    rows.push({
+      id: `ck-${grade}-${i + 1}`,
+      targetId,
+      optionIds: shuffleDeterministic(optionPool, seed + i * 47),
+    });
+  }
+
+  return rows;
+}
+
+interface TwinStage2Question {
+  id: string;
+  tag: string;
+  prompt: string;
+  previewIds: string[];
+  choices: Array<{ id: string; label: string; animalId?: string }>;
+  correctId: string;
+  okFeedback: string;
+  badFeedback: string;
+}
+
+function buildTwinStage2Questions(grade: GradeLevel): TwinStage2Question[] {
+  const isUpper = grade === "5-6";
+  return [
+    {
+      id: "ck-s2-1",
+      tag: "Soal 1 • Cek Fakta",
+      prompt: "Cek Fakta: Burung Pink dan Burung Biru memiliki bentuk yang sama, tetapi warnanya berbeda.",
+      previewIds: ["pink-bird", "blue-bird"],
+      choices: [
+        { id: "true", label: "BENAR" },
+        { id: "false", label: "SALAH" },
+      ],
+      correctId: "true",
+      okFeedback: "✓ Benar! Keduanya berbentuk burung, tetapi satu pink dan satu biru.",
+      badFeedback: "✗ Lihat gambar: keduanya berbentuk burung dengan warna berbeda.",
+    },
+    {
+      id: "ck-s2-2",
+      tag: "Soal 2 • Cek Fakta Ganda",
+      prompt: isUpper
+        ? "Cek Fakta Ganda: Kura-kura Oranye berwarna oranye DAN berbentuk kura-kura."
+        : "Cek Fakta Ganda: Anak Ayam Kuning berwarna kuning DAN berbentuk anak ayam.",
+      previewIds: isUpper ? ["orange-turtle"] : ["chick"],
+      choices: [
+        { id: "true", label: "BENAR" },
+        { id: "false", label: "SALAH" },
+      ],
+      correctId: "true",
+      okFeedback: "✓ Benar! Kedua ciri (warna DAN bentuk) sesuai dengan gambar.",
+      badFeedback: "✗ Periksa warna dan bentuknya: keduanya cocok dengan gambar.",
+    },
+    {
+      id: "ck-s2-3",
+      tag: "Soal 3 • Negasi Dasar (BUKAN)",
+      prompt: "Pilih hewan yang BUKAN berwarna hijau!",
+      previewIds: ["turtle", "caterpillar", "hedgehog"],
+      choices: [
+        { id: "a", label: "a. Kura-kura Hijau", animalId: "turtle" },
+        { id: "b", label: "b. Ulat Hijau", animalId: "caterpillar" },
+        { id: "c", label: "c. Landak Cokelat", animalId: "hedgehog" },
+      ],
+      correctId: "c",
+      okFeedback: "✓ Tepat! Landak berwarna cokelat, jadi BUKAN berwarna hijau.",
+      badFeedback: "✗ Kura-kura dan ulat berwarna hijau; cari yang BUKAN hijau.",
+    },
+    {
+      id: "ck-s2-4",
+      tag: "Soal 4 • Negasi & Cek Fakta",
+      prompt: "Pernyataan: Anak Ayam Biru BUKAN berwarna kuning.",
+      previewIds: ["blue-chick"],
+      choices: [
+        { id: "true", label: "BENAR" },
+        { id: "false", label: "SALAH" },
+      ],
+      correctId: "true",
+      okFeedback: "✓ Benar! Anak Ayam Biru berwarna biru, jadi memang BUKAN kuning.",
+      badFeedback: "✗ Karena warnanya biru, pernyataan 'BUKAN kuning' bernilai BENAR.",
+    },
+    {
+      id: "ck-s2-5",
+      tag: "Soal 5 • Tantangan Negasi",
+      prompt: "Pilih hewan yang BUKAN berwarna kuning, TETAPI berbentuk burung!",
+      previewIds: ["chick", "blue-bird", "purple-caterpillar"],
+      choices: [
+        { id: "a", label: "a. Anak Ayam Kuning", animalId: "chick" },
+        { id: "b", label: "b. Burung Biru", animalId: "blue-bird" },
+        { id: "c", label: "c. Ulat Ungu", animalId: "purple-caterpillar" },
+      ],
+      correctId: "b",
+      okFeedback: "✓ Tepat! Burung Biru bukan berwarna kuning DAN berbentuk burung.",
+      badFeedback: "✗ Syaratnya dua: BUKAN kuning DAN berbentuk burung.",
+    },
+  ];
 }
 
 export function CariKembaranMission({
@@ -129,96 +230,154 @@ export function CariKembaranMission({
   onWrongAttempt,
   onAllSolved,
 }: CariKembaranMissionProps) {
-  const [rows, setRows] = useState<TwinMatchRow[]>(() => {
-    if (gradeLevel === "1-2") {
-      return TWIN_MATCH_ROWS.map((row) => {
-        const distractors = row.optionIds.filter((id) => id !== row.targetId).slice(0, 2);
-        const targetIdx = row.optionIds.indexOf(row.targetId);
-        const reduced =
-          targetIdx % 2 === 0
-            ? [row.targetId, ...distractors]
-            : [distractors[0], row.targetId, distractors[1]];
-        return { ...row, optionIds: reduced };
-      });
-    }
-    if (gradeLevel === "5-6") {
-      return TWIN_MATCH_ROWS.map((row, rIdx) => ({
-        ...row,
-        optionIds: shuffleDeterministic(row.optionIds, rIdx + 19),
-      }));
-    }
-    return TWIN_MATCH_ROWS;
-  });
-  const [isExtraMode, setIsExtraMode] = useState(false);
-  const [solvedRowIds, setSolvedRowIds] = useState<string[]>([]);
-  const [solvedChoiceKey, setSolvedChoiceKey] = useState<Record<string, number>>({});
+  const [rows, setRows] = useState<TwinMatchRow[]>(() => build20TwinRows(gradeLevel));
+  const [stage2Questions] = useState<TwinStage2Question[]>(() =>
+    buildTwinStage2Questions(gradeLevel),
+  );
+  const [stepIdx, setStepIdx] = useState(0);
+  const [chosenOptIdx, setChosenOptIdx] = useState<number | null>(null);
+  const [chosenS2Id, setChosenS2Id] = useState<string | null>(null);
+  const [status, setStatus] = useState<"idle" | "correct" | "wrong">("idle");
   const [wrongMsg, setWrongMsg] = useState<string | null>(null);
-  const [shakeRowId, setShakeRowId] = useState<string | null>(null);
-  const [shakeKey, setShakeKey] = useState(0);
-
   const [score, setScore] = useState(0);
   const [combo, setCombo] = useState(1);
   const [bestScore, setBestScore] = useState(
     () => loadGameBestScores()["cari-kembaran"] ?? 0,
   );
 
-  const allSolved = solvedRowIds.length === rows.length;
+  useEffect(() => {
+    setRows(build20TwinRows(gradeLevel));
+    setStepIdx(0);
+    setChosenOptIdx(null);
+    setChosenS2Id(null);
+    setStatus("idle");
+    setWrongMsg(null);
+    setScore(0);
+    setCombo(1);
+  }, [gradeLevel]);
 
-  const handleOptionClick = (row: TwinMatchRow, optionId: string, optionIdx: number) => {
-    // Prevent duplicate scoring on already-solved rows
-    if (solvedRowIds.includes(row.id)) return;
+  const stage1Count = rows.length;
+  const totalSteps = stage1Count + stage2Questions.length;
+  const isStage2 = stepIdx >= stage1Count;
+  const currentRow = !isStage2 ? rows[stepIdx] : null;
+  const currentS2 = isStage2 ? stage2Questions[stepIdx - stage1Count] : null;
+  const isLastStep = stepIdx === totalSteps - 1;
 
-    const targetItem = TWIN_ANIMALS[row.targetId];
+  if (!currentRow && !currentS2) return null;
+
+  const handleOptionClick = (optionId: string, optionIdx: number) => {
+    if (!currentRow || status === "correct") return;
+    const targetItem = TWIN_ANIMALS[currentRow.targetId];
     const chosenItem = TWIN_ANIMALS[optionId];
     if (!targetItem || !chosenItem) return;
 
-    // Strict == check: BOTH shape AND color must match!
     const isExactMatch =
       chosenItem.shape === targetItem.shape && chosenItem.color === targetItem.color;
 
     if (isExactMatch) {
       playNodeClickSound(soundMuted);
       setWrongMsg(null);
-      setShakeRowId(null);
-
+      setStatus("correct");
+      setChosenOptIdx(optionIdx);
       const nextScore = score + 100 * combo;
       setScore(nextScore);
-      setCombo((c) => c + 1);
-      setSolvedChoiceKey((prev) => ({ ...prev, [row.id]: optionIdx }));
-
-      const nextSolved = [...solvedRowIds, row.id];
-      setSolvedRowIds(nextSolved);
-
-      if (nextSolved.length === rows.length) {
-        const saved = saveGameBestScore("cari-kembaran", nextScore);
-        setBestScore(saved.bestScore);
-      }
+      setCombo((c) => Math.min(5, c + 1));
     } else {
       playLockedSound(soundMuted);
       onWrongAttempt();
       setCombo(1);
-      setShakeRowId(row.id);
-      setShakeKey((k) => k + 1);
+      setStatus("wrong");
       setWrongMsg("Belum sama persis, cek lagi bentuk & warnanya ya!");
     }
   };
 
-  const handleStartExtraMode = () => {
-    playNodeClickSound(soundMuted);
-    setIsExtraMode(true);
-    setRows(generateExtraChallengeRows());
-    setSolvedRowIds([]);
-    setSolvedChoiceKey({});
+  const handleStage2Click = (choiceId: string) => {
+    if (!currentS2 || status === "correct") return;
+    setChosenS2Id(choiceId);
+    if (choiceId === currentS2.correctId) {
+      playNodeClickSound(soundMuted);
+      setStatus("correct");
+      setWrongMsg(null);
+      const nextScore = score + 100 * combo;
+      setScore(nextScore);
+      setCombo((c) => Math.min(5, c + 1));
+    } else {
+      playLockedSound(soundMuted);
+      onWrongAttempt();
+      setCombo(1);
+      setStatus("wrong");
+      setWrongMsg(currentS2.badFeedback);
+    }
+  };
+
+  const handleNextOrFinish = () => {
+    if (isLastStep) {
+      const bonus = gradeLevel === "5-6" ? 150 : 0;
+      const finalScore = Math.max(score, 400) + bonus;
+      const saved = saveGameBestScore("cari-kembaran", finalScore);
+      setBestScore(saved.bestScore);
+      try {
+        window.localStorage.setItem(
+          `nalarkode:cari-kembaran:stage2:${gradeLevel}`,
+          JSON.stringify({ done: true, score: finalScore }),
+        );
+      } catch {
+        // Ignore storage errors
+      }
+      onAllSolved();
+    } else {
+      setStepIdx((i) => i + 1);
+      setChosenOptIdx(null);
+      setChosenS2Id(null);
+      setStatus("idle");
+      setWrongMsg(null);
+    }
+  };
+
+  const jumpToStage = (targetIdx: number) => {
+    setStepIdx(targetIdx);
+    setChosenOptIdx(null);
+    setChosenS2Id(null);
+    setStatus("idle");
     setWrongMsg(null);
-    setShakeRowId(null);
   };
 
   return (
     <div className="space-y-4">
+      {/* Stage Stepper (Unlocked / Bebas Pilih) */}
+      <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-extrabold">
+        <button
+          type="button"
+          onClick={() => jumpToStage(0)}
+          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 transition-all hover:brightness-95 ${
+            !isStage2
+              ? "border-emerald-400 bg-emerald-100 text-emerald-900 shadow-xs ring-2 ring-emerald-200"
+              : "border-emerald-300 bg-emerald-100 text-emerald-800"
+          }`}
+        >
+          {isStage2 && <Check className="h-3.5 w-3.5" />}
+          Tahap 1: 20 Soal Kembaran
+        </button>
+        <span className="text-slate-400">→</span>
+        <button
+          type="button"
+          onClick={() => jumpToStage(stage1Count)}
+          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 transition-all hover:brightness-95 ${
+            isStage2
+              ? "border-purple-400 bg-purple-100 text-purple-900 shadow-xs ring-2 ring-purple-200"
+              : "border-purple-200 bg-purple-50 text-purple-700"
+          }`}
+        >
+          Tahap 2: Cek Fakta &amp; Negasi
+        </button>
+      </div>
+
       {/* Progress & Score Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
         <span className="rounded-full bg-emerald-50 px-3 py-1 text-emerald-800 ring-1 ring-emerald-200">
-          {solvedRowIds.length} / {rows.length} Kembaran Ditemukan
+          {isStage2
+            ? `Tahap 2 • Soal ${stepIdx - stage1Count + 1} / ${stage2Questions.length}`
+            : `Soal ${stepIdx + 1} / ${stage1Count}`}
         </span>
 
         <div className="flex items-center gap-1.5">
@@ -243,142 +402,205 @@ export function CariKembaranMission({
         </div>
       </div>
 
-      {isExtraMode && (
-        <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2 text-xs font-bold text-indigo-800">
-          ✨ Tantangan Ekstra: Awas ada hewan yang bentuknya sama tapi warnanya beda!
+      <div className="grid grid-cols-5 gap-1 sm:grid-cols-10">
+        {Array.from({ length: totalSteps }, (_, idx) => (
+          <div
+            key={`ck-dot-${idx}`}
+            className={`h-2 rounded-full transition-all ${
+              idx < stepIdx || (idx === stepIdx && status === "correct")
+                ? "bg-emerald-500"
+                : idx === stepIdx
+                  ? idx >= stage1Count
+                    ? "bg-purple-600"
+                    : "bg-indigo-600"
+                  : idx >= stage1Count
+                    ? "bg-purple-100"
+                    : "bg-slate-200"
+            }`}
+          />
+        ))}
+      </div>
+
+      {!isStage2 && currentRow ? (
+        <div
+          key={currentRow.id}
+          className={`flex flex-col gap-3 rounded-2xl border-2 p-4 transition sm:flex-row sm:items-center ${
+            status === "correct"
+              ? "border-emerald-400 bg-emerald-50/60 shadow-sm"
+              : status === "wrong"
+                ? "animate-gentle-shake border-amber-400 bg-amber-50/50"
+                : "border-slate-200 bg-white shadow-xs"
+          }`}
+        >
+          <div className="flex shrink-0 items-center justify-center gap-2 rounded-2xl border-2 border-indigo-300 border-b-4 border-b-indigo-400 bg-gradient-to-b from-indigo-50 to-white px-4 py-3 shadow-sm sm:w-32 sm:flex-col sm:gap-1.5">
+            <span className="rounded-full bg-indigo-600 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider text-white">
+              TARGET
+            </span>
+            {TWIN_ANIMALS[currentRow.targetId] && (
+              <TwinAnimalIcon item={TWIN_ANIMALS[currentRow.targetId]} />
+            )}
+          </div>
+
+          <div
+            className={`grid flex-1 gap-2 ${
+              currentRow.optionIds.length === 3 ? "grid-cols-3" : "grid-cols-5"
+            }`}
+          >
+            {currentRow.optionIds.map((optId, optIdx) => {
+              const optItem = TWIN_ANIMALS[optId];
+              if (!optItem) return null;
+              const isChosenCorrect = status === "correct" && chosenOptIdx === optIdx;
+
+              return (
+                <button
+                  key={`${currentRow.id}-opt-${optIdx}`}
+                  type="button"
+                  disabled={status === "correct"}
+                  onClick={() => handleOptionClick(optId, optIdx)}
+                  aria-label={optItem.name}
+                  className={`relative flex min-h-[64px] cursor-pointer items-center justify-center rounded-2xl border-2 border-b-4 p-2 shadow-sm transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0.5 disabled:cursor-default ${
+                    isChosenCorrect
+                      ? "scale-105 border-emerald-500 border-b-emerald-700 bg-gradient-to-b from-emerald-100 to-amber-50 ring-4 ring-emerald-300"
+                      : status === "correct"
+                        ? "border-slate-200 border-b-slate-300 bg-slate-50 opacity-55"
+                        : "border-slate-200 border-b-slate-300 bg-gradient-to-b from-white to-slate-50 hover:border-indigo-400"
+                  }`}
+                >
+                  <TwinAnimalIcon item={optItem} />
+                  {isChosenCorrect && (
+                    <span className="absolute -top-1.5 -right-1.5 inline-flex size-5 items-center justify-center rounded-full bg-emerald-500 text-white shadow">
+                      <Check className="size-3.5 stroke-[3]" />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : currentS2 ? (
+        <div key={currentS2.id} className="space-y-4">
+          <div className="rounded-3xl border-2 border-purple-200 bg-gradient-to-b from-purple-50/70 via-white to-emerald-50/40 p-4 shadow-sm">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="rounded-full bg-purple-100 px-3 py-1 text-xs font-black text-purple-900">
+                {currentS2.tag}
+              </span>
+            </div>
+            <div className="mb-3 flex flex-wrap items-center justify-center gap-3">
+              {currentS2.previewIds.map((pid) => {
+                const it = TWIN_ANIMALS[pid];
+                if (!it) return null;
+                return (
+                  <div
+                    key={`p-${pid}`}
+                    className="flex flex-col items-center gap-1 rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-xs"
+                  >
+                    <TwinAnimalIcon item={it} />
+                    <span className="text-[11px] font-extrabold text-slate-700">
+                      {it.name}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="text-center text-sm font-extrabold text-slate-900 sm:text-base">
+              {currentS2.prompt}
+            </p>
+          </div>
+
+          <div
+            className={`grid gap-3 ${
+              currentS2.choices.length === 2 ? "grid-cols-2" : "grid-cols-1 sm:grid-cols-3"
+            }`}
+          >
+            {currentS2.choices.map((ch) => {
+              const isSelected = chosenS2Id === ch.id;
+              const isCorrect = status === "correct" && ch.id === currentS2.correctId;
+              const isWrong = status === "wrong" && isSelected;
+              const animal = ch.animalId ? TWIN_ANIMALS[ch.animalId] : null;
+              return (
+                <button
+                  key={ch.id}
+                  type="button"
+                  disabled={status === "correct"}
+                  onClick={() => handleStage2Click(ch.id)}
+                  className={`flex min-h-[56px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-b-4 p-3 font-extrabold transition-all ${
+                    isCorrect
+                      ? "border-emerald-500 border-b-emerald-700 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-300"
+                      : isWrong
+                        ? "animate-gentle-shake border-amber-500 border-b-amber-700 bg-amber-50 text-amber-900"
+                        : "border-slate-200 border-b-slate-300 bg-white text-slate-800 hover:border-purple-400"
+                  }`}
+                >
+                  {animal && <TwinAnimalIcon item={animal} />}
+                  <div className="flex items-center gap-1.5 text-sm">
+                    {ch.id === "true" && <Check className="size-4 text-emerald-600" />}
+                    {ch.id === "false" && <X className="size-4 text-rose-600" />}
+                    <span>{ch.label}</span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
+
+      {status === "correct" && (
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-bold text-emerald-900 sm:text-sm">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="size-5 shrink-0 text-emerald-600" />
+            <span>
+              {isStage2 && currentS2
+                ? currentS2.okFeedback
+                : "✓ Benar! Bentuk DAN warna sama persis (==)!"}
+            </span>
+          </div>
         </div>
       )}
 
-      {/* 5 Rows: TARGET Left + 5 Glossy Animal Buttons Right */}
-      <div className="space-y-3">
-        {rows.map((row) => {
-          const targetItem = TWIN_ANIMALS[row.targetId];
-          const isRowSolved = solvedRowIds.includes(row.id);
-          const isShaking = shakeRowId === row.id;
-
-          if (!targetItem) return null;
-
-          return (
-            <div
-              key={isShaking ? `${row.id}-${shakeKey}` : row.id}
-              className={`flex flex-col gap-2.5 rounded-2xl border-2 p-3 transition sm:flex-row sm:items-center sm:gap-3 ${
-                isRowSolved
-                  ? "border-emerald-400 bg-emerald-50/60 shadow-sm"
-                  : isShaking
-                    ? "animate-gentle-shake border-amber-400 bg-amber-50/50"
-                    : "border-slate-200 bg-white shadow-xs"
-              }`}
-            >
-              {/* Glossy TARGET Card */}
-              <div className="flex shrink-0 items-center justify-center gap-2 rounded-2xl border-2 border-indigo-300 border-b-4 border-b-indigo-400 bg-gradient-to-b from-indigo-50 to-white px-3 py-2 shadow-sm sm:w-28 sm:flex-col sm:gap-1">
-                <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-white">
-                  TARGET
-                </span>
-                <TwinAnimalIcon item={targetItem} />
-              </div>
-
-              {/* 5 Glossy Animal Option Buttons */}
-              <div className="grid flex-1 grid-cols-5 gap-1.5 sm:gap-2">
-                {row.optionIds.map((optId, optIdx) => {
-                  const optItem = TWIN_ANIMALS[optId];
-                  if (!optItem) return null;
-
-                  const isChosenCorrect = isRowSolved && solvedChoiceKey[row.id] === optIdx;
-
-                  return (
-                    <button
-                      key={`${row.id}-opt-${optIdx}`}
-                      type="button"
-                      disabled={isRowSolved}
-                      onClick={() => handleOptionClick(row, optId, optIdx)}
-                      aria-label={optItem.name}
-                      className={`relative flex min-h-[56px] cursor-pointer items-center justify-center rounded-2xl border-2 border-b-4 p-1.5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:scale-105 active:translate-y-0.5 active:scale-95 disabled:cursor-default disabled:hover:translate-y-0 disabled:hover:scale-100 ${
-                        isChosenCorrect
-                          ? "scale-105 border-emerald-500 border-b-emerald-700 bg-gradient-to-b from-emerald-100 to-amber-50 ring-4 ring-emerald-300"
-                          : isRowSolved
-                            ? "border-slate-200 border-b-slate-300 bg-slate-50 opacity-55"
-                            : "border-slate-200 border-b-slate-300 bg-gradient-to-b from-white to-slate-50 hover:border-indigo-400"
-                      }`}
-                    >
-                      <TwinAnimalIcon item={optItem} />
-                      {isChosenCorrect && (
-                        <span className="absolute -top-1.5 -right-1.5 inline-flex size-5 items-center justify-center rounded-full bg-emerald-500 text-white shadow">
-                          <Check className="size-3.5 stroke-[3]" />
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {wrongMsg && (
+      {wrongMsg && status === "wrong" && (
         <p className="text-center text-xs font-bold text-amber-700 sm:text-sm">{wrongMsg}</p>
       )}
 
-      {/* Python == Explanation & Extra Challenge Button */}
-      {allSolved && (
-        <div className="space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50/90 p-4 text-emerald-900">
-          <div className="flex items-start gap-2.5">
-            <Sparkles className="mt-0.5 size-5 shrink-0 text-emerald-600" />
-            <p className="text-xs leading-relaxed font-semibold sm:text-sm">
-              Keren! Mencari gambar yang sama persis di dalam barisan seperti ini di Python
-              ditulis dengan operator{" "}
-              <code className="rounded bg-white/90 px-1.5 py-0.5 font-mono text-xs font-bold text-indigo-700">
-                ==
-              </code>
-              , misalnya{" "}
-              <code className="rounded bg-white/90 px-1.5 py-0.5 font-mono text-xs font-bold text-indigo-700">
-                if hewan == target:
-              </code>
-              .
-            </p>
-          </div>
-
-          <div className="flex justify-center">
-            <button
-              type="button"
-              onClick={handleStartExtraMode}
-              className="inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-xl border-b-4 border-indigo-800 bg-gradient-to-b from-indigo-500 to-indigo-700 px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:-translate-y-0.5 active:translate-y-0.5"
-            >
-              <Shuffle className="size-4" />
-              Tantangan Ekstra (Acak)
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Sticky Primary CTA */}
       <div className="sticky bottom-0 z-20 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur-md">
-        {!allSolved ? (
-          <div className="space-y-1">
-            <p className="text-center text-xs font-semibold text-slate-500">
-              Temukan semua {rows.length} kembaran hewan di atas dulu ya!
-            </p>
-            <button
-              type="button"
-              disabled
-              className="flex min-h-[48px] w-full cursor-not-allowed items-center justify-center rounded-xl border-b-4 border-slate-300 bg-slate-200 px-5 py-2.5 text-sm font-extrabold text-slate-500"
-            >
-              Selesai &amp; Ambil Bintang!
-            </button>
-          </div>
-        ) : (
+        {status === "correct" ? (
+          <button
+            type="button"
+            onClick={handleNextOrFinish}
+            className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-b-4 border-emerald-800 bg-gradient-to-b from-emerald-500 to-emerald-700 px-5 py-2.5 text-sm font-extrabold text-white shadow-md transition hover:-translate-y-0.5 active:translate-y-0.5"
+          >
+            {isLastStep ? (
+              <>
+                <Sparkles className="size-4" />
+                Selesai &amp; Ambil Bintang!
+              </>
+            ) : stepIdx + 1 === stage1Count ? (
+              <>
+                Lanjut ke Tahap 2: Cek Fakta &amp; Negasi
+                <ChevronRight className="size-4" />
+              </>
+            ) : (
+              <>
+                Lanjut Soal Berikutnya
+                <ChevronRight className="size-4" />
+              </>
+            )}
+          </button>
+        ) : status === "wrong" ? (
           <button
             type="button"
             onClick={() => {
-              const saved = saveGameBestScore("cari-kembaran", score);
-              setBestScore(saved.bestScore);
-              onAllSolved();
+              setStatus("idle");
+              setWrongMsg(null);
             }}
-            className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-b-4 border-emerald-800 bg-gradient-to-b from-emerald-500 to-emerald-700 px-5 py-2.5 text-sm font-extrabold text-white shadow-md transition-all hover:-translate-y-0.5 active:translate-y-0.5"
+            className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-b-4 border-amber-700 bg-gradient-to-b from-amber-400 to-amber-600 px-5 py-2.5 text-sm font-extrabold text-white shadow-md transition"
           >
-            <Sparkles className="size-4" />
-            Selesai &amp; Ambil Bintang!
+            <RotateCcw className="size-4" />
+            Coba Lagi
           </button>
+        ) : (
+          <p className="text-center text-xs font-semibold text-slate-500">
+            Pilih jawaban yang tepat di atas ya!
+          </p>
         )}
       </div>
     </div>

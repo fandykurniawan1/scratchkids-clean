@@ -65,12 +65,10 @@ export function CodeTableBar({
       </div>
 
       <div
-        className={`relative z-10 [perspective:800px] ${
-          sticky
-            ? "flex gap-2 overflow-x-auto pb-1 sm:grid sm:overflow-visible sm:pb-0 " +
-              (items.length === 6 ? "sm:grid-cols-6" : "sm:grid-cols-5 lg:grid-cols-9")
-            : "grid grid-cols-3 gap-2.5 sm:grid-cols-3 " +
-              (items.length === 6 ? "lg:grid-cols-6" : "sm:grid-cols-5 lg:grid-cols-9")
+        className={`relative z-10 grid gap-2 [perspective:800px] ${
+          items.length === 6
+            ? "grid-cols-3 sm:grid-cols-6"
+            : "grid-cols-3 sm:grid-cols-5 lg:grid-cols-9"
         }`}
       >
         {items.map((item, idx) => {
@@ -85,7 +83,7 @@ export function CodeTableBar({
               aria-pressed={isSelected}
               style={{ animationDelay: `${(idx % 5) * 0.3}s` }}
               className={`animate-float group flex cursor-pointer flex-col items-center rounded-2xl border text-center transition-all duration-200 hover:-translate-y-1 hover:scale-105 hover:border-indigo-300 hover:shadow-xl active:scale-95 ${
-                sticky ? "w-[74px] shrink-0 px-1.5 py-1.5 sm:w-auto sm:shrink sm:px-2 sm:py-2" : "px-2 py-2.5"
+                sticky ? "px-1.5 py-1.5 sm:px-2 sm:py-2" : "px-2 py-2.5"
               } ${
                 isHinted
                   ? "animate-pulse border-amber-400 bg-amber-50/95 ring-2 ring-amber-300 shadow-md"

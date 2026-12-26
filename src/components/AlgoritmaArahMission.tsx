@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, ChevronRight, Compass, Flame, HelpCircle, RotateCcw, Sparkles, Trophy } from "lucide-react";
+import { Check, CheckCircle2, ChevronRight, Compass, Flame, HelpCircle, RotateCcw, Sparkles, Trophy, X } from "lucide-react";
 import { DecomposeSparkle3D } from "@/components/three/DecomposeSparkle3D";
 import { useAnimation3D } from "@/hooks/useAnimation3D";
 import { loadGameBestScores, saveGameBestScore } from "@/lib/gameScores";
@@ -142,6 +142,81 @@ function computePathCoords(arrows: DirArrow[]): { row: number; col: number }[] {
   return path;
 }
 
+interface AlgoStage2Question {
+  id: string;
+  tag: string;
+  prompt: string;
+  choices: Array<{ id: string; label: string; emoji?: string }>;
+  correctId: string;
+  okFeedback: string;
+  badFeedback: string;
+}
+
+const ALGO_STAGE2_QUESTIONS: AlgoStage2Question[] = [
+  {
+    id: "aa-s2-1",
+    tag: "Soal 1 • Cek Fakta",
+    prompt: "Cek Fakta: Dari START, langkah [→, →] berhenti tepat di Skuter (🛵).",
+    choices: [
+      { id: "true", label: "BENAR" },
+      { id: "false", label: "SALAH" },
+    ],
+    correctId: "true",
+    okFeedback: "✓ Benar! Dua langkah ke kanan dari START tiba di Skuter (🛵).",
+    badFeedback: "✗ Lihat baris atas grid: START → Pemadam → Skuter (🛵).",
+  },
+  {
+    id: "aa-s2-2",
+    tag: "Soal 2 • Cek Fakta Ganda",
+    prompt: "Cek Fakta Ganda: Helikopter (🚁) berada di baris paling bawah DAN tepat di bawah Truk Molen (🚚).",
+    choices: [
+      { id: "true", label: "BENAR" },
+      { id: "false", label: "SALAH" },
+    ],
+    correctId: "true",
+    okFeedback: "✓ Benar! Helikopter ada di baris paling bawah DAN di bawah Truk Molen.",
+    badFeedback: "✗ Cek kolom ke-3 pada grid: di bawah Truk Molen ada Helikopter (🚁).",
+  },
+  {
+    id: "aa-s2-3",
+    tag: "Soal 3 • Negasi Dasar (BUKAN)",
+    prompt: "Pilih kendaraan yang BUKAN berada di baris paling atas!",
+    choices: [
+      { id: "a", label: "a. Pemadam", emoji: "🚒" },
+      { id: "b", label: "b. Pesawat", emoji: "✈️" },
+      { id: "c", label: "c. Kapal", emoji: "🚢" },
+    ],
+    correctId: "c",
+    okFeedback: "✓ Tepat! Kapal (🚢) berada di baris tengah, jadi BUKAN baris atas.",
+    badFeedback: "✗ Pemadam dan Pesawat berada di baris paling atas.",
+  },
+  {
+    id: "aa-s2-4",
+    tag: "Soal 4 • Negasi & Cek Fakta",
+    prompt: "Pernyataan: Ambulans (🚑) TIDAK berada di kolom paling kanan.",
+    choices: [
+      { id: "true", label: "BENAR" },
+      { id: "false", label: "SALAH" },
+    ],
+    correctId: "true",
+    okFeedback: "✓ Benar! Ambulans berada di kolom paling kiri, bukan paling kanan.",
+    badFeedback: "✗ Di pojok kiri bawah ada Ambulans (🚑), jadi pernyataan BENAR.",
+  },
+  {
+    id: "aa-s2-5",
+    tag: "Soal 5 • Tantangan Negasi",
+    prompt: "Pilih kendaraan yang BUKAN di baris bawah, TETAPI berada di kolom paling kanan!",
+    choices: [
+      { id: "a", label: "a. Kereta Api", emoji: "🚂" },
+      { id: "b", label: "b. Pesawat", emoji: "✈️" },
+      { id: "c", label: "c. Mobil Polisi", emoji: "🚓" },
+    ],
+    correctId: "b",
+    okFeedback: "✓ Tepat! Pesawat (✈️) ada di baris atas (bukan bawah) DAN di kolom paling kanan.",
+    badFeedback: "✗ Kereta Api ada di baris bawah, sedangkan Mobil Polisi ada di kolom tengah.",
+  },
+];
+
 export function AlgoritmaArahMission({
   gradeLevel = "3-4",
   soundMuted,
@@ -150,6 +225,10 @@ export function AlgoritmaArahMission({
 }: AlgoritmaArahMissionProps) {
   const { prefersReducedMotion } = useAnimation3D();
   const [idx, setIdx] = useState(0);
+  const [stage2Mode, setStage2Mode] = useState(false);
+  const [s2Idx, setS2Idx] = useState(0);
+  const [s2Selected, setS2Selected] = useState<string | null>(null);
+  const [s2Status, setS2Status] = useState<"idle" | "correct" | "wrong">("idle");
   const [selectedId, setSelectedId] = useState<"a" | "b" | "c" | null>(null);
   const [status, setStatus] = useState<"idle" | "correct" | "wrong">("idle");
   const [shakingOpt, setShakingOpt] = useState<"a" | "b" | "c" | null>(null);
@@ -246,7 +325,10 @@ export function AlgoritmaArahMission({
     if (isLast) {
       const saved = saveGameBestScore("algoritma-arah", score);
       setBestScore(saved.bestScore);
-      onAllSolved();
+      setStage2Mode(true);
+      setS2Idx(0);
+      setS2Selected(null);
+      setS2Status("idle");
     } else {
       setIdx((i) => i + 1);
       setSelectedId(null);
@@ -255,11 +337,195 @@ export function AlgoritmaArahMission({
     }
   };
 
+  if (stage2Mode) {
+    const q2 = ALGO_STAGE2_QUESTIONS[s2Idx];
+    const isLastS2 = s2Idx === ALGO_STAGE2_QUESTIONS.length - 1;
+    return (
+      <div className="relative overflow-hidden rounded-3xl p-1">
+        <DecomposeSparkle3D burstTrigger={burstKey} celebrateTrigger={celebrateKey} />
+        <div className="relative z-10 space-y-4">
+          <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-extrabold">
+            <button
+              type="button"
+              onClick={() => setStage2Mode(false)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-100 px-3 py-1 text-emerald-800"
+            >
+              <Check className="h-3.5 w-3.5" />
+              Tahap 1: Algoritma Arah
+            </button>
+            <span className="text-slate-400">→</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-400 bg-purple-100 px-3 py-1 text-purple-900 ring-2 ring-purple-200">
+              Tahap 2: Cek Fakta &amp; Negasi
+            </span>
+          </div>
+
+          <div className="space-y-3 rounded-3xl border-2 border-purple-200 bg-gradient-to-b from-purple-50/70 via-white to-amber-50/40 p-4 text-center shadow-sm">
+            <div className="flex items-center justify-between text-xs font-bold">
+              <span className="rounded-full bg-purple-100 px-3 py-1 font-black text-purple-900">
+                Tahap 2 • {q2.tag}
+              </span>
+              <span className="text-slate-500">
+                {s2Idx + 1} / {ALGO_STAGE2_QUESTIONS.length}
+              </span>
+            </div>
+
+            <div className="mx-auto max-w-sm rounded-2xl border border-purple-200 bg-white p-3 shadow-xs">
+              <div className="grid grid-cols-4 gap-1.5">
+                {VEHICLE_GRID.flatMap((row) =>
+                  row.map((cell) => (
+                    <div
+                      key={`s2v-${cell.row}-${cell.col}`}
+                      className={`flex flex-col items-center justify-center rounded-xl border p-1.5 ${
+                        cell.isStart
+                          ? "border-amber-400 bg-amber-50"
+                          : "border-slate-200 bg-slate-50/60"
+                      }`}
+                    >
+                      <span className="text-xl leading-none">{cell.emoji}</span>
+                      <span className="mt-0.5 text-[9px] font-bold text-slate-600 truncate max-w-full">
+                        {cell.label}
+                      </span>
+                    </div>
+                  )),
+                )}
+              </div>
+            </div>
+
+            <p className="text-sm font-extrabold text-slate-900 sm:text-base">{q2.prompt}</p>
+          </div>
+
+          <div
+            className={`grid gap-3 ${
+              q2.choices.length === 2 ? "grid-cols-2" : "grid-cols-1 sm:grid-cols-3"
+            }`}
+          >
+            {q2.choices.map((ch) => {
+              const isSelected = s2Selected === ch.id;
+              const isCorrect = s2Status === "correct" && ch.id === q2.correctId;
+              const isWrong = s2Status === "wrong" && isSelected;
+              return (
+                <button
+                  key={ch.id}
+                  type="button"
+                  disabled={s2Status === "correct"}
+                  onClick={() => {
+                    setS2Selected(ch.id);
+                    if (ch.id === q2.correctId) {
+                      playNodeClickSound(soundMuted);
+                      setS2Status("correct");
+                      setBurstKey((k) => k + 1);
+                    } else {
+                      playLockedSound(soundMuted);
+                      setS2Status("wrong");
+                      onWrongAttempt();
+                    }
+                  }}
+                  className={`flex min-h-[54px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-b-4 p-3 text-sm font-extrabold transition-all ${
+                    isCorrect
+                      ? "border-emerald-500 border-b-emerald-700 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-300"
+                      : isWrong
+                        ? "animate-gentle-shake border-amber-500 border-b-amber-700 bg-amber-50 text-amber-900"
+                        : "border-slate-200 border-b-slate-300 bg-white text-slate-800 hover:border-purple-400"
+                  }`}
+                >
+                  {ch.emoji && <span className="text-2xl leading-none">{ch.emoji}</span>}
+                  <div className="flex items-center gap-1.5">
+                    {ch.id === "true" && <Check className="size-4 text-emerald-600" />}
+                    {ch.id === "false" && <X className="size-4 text-rose-600" />}
+                    <span>{ch.label}</span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {s2Status === "correct" && (
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-bold text-emerald-900 sm:text-sm">
+              {q2.okFeedback}
+            </div>
+          )}
+          {s2Status === "wrong" && (
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs font-bold text-amber-900 sm:text-sm">
+              {q2.badFeedback}
+            </div>
+          )}
+
+          <div className="sticky bottom-0 z-20 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur-md">
+            {s2Status === "correct" ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (isLastS2) {
+                    const bonus = gradeLevel === "5-6" ? 150 : 0;
+                    const finalScore = Math.max(score, 400) + bonus;
+                    const saved = saveGameBestScore("algoritma-arah", finalScore);
+                    setBestScore(saved.bestScore);
+                    try {
+                      window.localStorage.setItem(
+                        `nalarkode:algoritma-arah:stage2:${gradeLevel}`,
+                        JSON.stringify({ done: true, score: finalScore }),
+                      );
+                    } catch {
+                      // Ignore storage errors
+                    }
+                    onAllSolved();
+                  } else {
+                    setS2Idx((i) => i + 1);
+                    setS2Selected(null);
+                    setS2Status("idle");
+                  }
+                }}
+                className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-b-4 border-emerald-800 bg-gradient-to-b from-emerald-500 to-emerald-700 px-5 py-2.5 text-sm font-extrabold text-white shadow-md"
+              >
+                {isLastS2 ? "Selesai & Ambil Bintang!" : "Lanjut Soal Berikutnya"}
+                <ChevronRight className="size-4" />
+              </button>
+            ) : s2Status === "wrong" ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setS2Selected(null);
+                  setS2Status("idle");
+                }}
+                className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-b-4 border-amber-700 bg-gradient-to-b from-amber-400 to-amber-600 px-5 py-2.5 text-sm font-extrabold text-white shadow-md"
+              >
+                <RotateCcw className="size-4" />
+                Coba Lagi
+              </button>
+            ) : (
+              <p className="text-center text-xs font-semibold text-slate-500">
+                Pilih jawaban di atas ya!
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="relative overflow-hidden rounded-3xl p-1">
       <DecomposeSparkle3D burstTrigger={burstKey} celebrateTrigger={celebrateKey} />
 
       <div className="relative z-10 space-y-4">
+        <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-extrabold">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400 bg-amber-100 px-3 py-1 text-amber-900 ring-2 ring-amber-200">
+            Tahap 1: Algoritma Arah
+          </span>
+          <span className="text-slate-400">→</span>
+          <button
+            type="button"
+            onClick={() => {
+              setStage2Mode(true);
+              setS2Idx(0);
+              setS2Selected(null);
+              setS2Status("idle");
+            }}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-purple-200 bg-purple-50 px-3 py-1 text-purple-700 hover:brightness-95"
+          >
+            Tahap 2: Cek Fakta &amp; Negasi
+          </button>
+        </div>
         {/* Progress & Score Pills */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
           <div className="flex items-center gap-2">

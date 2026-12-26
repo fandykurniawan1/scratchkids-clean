@@ -5,6 +5,8 @@ export type GameId =
   | "sandi-mobil-kata"
   | "sandi-cupcake"
   | "cari-kembaran"
+  | "fondasi-logika"
+  | "alat-sekolah"
   | "jalur-profesi"
   | "bentuk-loop"
   | "pola-garis"
@@ -89,6 +91,8 @@ export function loadGameBestScores(): GameBestScores {
       "sandi-mobil-kata",
       "sandi-cupcake",
       "cari-kembaran",
+      "fondasi-logika",
+      "alat-sekolah",
       "jalur-profesi",
       "bentuk-loop",
       "pola-garis",
