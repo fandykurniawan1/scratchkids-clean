@@ -17,7 +17,7 @@ export const GradeSelector: React.FC<GradeSelectorProps> = ({
   if (variant === "compact") {
     return (
       <div
-        className="inline-flex flex-wrap items-center gap-1 rounded-2xl border border-slate-200 bg-slate-50/90 p-1"
+        className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-slate-50/90 p-1"
         role="group"
         aria-label="Pilih Kelas Level 1"
       >
@@ -29,7 +29,7 @@ export const GradeSelector: React.FC<GradeSelectorProps> = ({
               type="button"
               onClick={() => onChange(opt.id)}
               title={`${opt.label} (${opt.shortTag})`}
-              className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1 text-[11px] font-extrabold transition-all active:scale-95 ${
+              className={`inline-flex min-h-[40px] cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1 text-[11px] font-extrabold transition-all active:scale-95 ${
                 active ? opt.pillActiveClass : opt.pillIdleClass
               }`}
               style={{ touchAction: "manipulation" }}
@@ -63,7 +63,7 @@ export const GradeSelector: React.FC<GradeSelectorProps> = ({
           {getGradeMeta(value).description}
         </span>
       </div>
-      <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
+      <div className="flex flex-wrap items-center justify-center gap-2">
         {GRADE_OPTIONS.map((opt) => {
           const active = value === opt.id;
           return (
@@ -71,7 +71,7 @@ export const GradeSelector: React.FC<GradeSelectorProps> = ({
               key={opt.id}
               type="button"
               onClick={() => onChange(opt.id)}
-              className={`flex min-h-[46px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 px-2 py-1.5 text-center transition-all active:translate-y-0.5 sm:flex-row sm:gap-2 sm:px-3 ${
+              className={`flex min-h-[44px] min-w-[100px] flex-1 cursor-pointer flex-col items-center justify-center rounded-xl border-2 px-2 py-1.5 text-center transition-all active:translate-y-0.5 sm:flex-row sm:gap-2 sm:px-3 ${
                 active ? opt.pillActiveClass : opt.pillIdleClass
               }`}
               style={{ touchAction: "manipulation" }}

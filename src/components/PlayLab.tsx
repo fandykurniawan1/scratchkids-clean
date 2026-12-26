@@ -669,7 +669,7 @@ export function PlayLab({
   );
 
   return (
-    <div className="w-full pb-24 sm:pb-12">
+    <div className="relative min-h-screen w-full overflow-x-hidden pb-24 sm:pb-12">
       {/* Single World Atmosphere Three.js Canvas (hidden while modal is open to obey max 1 WebGL canvas) */}
       {!openMissionId && (
         <WorldAtmosphere3D visibleZone={visibleZone} burstKey={atmosphereBurstKey} />
@@ -709,13 +709,13 @@ export function PlayLab({
           </div>
 
           {/* Quick-Jump Buttons (Z1, Z2, Z3) + Mute */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             {([1, 2, 3] as LevelId[]).map((zId) => (
               <button
                 key={zId}
                 type="button"
                 onClick={() => handleJumpToZone(zId)}
-                className={`min-h-[36px] cursor-pointer rounded-xl px-2.5 py-1 text-xs font-extrabold transition-all sm:px-3 ${
+                className={`min-h-[40px] cursor-pointer rounded-xl px-3 py-1.5 text-xs font-extrabold transition-all sm:px-3.5 ${
                   visibleZone === zId
                     ? ZONES[zId].tabActiveClass
                     : "bg-slate-100 text-slate-700 hover:bg-slate-200"
@@ -730,7 +730,7 @@ export function PlayLab({
               onClick={toggleMute}
               title={soundMuted ? "Nyalakan efek suara" : "Matikan efek suara"}
               aria-label={soundMuted ? "Nyalakan efek suara" : "Matikan efek suara"}
-              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100"
+              className="inline-flex size-10 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100"
             >
               {soundMuted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
             </button>
@@ -893,7 +893,7 @@ export function PlayLab({
             zoneRefs.current[1] = el;
           }}
           aria-label="Zona 1 Taman Hijau"
-          className="relative w-full scroll-mt-28 overflow-hidden pt-10"
+          className="relative w-full scroll-mt-28 overflow-hidden pt-14 sm:pt-16"
         >
           {/* Ambient full-bleed blurred backdrop */}
           <img
@@ -977,7 +977,7 @@ export function PlayLab({
           aria-labelledby="mission-modal-title"
           className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/55 p-2 backdrop-blur-xs sm:items-center sm:p-6"
         >
-          <div className="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:max-h-[calc(100dvh-2rem)] sm:rounded-3xl">
+          <div className="my-auto flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-1rem)] max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:w-[calc(100vw-2rem)] sm:rounded-3xl">
             {/* Modal Header (Always Visible / Sticky) */}
             <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 px-3.5 pt-3 pb-2.5 sm:gap-3 sm:px-7 sm:pt-5 sm:pb-4">
               <div className="flex flex-wrap items-center gap-2">
@@ -1032,7 +1032,7 @@ export function PlayLab({
             {/* Scrollable Modal Body */}
             <div
               ref={modalBodyRef}
-              className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3.5 py-3 sm:space-y-5 sm:px-7 sm:py-5"
+              className="min-h-0 min-w-0 flex-1 space-y-4 overflow-x-hidden overflow-y-auto overscroll-contain px-3.5 py-3 sm:space-y-5 sm:px-7 sm:py-5"
             >
               {/* Always-available Code Table inside modal */}
               {currentQuestion.type !== "number-road" &&
@@ -1170,8 +1170,8 @@ export function PlayLab({
               {currentQuestion.level === 3 &&
                 currentQuestion.visualConditions &&
                 currentQuestion.pythonCode && (
-                  <div className="grid gap-4 lg:grid-cols-2">
-                    <div className="space-y-2.5 rounded-2xl border border-indigo-200 bg-indigo-50/40 p-4">
+                  <div className="grid w-full min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
+                    <div className="w-full min-w-0 space-y-2.5 rounded-2xl border border-indigo-200 bg-indigo-50/40 p-4">
                       <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-indigo-700">
                         <Eye className="size-4" />
                         Kartu Kondisi Visual
@@ -1194,7 +1194,7 @@ export function PlayLab({
                       </div>
                     </div>
 
-                    <div className="flex flex-col justify-between overflow-hidden rounded-2xl bg-slate-900 p-4 text-slate-100 shadow-md">
+                    <div className="flex w-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl bg-slate-900 p-4 text-slate-100 shadow-md">
                       <div>
                         <div className="mb-3 flex items-center justify-between border-b border-slate-800 pb-2">
                           <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-amber-300">
@@ -1205,7 +1205,7 @@ export function PlayLab({
                             Python 3
                           </span>
                         </div>
-                        <pre className="overflow-x-auto font-mono text-xs leading-relaxed text-emerald-300 sm:text-sm">
+                        <pre className="w-full max-w-full overflow-x-auto font-mono text-xs leading-relaxed text-emerald-300 sm:text-sm">
                           <code>{currentQuestion.pythonCode}</code>
                         </pre>
                       </div>
@@ -2751,7 +2751,11 @@ export function PlayLab({
                 />
               ) : (
                 <div className="space-y-4">
-                  <div className="grid gap-3 sm:grid-cols-2">
+                  <div
+                    className={`grid w-full min-w-0 grid-cols-1 gap-3 ${
+                      currentQuestion.choices.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"
+                    }`}
+                  >
                     {currentQuestion.choices.map((choice) => {
                       const isSelected = selectedChoiceId === choice.id;
                       const isCorrectChoice = choice.id === currentQuestion.correctChoiceId;
