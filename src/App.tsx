@@ -134,7 +134,7 @@ export function App() {
       {/* MAIN CONTENT */}
       <main
         className={
-          pathname === "/main-belajar" || pathname === "/beranda"
+          pathname === "/main-belajar" || pathname === "/beranda" || pathname === "/laporan-orang-tua"
             ? "w-full overflow-x-clip"
             : "mx-auto max-w-6xl px-3 pt-3 sm:px-6 sm:pt-4"
         }

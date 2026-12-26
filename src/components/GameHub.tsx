@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Gamepad2, Lock, Play, Sparkles, Trophy } from "lucide-react";
 import { loadGameBestScores, type GameBestScores, type GameId } from "@/lib/gameScores";
 
-interface GameCardItem {
+export interface GameCardItem {
   id: GameId;
   title: string;
   description: string;
@@ -13,7 +13,7 @@ interface GameCardItem {
   gradient: string;
 }
 
-const GAME_CARDS: GameCardItem[] = [
+export const GAME_CARDS: GameCardItem[] = [
   {
     id: "pipa-gelembung",
     title: "Pipa Gelembung Kode",

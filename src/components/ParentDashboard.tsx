@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   AlertTriangle,
   ArrowRight,
@@ -6,6 +6,7 @@ import {
   BarChart3,
   CheckCircle2,
   Compass,
+  Gamepad2,
   RefreshCw,
   ShieldAlert,
   Sparkles,
@@ -19,6 +20,8 @@ import {
   GRADE_Z2_MISSION_IDS,
   GRADE_OPTIONS,
 } from "@/lib/gradeLevel";
+import { GAME_CARDS } from "@/components/GameHub";
+import { loadGameBestScores } from "@/lib/gameScores";
 import type { LevelStatSummary, ProgressState, WeeklyRecommendation } from "@/hooks/useProgress";
 
 interface ParentDashboardProps {
@@ -43,6 +46,8 @@ export function ParentDashboard({
   onResetProgress,
 }: ParentDashboardProps) {
   const [isResetModalOpen, setIsResetModalOpen] = useState(false);
+  const gameScores = useMemo(() => loadGameBestScores(), []);
+  const activeGames = useMemo(() => GAME_CARDS.filter((g) => g.available), []);
 
   const handleConfirmReset = () => {
     onResetProgress();
@@ -50,7 +55,8 @@ export function ParentDashboard({
   };
 
   return (
-    <div className="space-y-6 pb-10">
+    <div className="min-h-screen w-full overflow-x-hidden pt-4 pb-10">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 sm:px-6 lg:px-8">
       {/* HEADER */}
       <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
         <div>
@@ -157,7 +163,7 @@ export function ParentDashboard({
             <div>
               <h2 className="text-lg font-bold text-slate-900">Grafik Progres per Level</h2>
               <p className="text-xs text-slate-500">
-                Persentase misi yang diselesaikan &amp; akurasi pemahaman per tahap usia
+                Persentase misi yang diselesaikan &amp; akurasi pemahaman per level
               </p>
             </div>
           </div>
@@ -205,7 +211,7 @@ export function ParentDashboard({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <p className="text-sm font-bold text-slate-900">{stat.title}</p>
-                      <p className="text-xs text-slate-500">{stat.ageRange}</p>
+                      <p className="text-xs text-slate-500">Kelas 1–6 (Dasar s.d. Tantangan)</p>
                     </div>
                     <div className="text-right">
                       <span className="text-xs font-extrabold text-slate-800">
@@ -308,7 +314,10 @@ export function ParentDashboard({
             </div>
           </div>
         </div>
+      </section>
 
+      {/* PROGRES PER KELAS (LEVEL 1, LEVEL 2, LEVEL 3) */}
+      <section className="flex w-full flex-col gap-6">
         {/* Progres Terpisah Per Kelas (Level 1) */}
         {(() => {
           const l1Map = new Map(
@@ -316,9 +325,9 @@ export function ParentDashboard({
           );
 
           return (
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="w-full min-w-0 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <div>
+                <div className="min-w-0">
                   <h2 className="text-lg font-bold text-slate-900">
                     Progres Per Kelas (Level 1 • Taman Hijau)
                   </h2>
@@ -328,7 +337,7 @@ export function ParentDashboard({
                 </div>
               </div>
 
-              <div className="grid gap-4 md:grid-cols-3">
+              <div className="grid w-full min-w-0 grid-cols-1 gap-4 md:grid-cols-3">
                 {GRADE_OPTIONS.map((gradeOpt) => {
                   const missionIds = GRADE_MISSION_IDS[gradeOpt.id];
                   const bucket = progress.gradeProgress?.[gradeOpt.id] ?? {
@@ -346,9 +355,9 @@ export function ParentDashboard({
                   return (
                     <div
                       key={gradeOpt.id}
-                      className="flex flex-col rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
+                      className="flex w-full min-w-0 flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
                     >
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <span
                           className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold ${gradeOpt.badgeClass}`}
                         >
@@ -359,14 +368,14 @@ export function ParentDashboard({
                         </span>
                       </div>
 
-                      <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
                         <div
                           className="h-full rounded-full bg-emerald-500 transition-all duration-500"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
 
-                      <div className="mt-3 flex flex-wrap gap-1.5">
+                      <div className="flex w-full flex-wrap gap-2">
                         {missionIds.map((mId, idx) => {
                           const q = l1Map.get(mId);
                           const isSolved = bucket.solvedIds.includes(mId);
@@ -407,9 +416,9 @@ export function ParentDashboard({
           );
 
           return (
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="w-full min-w-0 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <div>
+                <div className="min-w-0">
                   <h2 className="text-lg font-bold text-slate-900">
                     Progres Per Kelas (Level 2 • Lembah Biru)
                   </h2>
@@ -419,7 +428,7 @@ export function ParentDashboard({
                 </div>
               </div>
 
-              <div className="grid gap-4 md:grid-cols-3">
+              <div className="grid w-full min-w-0 grid-cols-1 gap-4 md:grid-cols-3">
                 {GRADE_OPTIONS.map((gradeOpt) => {
                   const missionIds = GRADE_Z2_MISSION_IDS[gradeOpt.id];
                   const bucket = progress.z2GradeProgress?.[gradeOpt.id] ?? {
@@ -437,9 +446,9 @@ export function ParentDashboard({
                   return (
                     <div
                       key={gradeOpt.id}
-                      className="flex flex-col rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
+                      className="flex w-full min-w-0 flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
                     >
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <span
                           className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold ${gradeOpt.badgeClass}`}
                         >
@@ -450,14 +459,14 @@ export function ParentDashboard({
                         </span>
                       </div>
 
-                      <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
                         <div
                           className="h-full rounded-full bg-sky-500 transition-all duration-500"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
 
-                      <div className="mt-3 flex flex-wrap gap-1.5">
+                      <div className="flex w-full flex-wrap gap-2">
                         {missionIds.map((mId, idx) => {
                           const q = l2Map.get(mId);
                           const isSolved = bucket.solvedIds.includes(mId);
@@ -490,6 +499,136 @@ export function ParentDashboard({
             </div>
           );
         })()}
+
+        {/* Progres Per Kelas (Level 3 • Dual-View Logika & Python) */}
+        {(() => {
+          const l3Questions = QUESTIONS.filter((q) => q.level === 3);
+          const l3SolvedSet = new Set(progress.levels[3]?.solvedIds ?? []);
+
+          return (
+            <div className="w-full min-w-0 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <h2 className="text-lg font-bold text-slate-900">
+                    Progres Per Kelas (Level 3 • Dual-View Logika &amp; Python)
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Setiap tingkat kelas memiliki mode latihan Awal, Menengah, dan Lanjutan pada misi Dual-View Python
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid w-full min-w-0 grid-cols-1 gap-4 md:grid-cols-3">
+                {GRADE_OPTIONS.map((gradeOpt) => {
+                  const solvedCount = l3Questions.filter((q) => l3SolvedSet.has(q.id)).length;
+                  const pct =
+                    l3Questions.length > 0
+                      ? Math.round((solvedCount / l3Questions.length) * 100)
+                      : 0;
+
+                  return (
+                    <div
+                      key={gradeOpt.id}
+                      className="flex w-full min-w-0 flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold ${gradeOpt.badgeClass}`}
+                        >
+                          {gradeOpt.label} ({gradeOpt.shortTag})
+                        </span>
+                        <span className="text-xs font-extrabold text-slate-700">
+                          {solvedCount}/{l3Questions.length} Misi
+                        </span>
+                      </div>
+
+                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+                        <div
+                          className="h-full rounded-full bg-indigo-500 transition-all duration-500"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+
+                      <div className="flex w-full flex-wrap gap-2">
+                        {l3Questions.map((q, idx) => {
+                          const isSolved = l3SolvedSet.has(q.id);
+                          const stars = progress.nodeStars[q.id] ?? 0;
+                          const num = String(idx + 1).padStart(2, "0");
+                          return (
+                            <span
+                              key={q.id}
+                              title={q.categoryTag ?? q.id}
+                              className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold ${
+                                isSolved
+                                  ? "bg-indigo-100 text-indigo-800 ring-1 ring-indigo-200"
+                                  : "bg-white text-slate-500 ring-1 ring-slate-200"
+                              }`}
+                            >
+                              <span>{num}</span>
+                              {isSolved && (
+                                <span className="text-amber-600">
+                                  {"★".repeat(Math.max(1, stars))}
+                                </span>
+                              )}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* LAPORAN MINI-GAME (/game) */}
+        <div className="w-full min-w-0 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600">
+                <Gamepad2 className="size-5" />
+              </span>
+              <div className="min-w-0">
+                <h2 className="text-lg font-bold text-slate-900">
+                  Skor Terbaik Mini-Game (/game)
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Rekap skor tertinggi yang tersimpan di perangkat untuk {activeGames.length} mini-game aktif
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid w-full min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {activeGames.map((game) => {
+              const best = gameScores[game.id];
+              return (
+                <div
+                  key={game.id}
+                  className="flex w-full min-w-0 flex-col justify-between gap-2 rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold text-slate-900">{game.title}</p>
+                    <p className="mt-0.5 text-xs text-slate-500">{game.focusLabel}</p>
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-2">
+                    <span className="text-xs font-semibold text-slate-500">Skor Terbaik</span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${
+                        typeof best === "number" && best > 0
+                          ? "bg-amber-100 text-amber-800"
+                          : "bg-slate-200 text-slate-600"
+                      }`}
+                    >
+                      {typeof best === "number" && best > 0 ? `${best} ⭐` : "Belum dimainkan"}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </section>
 
       {/* IN-PAGE CONFIRMATION MODAL FOR RESET PROGRESS */}
@@ -500,7 +639,7 @@ export function ParentDashboard({
           aria-labelledby="reset-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-xl">
+          <div className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-xl">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-rose-100 text-rose-600">
@@ -551,6 +690,7 @@ export function ParentDashboard({
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }
