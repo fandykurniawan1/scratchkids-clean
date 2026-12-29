@@ -1154,27 +1154,32 @@ export function PlayLab({
                     id="mission-modal-title"
                     className="text-lg font-extrabold leading-snug text-slate-900 sm:text-2xl"
                   >
-                    {currentQuestion.prompt}
+                    {currentQuestion.type === "twin-match" && selectedGrade === "1-2"
+                      ? "Mana yang SAMA PERSIS dengan gambar di kotak?"
+                      : currentQuestion.prompt}
                   </h2>
 
-                  {currentQuestion.contextBox && (
-                    <button
-                      type="button"
-                      onClick={() => setShowHint((v) => !v)}
-                      className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-extrabold text-amber-800 shadow-xs transition hover:bg-amber-100"
-                    >
-                      <Lightbulb className="size-3.5 text-amber-600" />
-                      <span>{showHint ? "Tutup Petunjuk" : "Lihat Petunjuk"}</span>
-                    </button>
-                  )}
+                  {currentQuestion.contextBox &&
+                    !(currentQuestion.type === "twin-match" && selectedGrade === "1-2") && (
+                      <button
+                        type="button"
+                        onClick={() => setShowHint((v) => !v)}
+                        className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-extrabold text-amber-800 shadow-xs transition hover:bg-amber-100"
+                      >
+                        <Lightbulb className="size-3.5 text-amber-600" />
+                        <span>{showHint ? "Tutup Petunjuk" : "Lihat Petunjuk"}</span>
+                      </button>
+                    )}
                 </div>
 
-                {currentQuestion.contextBox && (showHint || !currentQuestion.storyRule) && (
-                  <div className="flex items-start gap-2 rounded-2xl bg-indigo-50/70 px-4 py-3 text-sm text-indigo-900 ring-1 ring-indigo-100">
-                    <HelpCircle className="mt-0.5 size-4 shrink-0 text-indigo-600" />
-                    <p>{currentQuestion.contextBox}</p>
-                  </div>
-                )}
+                {currentQuestion.contextBox &&
+                  !(currentQuestion.type === "twin-match" && selectedGrade === "1-2") &&
+                  (showHint || !currentQuestion.storyRule) && (
+                    <div className="flex items-start gap-2 rounded-2xl bg-indigo-50/70 px-4 py-3 text-sm text-indigo-900 ring-1 ring-indigo-100">
+                      <HelpCircle className="mt-0.5 size-4 shrink-0 text-indigo-600" />
+                      <p>{currentQuestion.contextBox}</p>
+                    </div>
+                  )}
               </div>
 
               {/* ZONA 3 DUAL-VIEW */}

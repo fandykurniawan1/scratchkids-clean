@@ -1,5 +1,15 @@
 import { useEffect, useState } from "react";
-import { Check, CheckCircle2, ChevronRight, Flame, RotateCcw, Sparkles, Trophy, X } from "lucide-react";
+import {
+  Check,
+  CheckCircle2,
+  ChevronRight,
+  Flame,
+  Lightbulb,
+  RotateCcw,
+  Sparkles,
+  Trophy,
+  X,
+} from "lucide-react";
 import {
   TWIN_ANIMALS,
   TWIN_MATCH_ROWS,
@@ -100,8 +110,16 @@ function build20TwinRows(grade: GradeLevel): TwinMatchRow[] {
 
   const base: TwinMatchRow[] = TWIN_MATCH_ROWS.map((row, rIdx) => {
     if (grade === "1-2") {
-      const distractors = row.optionIds.filter((id) => id !== row.targetId).slice(0, 2);
-      const merged = shuffleDeterministic([row.targetId, ...distractors], seed + rIdx * 13);
+      // Soal 1-5 pemanasan: pastikan pengecoh berbeda jenis hewan & warna terang agar sangat jelas
+      const targetShape = TWIN_ANIMALS[row.targetId]?.shape;
+      const clearDistractors = allIds.filter(
+        (id) => id !== row.targetId && TWIN_ANIMALS[id]?.shape !== targetShape,
+      );
+      const picked =
+        rIdx < 5
+          ? shuffleDeterministic(clearDistractors, seed + rIdx * 17).slice(0, 2)
+          : row.optionIds.filter((id) => id !== row.targetId).slice(0, 2);
+      const merged = shuffleDeterministic([row.targetId, ...picked], seed + rIdx * 13);
       return { ...row, optionIds: merged };
     }
     if (grade === "5-6") {
@@ -128,14 +146,19 @@ function build20TwinRows(grade: GradeLevel): TwinMatchRow[] {
 
   for (let i = base.length; i < 20; i += 1) {
     const [targetId, sameShapeDecoy] = pairDecoys[i % pairDecoys.length];
+    const targetShape = TWIN_ANIMALS[targetId]?.shape;
+    const clearOthers = shuffleDeterministic(
+      allIds.filter((id) => id !== targetId && TWIN_ANIMALS[id]?.shape !== targetShape),
+      seed + i * 29,
+    );
     const others = shuffleDeterministic(
       allIds.filter((id) => id !== targetId && id !== sameShapeDecoy),
       seed + i * 31,
     );
-    const optionPool =
-      i < 7
-        ? [targetId, ...others.slice(0, optCount - 1)]
-        : [targetId, sameShapeDecoy, ...others.slice(0, optCount - 2)];
+    const useClearOnly = grade === "1-2" ? i < 9 : i < 7;
+    const optionPool = useClearOnly
+      ? [targetId, ...clearOthers.slice(0, optCount - 1)]
+      : [targetId, sameShapeDecoy, ...others.slice(0, optCount - 2)];
     rows.push({
       id: `ck-${grade}-${i + 1}`,
       targetId,
@@ -158,6 +181,78 @@ interface TwinStage2Question {
 }
 
 function buildTwinStage2Questions(grade: GradeLevel): TwinStage2Question[] {
+  if (grade === "1-2") {
+    return [
+      {
+        id: "ck-s2-1",
+        tag: "Cek Fakta • Soal 1",
+        prompt: "Benar atau Salah: Kedua gambar ini SAMA?",
+        previewIds: ["pink-bird", "blue-bird"],
+        choices: [
+          { id: "true", label: "BENAR" },
+          { id: "false", label: "SALAH" },
+        ],
+        correctId: "false",
+        okFeedback: "Hebat! Warnanya beda (pink dan biru), jadi tidak sama persis.",
+        badFeedback: "Hampir benar! Coba lihat lagi warnanya ya — satu pink, satu biru.",
+      },
+      {
+        id: "ck-s2-2",
+        tag: "Cek Fakta • Soal 2",
+        prompt: "Benar atau Salah: Kedua gambar ini SAMA?",
+        previewIds: ["chick", "chick"],
+        choices: [
+          { id: "true", label: "BENAR" },
+          { id: "false", label: "SALAH" },
+        ],
+        correctId: "true",
+        okFeedback: "Hebat! Bentuk dan warnanya sama persis!",
+        badFeedback: "Hampir benar! Coba lihat lagi bentuk dan warnanya ya.",
+      },
+      {
+        id: "ck-s2-3",
+        tag: "Negasi (BUKAN) • Soal 3",
+        prompt: "Mana yang BUKAN berwarna hijau?",
+        previewIds: ["turtle", "caterpillar", "hedgehog"],
+        choices: [
+          { id: "a", label: "Kura-kura Hijau", animalId: "turtle" },
+          { id: "b", label: "Ulat Hijau", animalId: "caterpillar" },
+          { id: "c", label: "Landak Cokelat", animalId: "hedgehog" },
+        ],
+        correctId: "c",
+        okFeedback: "Hebat! Landak berwarna cokelat, jadi BUKAN hijau.",
+        badFeedback: "Hampir benar! Coba lihat lagi warnanya ya — cari yang bukan hijau.",
+      },
+      {
+        id: "ck-s2-4",
+        tag: "Negasi (BUKAN) • Soal 4",
+        prompt: "Benar atau Salah: Anak Ayam Biru BUKAN berwarna kuning.",
+        previewIds: ["blue-chick"],
+        choices: [
+          { id: "true", label: "BENAR" },
+          { id: "false", label: "SALAH" },
+        ],
+        correctId: "true",
+        okFeedback: "Hebat! Warnanya biru, jadi memang BUKAN kuning.",
+        badFeedback: "Hampir benar! Coba lihat lagi warnanya ya.",
+      },
+      {
+        id: "ck-s2-5",
+        tag: "Negasi (BUKAN) • Soal 5",
+        prompt: "Mana yang BUKAN kembaran gambar di atas?",
+        previewIds: ["pink-bird"],
+        choices: [
+          { id: "a", label: "Burung Pink", animalId: "pink-bird" },
+          { id: "b", label: "Burung Biru", animalId: "blue-bird" },
+          { id: "c", label: "Burung Pink", animalId: "pink-bird" },
+        ],
+        correctId: "b",
+        okFeedback: "Hebat! Burung Biru bukan kembaran Burung Pink karena warnanya beda.",
+        badFeedback: "Hampir benar! Coba lihat lagi bentuk atau warnanya ya.",
+      },
+    ];
+  }
+
   const isUpper = grade === "5-6";
   return [
     {
@@ -239,7 +334,7 @@ export function CariKembaranMission({
   onAllSolved,
 }: CariKembaranMissionProps) {
   const [rows, setRows] = useState<TwinMatchRow[]>(() => build20TwinRows(gradeLevel));
-  const [stage2Questions] = useState<TwinStage2Question[]>(() =>
+  const [stage2Questions, setStage2Questions] = useState<TwinStage2Question[]>(() =>
     buildTwinStage2Questions(gradeLevel),
   );
   const [stepIdx, setStepIdx] = useState(0);
@@ -248,6 +343,7 @@ export function CariKembaranMission({
   const [chosenS2Id, setChosenS2Id] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "correct" | "wrong">("idle");
   const [wrongMsg, setWrongMsg] = useState<string | null>(null);
+  const [showSimpleHint, setShowSimpleHint] = useState(false);
   const [score, setScore] = useState(0);
   const [combo, setCombo] = useState(1);
   const [streak, setStreak] = useState(0);
@@ -258,12 +354,14 @@ export function CariKembaranMission({
 
   useEffect(() => {
     setRows(build20TwinRows(gradeLevel));
+    setStage2Questions(buildTwinStage2Questions(gradeLevel));
     setStepIdx(0);
     setChosenOptIdx(null);
     setWrongOptIdx(null);
     setChosenS2Id(null);
     setStatus("idle");
     setWrongMsg(null);
+    setShowSimpleHint(false);
     setScore(0);
     setCombo(1);
     setStreak(0);
@@ -316,7 +414,11 @@ export function CariKembaranMission({
       setStreak(0);
       setWrongOptIdx(optionIdx);
       setStatus("wrong");
-      setWrongMsg("Belum sama persis, cek lagi bentuk & warnanya ya!");
+      setWrongMsg(
+        gradeLevel === "1-2"
+          ? "Hampir benar! Coba lihat lagi bentuk atau warnanya ya."
+          : "Belum sama persis, cek lagi bentuk & warnanya ya!",
+      );
     }
   };
 
@@ -418,11 +520,26 @@ export function CariKembaranMission({
 
       {/* Progress & Score Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
-        <span className="rounded-full bg-emerald-50 px-3 py-1 text-emerald-800 ring-1 ring-emerald-200">
-          {isStage2
-            ? `Tahap 2 • Soal ${stepIdx - stage1Count + 1} / ${stage2Questions.length}`
-            : `Soal ${stepIdx + 1} / ${stage1Count}`}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-emerald-50 px-3 py-1 text-emerald-800 ring-1 ring-emerald-200">
+            {isStage2
+              ? `Tahap 2 • Soal ${stepIdx - stage1Count + 1} / ${stage2Questions.length}`
+              : `Soal ${stepIdx + 1} / ${stage1Count}`}
+          </span>
+
+          <button
+            type="button"
+            onClick={() => setShowSimpleHint((v) => !v)}
+            className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-full border px-3 py-1 text-xs font-extrabold transition ${
+              showSimpleHint
+                ? "border-amber-400 bg-amber-100 text-amber-900"
+                : "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100"
+            }`}
+          >
+            <Lightbulb className="size-3.5 text-amber-600" />
+            Petunjuk 💡
+          </button>
+        </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
           {streak >= 2 && (
@@ -453,6 +570,16 @@ export function CariKembaranMission({
           </span>
         </div>
       </div>
+
+      {/* Petunjuk Sederhana */}
+      {showSimpleHint && (
+        <div className="animate-slide-fade-in flex items-center gap-2.5 rounded-2xl border border-amber-300 bg-amber-50/90 px-4 py-2.5 text-xs font-bold text-amber-950 shadow-xs sm:text-sm">
+          <Lightbulb className="size-4 shrink-0 text-amber-600" />
+          <span>
+            Lihat <strong>bentuknya</strong> dulu, lalu lihat <strong>warnanya</strong>!
+          </span>
+        </div>
+      )}
 
       {/* Smooth Animated Gradient Progress Bar */}
       <div className="space-y-2">
@@ -493,9 +620,15 @@ export function CariKembaranMission({
                 : "border-slate-200 bg-white/95 shadow-xs"
           }`}
         >
-          <div className="animate-target-pulse-glow flex shrink-0 items-center justify-center gap-2 rounded-2xl border-2 border-emerald-400 border-b-4 border-b-emerald-600 bg-gradient-to-b from-emerald-50 via-white to-indigo-50 px-4 py-3 sm:w-32 sm:flex-col sm:gap-1.5">
-            <span className="rounded-full bg-slate-900 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider text-amber-300 shadow-xs">
-              TARGET
+          <div
+            className={`animate-target-pulse-glow flex shrink-0 items-center justify-center gap-2.5 rounded-2xl border-2 border-b-4 px-4 py-3.5 transition-all sm:w-36 sm:flex-col sm:gap-2 ${
+              status === "correct"
+                ? "border-emerald-500 border-b-emerald-700 bg-emerald-50 ring-4 ring-emerald-200"
+                : "border-amber-400 border-b-amber-600 bg-gradient-to-b from-amber-50 via-white to-sky-50"
+            }`}
+          >
+            <span className="rounded-full bg-sky-700 px-3 py-1 text-xs font-black tracking-wider text-amber-200 shadow-xs">
+              {gradeLevel === "1-2" ? "CONTOH" : "TARGET"}
             </span>
             {TWIN_ANIMALS[currentRow.targetId] && (
               <TwinAnimalIcon item={TWIN_ANIMALS[currentRow.targetId]} />
@@ -503,7 +636,7 @@ export function CariKembaranMission({
           </div>
 
           <div
-            className={`grid flex-1 gap-2 ${
+            className={`grid flex-1 gap-3 ${
               currentRow.optionIds.length === 3 ? "grid-cols-3" : "grid-cols-3 sm:grid-cols-5"
             }`}
           >
@@ -520,7 +653,7 @@ export function CariKembaranMission({
                   disabled={status === "correct"}
                   onClick={() => handleOptionClick(optId, optIdx)}
                   aria-label={optItem.name}
-                  className={`relative flex min-h-[64px] cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-b-4 p-2 shadow-sm transition-all duration-200 hover:-translate-y-1 active:scale-95 disabled:cursor-default ${
+                  className={`relative flex min-h-[88px] cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-b-4 p-3 shadow-sm transition-all duration-200 hover:-translate-y-1 active:scale-95 disabled:cursor-default ${
                     isChosenCorrect
                       ? "animate-pop-in scale-105 border-emerald-500 border-b-emerald-700 bg-gradient-to-b from-emerald-100 to-amber-50 ring-4 ring-emerald-300"
                       : isChosenWrong
@@ -643,7 +776,7 @@ export function CariKembaranMission({
               <span>
                 {isStage2 && currentS2
                   ? currentS2.okFeedback
-                  : "✓ Benar! Bentuk DAN warna sama persis (==)!"}
+                  : "Hebat! Bentuk dan warnanya sama persis!"}
               </span>
             </div>
             {isStageEndCelebration && (
@@ -660,11 +793,22 @@ export function CariKembaranMission({
               </div>
             )}
           </div>
+          {gradeLevel === "1-2" && (
+            <p className="relative z-10 mt-2 rounded-xl bg-white/80 px-3 py-1.5 text-[11px] font-semibold text-indigo-900 ring-1 ring-indigo-100">
+              💡 <strong>Tahukah Kamu?</strong> Di koding Python, mencari gambar yang sama persis
+              ditulis dengan tanda <code className="font-mono font-bold">==</code>!
+            </p>
+          )}
         </div>
       )}
 
       {wrongMsg && status === "wrong" && (
-        <p className="text-center text-xs font-bold text-rose-700 sm:text-sm">{wrongMsg}</p>
+        <div className="rounded-2xl border border-rose-200 bg-rose-50/80 px-4 py-2.5 text-center text-xs font-bold text-rose-800 sm:text-sm">
+          <p>{wrongMsg}</p>
+          <p className="mt-1 text-[11px] font-semibold text-amber-800">
+            Petunjuk beda: cek jenis hewan dan warnanya satu per satu ya!
+          </p>
+        </div>
       )}
 
       <div className="sticky bottom-0 z-20 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur-md">
