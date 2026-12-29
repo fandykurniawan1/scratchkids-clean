@@ -1160,14 +1160,17 @@ export function PlayLab({
                         ? "Bagian mana saja yang membentuk gambar ini?"
                         : currentQuestion.type === "school-combined" && selectedGrade === "1-2"
                           ? "Cocokkan gambar dengan angkanya ya!"
-                          : currentQuestion.prompt}
+                          : currentQuestion.type === "fondasi-quiz" && selectedGrade === "1-2"
+                            ? "Cocokkan gambar dengan tabel kode di atas ya!"
+                            : currentQuestion.prompt}
                   </h2>
 
                   {currentQuestion.contextBox &&
                     !(
                       (currentQuestion.type === "twin-match" ||
                         currentQuestion.type === "shape-decompose" ||
-                        currentQuestion.type === "school-combined") &&
+                        currentQuestion.type === "school-combined" ||
+                        currentQuestion.type === "fondasi-quiz") &&
                       selectedGrade === "1-2"
                     ) && (
                       <button
@@ -1185,7 +1188,8 @@ export function PlayLab({
                   !(
                     (currentQuestion.type === "twin-match" ||
                       currentQuestion.type === "shape-decompose" ||
-                      currentQuestion.type === "school-combined") &&
+                      currentQuestion.type === "school-combined" ||
+                      currentQuestion.type === "fondasi-quiz") &&
                     selectedGrade === "1-2"
                   ) &&
                   (showHint || !currentQuestion.storyRule) && (

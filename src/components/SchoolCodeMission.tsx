@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, ChevronRight, Flame, Sparkles } from "lucide-react";
 import { schoolCodeTable, type CodeItem } from "@/data/logicData";
 import { CodeIcon } from "@/components/CodeIcon";
@@ -71,144 +71,165 @@ function seededPick<T>(arr: T[], seed: number): T {
 
 function build50SchoolQuestions(grade: GradeLevel): SchoolQuestionKind[] {
   const list: SchoolQuestionKind[] = [];
+  const seen = new Set<string>();
   const allIds = schoolCodeTable.map((c) => c.id);
   const lowIds = [1, 2, 3, 4, 5];
 
+  const pushUniqueTwoOp = (
+    id: string,
+    tierLabel: string,
+    leftId: number,
+    rightId: number,
+    op: "+" | "-",
+    prefillLeft: boolean,
+    prefillRight: boolean,
+  ): boolean => {
+    const res = op === "+" ? leftId + rightId : leftId - rightId;
+    const sig = `2op-${op}-${leftId}-${rightId}-${res}-${prefillLeft}-${prefillRight}`;
+    if (seen.has(sig) || res < 1) return false;
+    seen.add(sig);
+    list.push({
+      mode: "two-op-fill",
+      id,
+      tierLabel,
+      leftId,
+      rightId,
+      op,
+      resultVal: res,
+      prefillLeft,
+      prefillRight,
+    });
+    return true;
+  };
+
   if (grade === "1-2") {
-    // 1-15 (Mudah): kode 1-5, hasil 1-6, prefill kedua operan
-    for (let i = 0; i < 15; i += 1) {
-      const op: "+" | "-" = i % 3 === 2 ? "-" : "+";
-      let a = seededPick(lowIds, 100 + i * 7);
-      let b = seededPick(lowIds, 200 + i * 11);
+    // Soal 1-5 (Pemanasan): variasi benda langsung beragam, bukan Tas + Tas berulang
+    const warmup12: Array<[number, "+" | "-", number]> = [
+      [1, "+", 2], // Pensil + Buku = 3
+      [2, "+", 3], // Buku + Tas = 5
+      [4, "-", 1], // Bola - Pensil = 3
+      [5, "-", 2], // Krayon - Buku = 3
+      [3, "+", 1], // Tas + Pensil = 4
+    ];
+    warmup12.forEach(([a, op, b], idx) => {
+      pushUniqueTwoOp(`sc-12-${idx + 1}`, "Mudah", a, b, op, true, true);
+    });
+
+    // Soal 6-15 (Mudah): kode 1-5, hasil 1-6, hindari a === b pada +
+    let salt = 0;
+    while (list.length < 15 && salt < 500) {
+      salt += 1;
+      const i = list.length;
+      const op: "+" | "-" = (i + salt) % 3 === 2 ? "-" : "+";
+      let a = seededPick(lowIds, 100 + i * 7 + salt * 3);
+      let b = seededPick(lowIds, 200 + i * 11 + salt * 5);
       if (op === "+") {
-        while (a + b > 6) {
-          a = ((a + 1) % 4) + 1;
-          b = ((b + 1) % 3) + 1;
+        if (a === b) b = (b % 4) + 1;
+        if (a + b > 6) {
+          a = ((a + salt) % 4) + 1;
+          b = ((b + salt) % (6 - a)) + 1;
+          if (a === b) continue;
         }
       } else {
         if (a <= b) a = Math.min(5, b + 1);
+        if (a <= b) continue;
       }
-      const res = op === "+" ? a + b : a - b;
-      list.push({
-        mode: "two-op-fill",
-        id: `sc-12-${i + 1}`,
-        tierLabel: "Mudah",
-        leftId: a,
-        rightId: b,
-        op,
-        resultVal: res,
-        prefillLeft: true,
-        prefillRight: true,
-      });
+      pushUniqueTwoOp(`sc-12-${i + 1}`, "Mudah", a, b, op, true, true);
     }
-    // 16-35 (Sedang): kode 1-9, hasil 1-12, prefill kedua operan
-    for (let i = 15; i < 35; i += 1) {
-      const op: "+" | "-" = i % 2 === 0 ? "+" : "-";
-      let a = seededPick(allIds, 300 + i * 13);
-      let b = seededPick(allIds, 400 + i * 17);
+
+    // Soal 16-35 (Sedang): kode 1-9, hasil 1-12
+    salt = 0;
+    while (list.length < 35 && salt < 800) {
+      salt += 1;
+      const i = list.length;
+      const op: "+" | "-" = (i + salt) % 2 === 0 ? "+" : "-";
+      let a = seededPick(allIds, 300 + i * 13 + salt * 7);
+      let b = seededPick(allIds, 400 + i * 17 + salt * 11);
       if (op === "+") {
-        while (a + b > 12) {
-          a = ((a + 2) % 6) + 1;
-          b = ((b + 1) % 6) + 1;
-        }
-      } else {
-        if (a <= b) {
-          const tmp = a;
-          a = Math.max(b + 1, 2);
-          b = Math.min(tmp, a - 1);
-        }
-      }
-      const res = op === "+" ? a + b : a - b;
-      list.push({
-        mode: "two-op-fill",
-        id: `sc-12-${i + 1}`,
-        tierLabel: "Sedang",
-        leftId: a,
-        rightId: b,
-        op,
-        resultVal: res,
-        prefillLeft: true,
-        prefillRight: true,
-      });
-    }
-    // 36-50 (Susah): 1 angka operan dikosongkan
-    for (let i = 35; i < 50; i += 1) {
-      const op: "+" | "-" = i % 2 === 0 ? "+" : "-";
-      let a = seededPick(allIds, 500 + i * 19);
-      let b = seededPick(allIds, 600 + i * 23);
-      if (op === "+") {
-        while (a + b > 12) {
-          a = ((a + 1) % 6) + 1;
-          b = ((b + 2) % 6) + 1;
+        if (a + b > 12) {
+          a = ((a + salt) % 6) + 1;
+          b = ((b + salt) % 6) + 1;
         }
       } else if (a <= b) {
-        a = Math.min(9, b + 2);
-        b = Math.max(1, a - 2);
+        a = Math.min(9, b + 1 + (salt % 3));
+        if (a <= b) continue;
       }
-      const res = op === "+" ? a + b : a - b;
-      list.push({
-        mode: "two-op-fill",
-        id: `sc-12-${i + 1}`,
-        tierLabel: "Susah",
-        leftId: a,
-        rightId: b,
-        op,
-        resultVal: res,
-        prefillLeft: i % 2 === 1,
-        prefillRight: i % 2 === 0,
-      });
+      pushUniqueTwoOp(`sc-12-${i + 1}`, "Sedang", a, b, op, true, true);
+    }
+
+    // Soal 36-50 (Susah): 1 operan dikosongkan
+    salt = 0;
+    while (list.length < 50 && salt < 800) {
+      salt += 1;
+      const i = list.length;
+      const op: "+" | "-" = (i + salt) % 2 === 0 ? "+" : "-";
+      let a = seededPick(allIds, 500 + i * 19 + salt * 13);
+      let b = seededPick(allIds, 600 + i * 23 + salt * 17);
+      if (op === "+") {
+        if (a + b > 12) {
+          a = ((a + salt) % 6) + 1;
+          b = ((b + salt) % 6) + 1;
+        }
+      } else if (a <= b) {
+        a = Math.min(9, b + 1 + (salt % 3));
+        if (a <= b) continue;
+      }
+      pushUniqueTwoOp(`sc-12-${i + 1}`, "Susah", a, b, op, i % 2 === 1, i % 2 === 0);
     }
     return list;
   }
 
   if (grade === "3-4") {
-    // 1-15 (Mudah): 2 operan diisi anak
-    for (let i = 0; i < 15; i += 1) {
-      const op: "+" | "-" = i % 2 === 0 ? "+" : "-";
-      let a = seededPick(allIds, 700 + i * 7);
-      let b = seededPick(allIds, 800 + i * 11);
+    // 1-15 (Mudah): 2 operan diisi anak (unik)
+    let salt = 0;
+    while (list.length < 15 && salt < 600) {
+      salt += 1;
+      const i = list.length;
+      const op: "+" | "-" = (i + salt) % 2 === 0 ? "+" : "-";
+      let a = seededPick(allIds, 700 + i * 7 + salt * 5);
+      let b = seededPick(allIds, 800 + i * 11 + salt * 9);
       if (op === "-" && a <= b) {
-        a = Math.min(9, b + 2);
-        b = Math.max(1, a - 2);
+        a = Math.min(9, b + 1 + (salt % 3));
+        if (a <= b) continue;
       }
-      const res = op === "+" ? a + b : a - b;
-      list.push({
-        mode: "two-op-fill",
-        id: `sc-34-${i + 1}`,
-        tierLabel: "Mudah",
-        leftId: a,
-        rightId: b,
-        op,
-        resultVal: res,
-        prefillLeft: false,
-        prefillRight: false,
-      });
+      pushUniqueTwoOp(`sc-34-${i + 1}`, "Mudah", a, b, op, false, false);
     }
-    // 16-35 (Sedang): 3 benda berurutan
-    for (let i = 15; i < 35; i += 1) {
-      const a = ((i * 3) % 7) + 2;
-      const b = ((i * 5) % 6) + 2;
-      const c = Math.min(a + b - 1, ((i * 2) % 5) + 1);
-      const op1: "+" | "-" = "+";
-      const op2: "+" | "-" = i % 3 === 0 ? "+" : "-";
+    // 16-35 (Sedang): 3 benda berurutan (unik)
+    salt = 0;
+    while (list.length < 35 && salt < 800) {
+      salt += 1;
+      const i = list.length;
+      const a = (((i + salt) * 3) % 7) + 2;
+      const b = (((i + salt * 2) * 5) % 6) + 2;
+      const c = Math.min(a + b - 1, (((i + salt) * 2) % 5) + 1);
+      const op2: "+" | "-" = (i + salt) % 3 === 0 ? "+" : "-";
       const res = op2 === "+" ? a + b + c : a + b - c;
+      const sig = `3op-${a}+${b}${op2}${c}=${res}`;
+      if (seen.has(sig) || res < 1) continue;
+      seen.add(sig);
       list.push({
         mode: "three-op-result",
         id: `sc-34-${i + 1}`,
         tierLabel: "Sedang",
         items: [a, b, c],
-        ops: [op1, op2],
+        ops: ["+", op2],
         resultVal: res,
       });
     }
-    // 36-50 (Susah): temukan benda yang hilang (a + ? = total)
-    for (let i = 35; i < 50; i += 1) {
-      const total = ((i * 3) % 5) + 5; // 5..9
-      const left = ((i * 2) % (total - 2)) + 1;
+    // 36-50 (Susah): temukan benda yang hilang (a + ? = total, unik)
+    salt = 0;
+    while (list.length < 50 && salt < 800) {
+      salt += 1;
+      const i = list.length;
+      const total = (((i + salt) * 3) % 5) + 5; // 5..9
+      const left = (((i + salt * 2) * 2) % (total - 2)) + 1;
       const missing = total - left;
+      const sig = `miss-${left}+${missing}=${total}`;
+      if (seen.has(sig) || missing < 1 || missing > 9) continue;
+      seen.add(sig);
       const distractors = shuffleDeterministic(
         allIds.filter((id) => id !== missing),
-        900 + i * 13,
+        900 + i * 13 + salt,
       ).slice(0, 2);
       list.push({
         mode: "missing-item",
@@ -224,13 +245,18 @@ function build50SchoolQuestions(grade: GradeLevel): SchoolQuestionKind[] {
   }
 
   // Kelas 5-6 (Tantangan)
-  // 1-15 (Mudah): 3 benda + dan -
-  for (let i = 0; i < 15; i += 1) {
-    const a = ((i * 3) % 7) + 3;
-    const b = ((i * 5) % 6) + 2;
-    const c = Math.min(a + b - 1, ((i * 4) % 5) + 1);
-    const op2: "+" | "-" = i % 2 === 0 ? "-" : "+";
+  let salt = 0;
+  while (list.length < 15 && salt < 600) {
+    salt += 1;
+    const i = list.length;
+    const a = (((i + salt) * 3) % 7) + 3;
+    const b = (((i + salt * 2) * 5) % 6) + 2;
+    const c = Math.min(a + b - 1, (((i + salt) * 4) % 5) + 1);
+    const op2: "+" | "-" = (i + salt) % 2 === 0 ? "-" : "+";
     const res = op2 === "+" ? a + b + c : a + b - c;
+    const sig = `56-3op-${a}+${b}${op2}${c}=${res}`;
+    if (seen.has(sig) || res < 1) continue;
+    seen.add(sig);
     list.push({
       mode: "three-op-result",
       id: `sc-56-${i + 1}`,
@@ -240,13 +266,18 @@ function build50SchoolQuestions(grade: GradeLevel): SchoolQuestionKind[] {
       resultVal: res,
     });
   }
-  // 16-35 (Sedang): pengali ringan (2 x A + B atau 2 x A - B)
-  for (let i = 15; i < 35; i += 1) {
-    const mult = i % 3 === 0 ? 3 : 2;
-    const firstId = ((i * 2) % 6) + 1;
-    const secondId = ((i * 3) % 7) + 1;
-    const op: "+" | "-" = i % 2 === 0 && mult * firstId > secondId ? "-" : "+";
+  salt = 0;
+  while (list.length < 35 && salt < 800) {
+    salt += 1;
+    const i = list.length;
+    const mult = (i + salt) % 3 === 0 ? 3 : 2;
+    const firstId = (((i + salt) * 2) % 6) + 1;
+    const secondId = (((i + salt * 2) * 3) % 7) + 1;
+    const op: "+" | "-" = (i + salt) % 2 === 0 && mult * firstId > secondId ? "-" : "+";
     const res = op === "+" ? mult * firstId + secondId : mult * firstId - secondId;
+    const sig = `mult-${mult}*${firstId}${op}${secondId}=${res}`;
+    if (seen.has(sig) || res < 1) continue;
+    seen.add(sig);
     list.push({
       mode: "multiplier-result",
       id: `sc-56-${i + 1}`,
@@ -258,18 +289,23 @@ function build50SchoolQuestions(grade: GradeLevel): SchoolQuestionKind[] {
       resultVal: res,
     });
   }
-  // 36-50 (Susah): persamaan perbandingan dua sisi (==)
-  for (let i = 35; i < 50; i += 1) {
-    const isEqual = i % 2 === 0;
-    const op: "+" | "-" = i % 3 === 0 ? "+" : "-";
-    let leftA = ((i * 3) % 5) + 4; // 4..8
-    let leftB = ((i * 2) % 3) + 1; // 1..3
+  salt = 0;
+  while (list.length < 50 && salt < 800) {
+    salt += 1;
+    const i = list.length;
+    const isEqual = (i + salt) % 2 === 0;
+    const op: "+" | "-" = (i + salt) % 3 === 0 ? "+" : "-";
+    let leftA = (((i + salt) * 3) % 5) + 4; // 4..8
+    let leftB = (((i + salt * 2) * 2) % 3) + 1; // 1..3
     if (op === "+" && leftA + leftB > 9) {
-      leftA = 4;
-      leftB = 3;
+      leftA = 4 + (salt % 2);
+      leftB = 2 + (salt % 2);
     }
     const trueRight = op === "+" ? leftA + leftB : leftA - leftB;
     const rightId = isEqual ? trueRight : trueRight === 9 ? 7 : trueRight + 1;
+    const sig = `cmp-${leftA}${op}${leftB}==${rightId}`;
+    if (seen.has(sig) || rightId < 1 || rightId > 9) continue;
+    seen.add(sig);
     list.push({
       mode: "compare-bool",
       id: `sc-56-${i + 1}`,
@@ -319,12 +355,16 @@ export function SchoolCodeMission({
   >({});
   const [wrongCardId, setWrongCardId] = useState<string | null>(null);
   const [streak, setStreak] = useState(0);
+  const countedCorrectRef = useRef<Set<string>>(new Set());
+  const hasNotifiedRoundRef = useRef(false);
 
   useEffect(() => {
     setRoundIdx(0);
     setInputs({});
     setWrongCardId(null);
     setStreak(0);
+    countedCorrectRef.current.clear();
+    hasNotifiedRoundRef.current = false;
     try {
       const raw = window.localStorage.getItem(`nalarkode:school-code:solved:${gradeLevel}`);
       setSolvedIds(raw ? (JSON.parse(raw) as string[]) : []);
@@ -341,16 +381,21 @@ export function SchoolCodeMission({
   const isRoundComplete = roundSolvedCount === roundQuestions.length;
 
   useEffect(() => {
-    if (solvedIds.length >= CARDS_PER_ROUND) {
+    if (solvedIds.length >= CARDS_PER_ROUND && !hasNotifiedRoundRef.current) {
+      hasNotifiedRoundRef.current = true;
       onAllSolved();
     }
   }, [solvedIds.length, onAllSolved]);
 
   const markSolved = (qId: string) => {
-    const nextStreak = streak + 1;
-    setStreak(nextStreak);
-    playStreakChimeSound(soundMuted, nextStreak);
+    if (countedCorrectRef.current.has(qId)) return;
+    countedCorrectRef.current.add(qId);
     setWrongCardId(null);
+    setStreak((prev) => {
+      const next = prev + 1;
+      playStreakChimeSound(soundMuted, next);
+      return next;
+    });
     setSolvedIds((prev) => {
       if (prev.includes(qId)) return prev;
       const updated = [...prev, qId];
@@ -385,10 +430,10 @@ export function SchoolCodeMission({
             {Math.min((roundIdx + 1) * CARDS_PER_ROUND, questions.length)}
           </span>
           <div className="flex items-center gap-2">
-            {streak >= 2 && (
+            {Math.max(0, Math.min(streak, solvedIds.length)) >= 2 && (
               <span className="animate-pop-in rounded-full bg-orange-500 px-2.5 py-0.5 text-white">
                 <Flame className="mr-1 inline size-3" />
-                Streak x{streak}
+                Streak x{Math.max(0, Math.min(streak, solvedIds.length))}
               </span>
             )}
             <span className="rounded-full bg-white px-2.5 py-1 text-indigo-800 ring-1 ring-indigo-200">

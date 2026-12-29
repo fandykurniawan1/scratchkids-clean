@@ -417,7 +417,6 @@ export function SchoolCombinedMission({
               onHighlightItems?.([]);
               setStage1Solved(true);
               setCorrectBurstKey((k) => k + 1);
-              setStreak((s) => s + 1);
               playWinSound(soundMuted, false);
             }}
           />
