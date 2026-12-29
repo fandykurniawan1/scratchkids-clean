@@ -1071,7 +1071,9 @@ export function PlayLab({
                           ? "Cocokkan gambar dengan angkanya ya!"
                           : currentQuestion.type === "fondasi-quiz" && selectedGrade === "1-2"
                             ? "Cocokkan gambar dengan tabel kode di atas ya!"
-                            : currentQuestion.prompt}
+                            : currentQuestion.type === "fruit-scale" && selectedGrade === "1-2"
+                              ? "Berapa berat buah di timbangan ini?"
+                              : currentQuestion.prompt}
                   </h2>
 
                   {currentQuestion.contextBox &&
@@ -1079,7 +1081,8 @@ export function PlayLab({
                       (currentQuestion.type === "twin-match" ||
                         currentQuestion.type === "shape-decompose" ||
                         currentQuestion.type === "school-combined" ||
-                        currentQuestion.type === "fondasi-quiz") &&
+                        currentQuestion.type === "fondasi-quiz" ||
+                        currentQuestion.type === "fruit-scale") &&
                       selectedGrade === "1-2"
                     ) && (
                       <button
@@ -1098,7 +1101,8 @@ export function PlayLab({
                     (currentQuestion.type === "twin-match" ||
                       currentQuestion.type === "shape-decompose" ||
                       currentQuestion.type === "school-combined" ||
-                      currentQuestion.type === "fondasi-quiz") &&
+                      currentQuestion.type === "fondasi-quiz" ||
+                      currentQuestion.type === "fruit-scale") &&
                     selectedGrade === "1-2"
                   ) &&
                   (showHint || !currentQuestion.storyRule) && (
@@ -1172,7 +1176,8 @@ export function PlayLab({
                     showPythonKeys={currentQuestion.level === 3}
                     sticky={
                       currentQuestion.type === "school-combined" ||
-                      currentQuestion.type === "fondasi-quiz"
+                      currentQuestion.type === "fondasi-quiz" ||
+                      currentQuestion.type === "fruit-scale"
                     }
                     highlightedIds={highlightedTableIds}
                     enableSparkle={

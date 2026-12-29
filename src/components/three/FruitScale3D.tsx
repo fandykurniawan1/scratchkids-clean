@@ -57,7 +57,7 @@ export function FruitScale3D({
         alpha: true,
         powerPreference: "low-power",
       });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       container.appendChild(renderer.domElement);
     } catch {
@@ -230,6 +230,7 @@ export function FruitScale3D({
       disposeObject3D(scene);
       if (renderer) {
         renderer.dispose();
+        renderer.forceContextLoss();
         if (renderer.domElement.parentNode === container) {
           container.removeChild(renderer.domElement);
         }

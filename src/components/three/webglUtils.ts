@@ -1,15 +1,29 @@
 import * as THREE from "three";
 
+let cachedWebGLSupported: boolean | null = null;
+
 /**
  * Safely checks whether WebGL is supported in the current browser environment.
+ * Caches the result and immediately releases the probe context so it never leaks.
  */
 export function isWebGLSupported(): boolean {
-  if (typeof window === "undefined" || typeof document === "undefined") return false;
+  if (cachedWebGLSupported !== null) return cachedWebGLSupported;
+  if (typeof window === "undefined" || typeof document === "undefined") {
+    cachedWebGLSupported = false;
+    return false;
+  }
   try {
     const canvas = document.createElement("canvas");
     const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
-    return Boolean(gl);
+    if (gl) {
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      cachedWebGLSupported = true;
+      return true;
+    }
+    cachedWebGLSupported = false;
+    return false;
   } catch {
+    cachedWebGLSupported = false;
     return false;
   }
 }

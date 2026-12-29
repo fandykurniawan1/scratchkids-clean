@@ -45,6 +45,7 @@ export type GameId =
   | "aljabar-grid"
   | "setara-nilai"
   | "pola-segi-titik"
+  | "timbangan-buah"
   | "timbangan-buah-z2"
   | "putar-benda"
   | "aljabar-taman"
@@ -131,6 +132,7 @@ export function loadGameBestScores(): GameBestScores {
       "aljabar-grid",
       "setara-nilai",
       "pola-segi-titik",
+      "timbangan-buah",
       "timbangan-buah-z2",
       "putar-benda",
       "aljabar-taman",

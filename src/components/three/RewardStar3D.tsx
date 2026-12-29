@@ -219,6 +219,7 @@ export function RewardStar3D({ active, label = "Hebat! +1 Bintang", onComplete }
       octaGeo.dispose();
       if (renderer) {
         renderer.dispose();
+        renderer.forceContextLoss();
         if (renderer.domElement.parentNode === container) {
           container.removeChild(renderer.domElement);
         }

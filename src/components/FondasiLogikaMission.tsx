@@ -1060,9 +1060,9 @@ export function FondasiLogikaMission({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-3xl p-1">
+    <div className="relative w-full min-w-0 overflow-hidden rounded-3xl p-1">
       <MissionGardenCanvas3D correctBurstKey={burstKey} />
-      <div className="relative z-10 space-y-4">
+      <div className="relative z-10 w-full min-w-0 space-y-3 sm:space-y-4">
       {/* Stage Stepper (Unlocked / Bebas Pilih) */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold">
@@ -1182,8 +1182,8 @@ export function FondasiLogikaMission({
         className="animate-slide-fade-in grid items-center gap-3 rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50/70 via-white to-amber-50/50 p-3 sm:grid-cols-12"
       >
         <div className="sm:col-span-4">
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200/80 bg-white/90 p-2 shadow-inner">
-            <LogicLamp3D isOn={status === "correct"} className="h-24 w-full" />
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200/80 bg-white/90 p-1.5 shadow-inner sm:p-2">
+            <LogicLamp3D isOn={status === "correct"} className="h-16 w-full sm:h-24" />
             <span
               className={`mt-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
                 status === "correct"
@@ -1334,7 +1334,11 @@ export function FondasiLogikaMission({
           }}
         />
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div
+          className={`grid w-full min-w-0 grid-cols-1 gap-2.5 ${
+            (isStage2 ? q2!.choices : q!.choices).length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"
+          }`}
+        >
           {(isStage2 ? q2!.choices : q!.choices).map((choice) => {
             const targetId = isStage2 ? q2!.correctChoiceId : q!.correctChoiceId;
             const isSelected = selectedId === choice.id;
@@ -1489,8 +1493,8 @@ export function FondasiLogikaMission({
         </div>
       )}
 
-      {/* Single Sticky Primary CTA at Bottom of Modal */}
-      <div className="sticky bottom-0 z-20 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur-md">
+      {/* Bottom CTA (Inline, never covers choices on mobile) */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
         {!isStage2 && q!.isCodeFillStage ? (
           status !== "correct" ? (
             <div className="space-y-1.5">

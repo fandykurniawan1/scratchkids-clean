@@ -188,6 +188,7 @@ export function MissionGardenCanvas3D({ correctBurstKey }: MissionGardenCanvas3D
       geometries.forEach((g) => g.dispose());
       if (renderer) {
         renderer.dispose();
+        renderer.forceContextLoss();
         renderer.domElement.remove();
       }
     };

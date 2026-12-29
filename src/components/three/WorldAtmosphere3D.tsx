@@ -324,6 +324,7 @@ export function WorldAtmosphere3D({ visibleZone, burstKey = 0 }: WorldAtmosphere
       confettiGeo.dispose();
       if (renderer) {
         renderer.dispose();
+        renderer.forceContextLoss();
         if (renderer.domElement.parentNode === container) {
           container.removeChild(renderer.domElement);
         }
