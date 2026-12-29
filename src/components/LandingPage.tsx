@@ -397,7 +397,7 @@ export function LandingPage({ onStartPlay }: LandingPageProps) {
                     badge: `Zona Taman Hijau • ${missionStats.l1Unique} Misi Unik`,
                     title: "Level 1 • Zona Taman Hijau",
                     subtitle: "Cek Fakta & Negasi",
-                    description: `Latihan logika visual, pencocokan pola, kode & tabel, serta Cek Fakta (BENAR/SALAH) dan Negasi (BUKAN). Tersedia ${missionStats.l1Min}–${missionStats.l1Max} misi per pilihan kelas.`,
+                    description: `Latihan logika visual, pencocokan pola, kode & tabel, serta Cek Fakta (BENAR/SALAH) dan Negasi (BUKAN). Seluruh ${missionStats.l1Unique} misi tersedia di semua kelas dengan tingkat kesulitan berbeda.`,
                     examples:
                       "Contoh misi: Dekomposisi Bangun, Alat Sekolah, Radar Koordinat, Hitung Objek, Sandi Cuaca, dan Timbangan Buah.",
                   }
