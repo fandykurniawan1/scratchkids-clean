@@ -228,6 +228,7 @@ export function DecomposeSparkle3D({
       confettiGeo.dispose();
       if (renderer) {
         renderer.dispose();
+        renderer.forceContextLoss();
         if (renderer.domElement.parentNode === container) {
           container.removeChild(renderer.domElement);
         }

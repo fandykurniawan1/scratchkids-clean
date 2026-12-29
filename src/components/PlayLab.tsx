@@ -1073,7 +1073,9 @@ export function PlayLab({
                             ? "Cocokkan gambar dengan tabel kode di atas ya!"
                             : currentQuestion.type === "fruit-scale" && selectedGrade === "1-2"
                               ? "Berapa berat buah di timbangan ini?"
-                              : currentQuestion.prompt}
+                              : currentQuestion.type === "grid-or" && selectedGrade === "1-2"
+                                ? "Kalau Kotak 1 dan Kotak 2 ditumpuk, jadi gambar yang mana?"
+                                : currentQuestion.prompt}
                   </h2>
 
                   {currentQuestion.contextBox &&
@@ -1082,7 +1084,8 @@ export function PlayLab({
                         currentQuestion.type === "shape-decompose" ||
                         currentQuestion.type === "school-combined" ||
                         currentQuestion.type === "fondasi-quiz" ||
-                        currentQuestion.type === "fruit-scale") &&
+                        currentQuestion.type === "fruit-scale" ||
+                        currentQuestion.type === "grid-or") &&
                       selectedGrade === "1-2"
                     ) && (
                       <button
@@ -1102,7 +1105,8 @@ export function PlayLab({
                       currentQuestion.type === "shape-decompose" ||
                       currentQuestion.type === "school-combined" ||
                       currentQuestion.type === "fondasi-quiz" ||
-                      currentQuestion.type === "fruit-scale") &&
+                      currentQuestion.type === "fruit-scale" ||
+                      currentQuestion.type === "grid-or") &&
                     selectedGrade === "1-2"
                   ) &&
                   (showHint || !currentQuestion.storyRule) && (
