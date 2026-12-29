@@ -6,6 +6,7 @@ import {
   Flame,
   Gamepad2,
   HelpCircle,
+  Lightbulb,
   RotateCcw,
   Sparkles,
   Star,
@@ -17,7 +18,21 @@ import { RakitBangunBonusGame } from "@/components/RakitBangunBonusGame";
 import { useAnimation3D } from "@/hooks/useAnimation3D";
 import { loadGameBestScores, saveGameBestScore } from "@/lib/gameScores";
 import { shuffleDeterministic, type GradeLevel } from "@/lib/gradeLevel";
-import { playLockedSound, playNodeClickSound } from "@/lib/soundEffects";
+import {
+  playNodeClickSound,
+  playSoftBoopSound,
+  playStreakChimeSound,
+  playWinSound,
+} from "@/lib/soundEffects";
+
+const DECOMPOSE_CONFETTI_COLORS = [
+  "#10b981",
+  "#fbbf24",
+  "#6366f1",
+  "#f472b6",
+  "#38bdf8",
+  "#fb923c",
+];
 
 interface DekomposisiBangunMissionProps {
   gradeLevel?: GradeLevel;
@@ -1392,15 +1407,17 @@ const DECOMPOSE_STAGE2_QUESTIONS: DecomposeStage2Question[] = [
   {
     id: "dec-s2-3",
     tag: "Soal 3 • Negasi Dasar (BUKAN)",
-    prompt: "Pilih bangun yang BUKAN memiliki 4 sisi!",
+    prompt: "Pilih bangun yang BUKAN bagian dari Gambar 1!",
+    refBadge: "Gambar 1",
+    refPictureId: "dec-1",
     choices: [
-      { id: "a", label: "a. Persegi", part: { kind: "square", fill: "#FB923C", label: "Persegi" } },
-      { id: "b", label: "b. Segitiga", part: { kind: "triangle", fill: "#38BDF8", label: "Segitiga" } },
-      { id: "c", label: "c. Persegi Panjang", part: { kind: "rect", fill: "#FACC15", label: "Persegi Panjang" } },
+      { id: "a", label: "a. Persegi Oranye", part: { kind: "square", fill: "#FB923C", label: "Persegi Oranye" } },
+      { id: "b", label: "b. Segitiga Biru", part: { kind: "triangle", fill: "#38BDF8", label: "Segitiga Biru" } },
+      { id: "c", label: "c. Persegi Panjang Kuning", part: { kind: "rect", fill: "#FACC15", label: "Persegi Panjang Kuning" } },
     ],
     correctId: "b",
-    okFeedback: "✓ Tepat! Segitiga memiliki 3 sisi, jadi BUKAN bangun bersisi 4.",
-    badFeedback: "✗ Persegi dan persegi panjang memiliki 4 sisi; cari yang BUKAN 4 sisi.",
+    okFeedback: "✓ Tepat! Segitiga biru tidak ada di Gambar 1, jadi BUKAN bagiannya.",
+    badFeedback: "✗ Persegi oranye dan persegi panjang kuning ada di Gambar 1; cari yang BUKAN bagiannya.",
   },
   {
     id: "dec-s2-4",
@@ -1433,6 +1450,108 @@ const DECOMPOSE_STAGE2_QUESTIONS: DecomposeStage2Question[] = [
   },
 ];
 
+function getDecomposeStage2Questions(gradeLevel: GradeLevel): DecomposeStage2Question[] {
+  if (gradeLevel !== "1-2") return DECOMPOSE_STAGE2_QUESTIONS;
+  return [
+    {
+      id: "dec-s2-1",
+      tag: "Cek Fakta • Soal 1",
+      prompt: "Benar atau Salah: Gambar ini punya persegi oranye?",
+      refBadge: "LIHAT GAMBAR INI",
+      refPictureId: "dec-1",
+      choices: [
+        { id: "true", label: "BENAR" },
+        { id: "false", label: "SALAH" },
+      ],
+      correctId: "true",
+      okFeedback: "Pintar! Ada persegi berwarna oranye di gambar ini!",
+      badFeedback: "Hampir pas! Coba lihat bagian tengah gambar — ada kotak oranye ya.",
+    },
+    {
+      id: "dec-s2-2",
+      tag: "Cek Fakta • Soal 2",
+      prompt: "Benar atau Salah: Gambar ini punya 3 bagian?",
+      refBadge: "LIHAT GAMBAR INI",
+      refPictureId: "dec-1",
+      choices: [
+        { id: "true", label: "BENAR" },
+        { id: "false", label: "SALAH" },
+      ],
+      correctId: "true",
+      okFeedback: "Pintar! Ada 3 bagian: kuning, oranye, dan merah!",
+      badFeedback: "Hampir pas! Coba hitung satu per satu bagian warnanya ya.",
+    },
+    {
+      id: "dec-s2-3",
+      tag: "Negasi (BUKAN) • Soal 3",
+      prompt: "Mana yang BUKAN bagian dari gambar di atas?",
+      refBadge: "LIHAT GAMBAR INI",
+      refPictureId: "dec-1",
+      choices: [
+        {
+          id: "a",
+          label: "Persegi Oranye",
+          part: { kind: "square", fill: "#FB923C", label: "Persegi Oranye" },
+        },
+        {
+          id: "b",
+          label: "Segitiga Biru",
+          part: { kind: "triangle", fill: "#38BDF8", label: "Segitiga Biru" },
+        },
+        {
+          id: "c",
+          label: "Persegi Panjang Kuning",
+          part: { kind: "rect", fill: "#FACC15", label: "Persegi Panjang Kuning" },
+        },
+      ],
+      correctId: "b",
+      okFeedback: "Pintar! Segitiga biru tidak ada di gambar di atas!",
+      badFeedback: "Hampir pas! Coba cocokkan warna dan bentuknya satu per satu ya.",
+    },
+    {
+      id: "dec-s2-4",
+      tag: "Negasi (BUKAN) • Soal 4",
+      prompt: "Benar atau Salah: Robot antena kotak BUKAN kembaran robot antena bulat?",
+      refBadge: "LIHAT GAMBAR INI",
+      refRobots: true,
+      choices: [
+        { id: "true", label: "BENAR" },
+        { id: "false", label: "SALAH" },
+      ],
+      correctId: "true",
+      okFeedback: "Pintar! Bentuk antenanya beda, jadi bukan kembaran!",
+      badFeedback: "Hampir pas! Coba lihat bentuk antena di atas kepala robot ya.",
+    },
+    {
+      id: "dec-s2-5",
+      tag: "Negasi (BUKAN) • Soal 5",
+      prompt: "Mana yang BUKAN berwarna kuning di gambar atas?",
+      refBadge: "LIHAT GAMBAR INI",
+      refPictureId: "dec-1",
+      choices: [
+        {
+          id: "a",
+          label: "Persegi Panjang Kuning",
+          part: { kind: "rect", fill: "#FACC15", label: "Persegi Panjang Kuning" },
+        },
+        {
+          id: "b",
+          label: "Persegi Oranye",
+          part: { kind: "square", fill: "#FB923C", label: "Persegi Oranye" },
+        },
+        {
+          id: "c",
+          label: "Kotak Kuning",
+          part: { kind: "square", fill: "#FACC15", label: "Kotak Kuning" },
+        },
+      ],
+      correctId: "b",
+      okFeedback: "Pintar! Persegi Oranye bukan warna kuning!",
+      badFeedback: "Hampir pas! Coba cari warna yang bukan kuning ya.",
+    },
+  ];
+}
+
 export function DekomposisiBangunMission({
   gradeLevel = "3-4",
   soundMuted,
@@ -1450,14 +1569,17 @@ export function DekomposisiBangunMission({
   const [status, setStatus] = useState<"idle" | "correct" | "wrong">("idle");
   const [shakingOpt, setShakingOpt] = useState<"a" | "b" | "c" | null>(null);
   const [revealedVehicleIdx, setRevealedVehicleIdx] = useState<number | null>(null);
+  const [showShapeHint, setShowShapeHint] = useState(false);
   const [score, setScore] = useState(0);
   const [combo, setCombo] = useState(1);
+  const [streak, setStreak] = useState(0);
   const [burstKey, setBurstKey] = useState(0);
   const [celebrateKey, setCelebrateKey] = useState(0);
   const [bestScore, setBestScore] = useState(
     () => loadGameBestScores()["dekomposisi-bangun"] ?? 0,
   );
 
+  const stage2Questions = getDecomposeStage2Questions(gradeLevel);
   const baseQuestions = gradeLevel === "1-2" ? QUESTIONS.slice(0, 8) : QUESTIONS;
   const activeQuestions =
     gradeLevel === "5-6"
@@ -1483,29 +1605,34 @@ export function DekomposisiBangunMission({
 
   const handleChoose = (optId: "a" | "b" | "c") => {
     if (status === "correct") return;
+    playNodeClickSound(soundMuted);
     setSelectedId(optId);
     if (optId === q.correctOptionId) {
-      playNodeClickSound(soundMuted);
+      const nextStreak = streak + 1;
+      setStreak(nextStreak);
       setStatus("correct");
       const nextScore = score + 100 * combo;
       setScore(nextScore);
       setCombo((c) => Math.min(5, c + 1));
       if (isLast) {
         setCelebrateKey((k) => k + 1);
+        playWinSound(soundMuted, true);
         const saved = saveGameBestScore("dekomposisi-bangun", nextScore);
         setBestScore(saved.bestScore);
       } else {
         setBurstKey((k) => k + 1);
+        playStreakChimeSound(soundMuted, nextStreak);
       }
     } else {
-      playLockedSound(soundMuted);
+      playSoftBoopSound(soundMuted);
       setStatus("wrong");
       setCombo(1);
+      setStreak(0);
       setShakingOpt(optId);
       onWrongAttempt();
       window.setTimeout(() => {
         setShakingOpt((prev) => (prev === optId ? null : prev));
-      }, 450);
+      }, 350);
     }
   };
 
@@ -1590,8 +1717,9 @@ export function DekomposisiBangunMission({
   }
 
   if (view === "stage2") {
-    const q2 = DECOMPOSE_STAGE2_QUESTIONS[s2Idx];
-    const isLastS2 = s2Idx === DECOMPOSE_STAGE2_QUESTIONS.length - 1;
+    const q2 = stage2Questions[s2Idx];
+    const isLastS2 = s2Idx === stage2Questions.length - 1;
+    const isS2DoneCelebrate = s2Status === "correct" && isLastS2;
     return (
       <div className="relative overflow-hidden rounded-3xl p-1">
         <DecomposeSparkle3D burstTrigger={burstKey} celebrateTrigger={celebrateKey} />
@@ -1603,7 +1731,7 @@ export function DekomposisiBangunMission({
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-100 px-3 py-1 text-emerald-800"
             >
               <Check className="h-3.5 w-3.5" />
-              Tahap 1: Dekomposisi Bangun
+              Tahap 1: {gradeLevel === "1-2" ? "Cocokkan Bentuk" : "Dekomposisi Bangun"}
             </button>
             <span className="text-slate-400">→</span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-400 bg-purple-100 px-3 py-1 text-purple-900 ring-2 ring-purple-200">
@@ -1611,34 +1739,62 @@ export function DekomposisiBangunMission({
             </span>
           </div>
 
-          <div className="space-y-3 rounded-3xl border-2 border-purple-200 bg-gradient-to-b from-purple-50/70 via-white to-amber-50/40 p-4 text-center shadow-sm">
-            <div className="flex items-center justify-between text-xs font-bold">
+          <div
+            key={q2.id}
+            className="animate-slide-fade-in space-y-3 rounded-3xl border-2 border-purple-200 bg-gradient-to-b from-purple-50/70 via-white to-amber-50/40 p-4 text-center shadow-sm"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
               <span className="rounded-full bg-purple-100 px-3 py-1 font-black text-purple-900">
                 Tahap 2 • {q2.tag}
               </span>
-              <span className="text-slate-500">
-                {s2Idx + 1} / {DECOMPOSE_STAGE2_QUESTIONS.length}
-              </span>
-            </div>
-
-            {q2.refPictureId && (
-              <div className="relative mx-auto flex max-w-xs items-center justify-center rounded-2xl border border-purple-200 bg-white p-4 shadow-xs">
-                {q2.refBadge && (
-                  <span className="absolute top-2 left-2 rounded-full bg-purple-100 px-2.5 py-0.5 text-[10px] font-black text-purple-900">
-                    {q2.refBadge}
+              <div className="flex items-center gap-2">
+                {streak >= 2 && (
+                  <span className="animate-pop-in rounded-full bg-gradient-to-r from-orange-500 to-amber-500 px-2.5 py-0.5 text-[11px] font-extrabold text-white">
+                    🔥 Streak x{streak}
                   </span>
                 )}
+                <button
+                  type="button"
+                  onClick={() => setShowShapeHint((v) => !v)}
+                  className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-800 hover:bg-amber-100"
+                >
+                  <Lightbulb className="size-3.5 text-amber-600" />
+                  Petunjuk 💡
+                </button>
+                <span className="text-slate-500">
+                  {s2Idx + 1} / {stage2Questions.length}
+                </span>
+              </div>
+            </div>
+
+            {showShapeHint && (
+              <p className="rounded-xl border border-amber-200 bg-amber-50/90 px-3 py-2 text-xs font-bold text-amber-950">
+                Lihat bagian atas, tengah, lalu bawah ya!
+              </p>
+            )}
+
+            {q2.refPictureId && (
+              <div
+                className={`animate-target-pulse-glow relative mx-auto flex max-w-xs items-center justify-center rounded-2xl border-2 bg-white p-4 pt-8 shadow-xs ${
+                  showShapeHint ? "border-amber-400 ring-4 ring-amber-200" : "border-purple-200"
+                }`}
+              >
+                <span className="absolute top-2 left-2 rounded-full bg-sky-700 px-2.5 py-0.5 text-[10px] font-black tracking-wider text-amber-200">
+                  {q2.refBadge ?? "LIHAT GAMBAR INI"}
+                </span>
                 <MainPictureSvg questionId={q2.refPictureId} />
               </div>
             )}
 
             {q2.refRobots && (
-              <div className="relative mx-auto flex max-w-xs flex-wrap items-center justify-center gap-4 rounded-2xl border border-purple-200 bg-white p-4 pt-7 shadow-xs">
-                {q2.refBadge && (
-                  <span className="absolute top-2 left-2 rounded-full bg-purple-100 px-2.5 py-0.5 text-[10px] font-black text-purple-900">
-                    {q2.refBadge}
-                  </span>
-                )}
+              <div
+                className={`animate-target-pulse-glow relative mx-auto flex max-w-xs flex-wrap items-center justify-center gap-4 rounded-2xl border-2 bg-white p-4 pt-8 shadow-xs ${
+                  showShapeHint ? "border-amber-400 ring-4 ring-amber-200" : "border-purple-200"
+                }`}
+              >
+                <span className="absolute top-2 left-2 rounded-full bg-sky-700 px-2.5 py-0.5 text-[10px] font-black tracking-wider text-amber-200">
+                  {q2.refBadge ?? "LIHAT GAMBAR INI"}
+                </span>
                 <div className="flex flex-col items-center gap-1">
                   <RobotSilhouetteSvg variant="exact" />
                   <span className="text-[10px] font-bold text-slate-500">Antena Bulat</span>
@@ -1668,22 +1824,31 @@ export function DekomposisiBangunMission({
                   type="button"
                   disabled={s2Status === "correct"}
                   onClick={() => {
+                    playNodeClickSound(soundMuted);
                     setS2Selected(ch.id);
                     if (ch.id === q2.correctId) {
-                      playNodeClickSound(soundMuted);
+                      const nextStreak = streak + 1;
+                      setStreak(nextStreak);
                       setS2Status("correct");
                       setBurstKey((k) => k + 1);
+                      if (isLastS2) {
+                        setCelebrateKey((k) => k + 1);
+                        playWinSound(soundMuted, true);
+                      } else {
+                        playStreakChimeSound(soundMuted, nextStreak);
+                      }
                     } else {
-                      playLockedSound(soundMuted);
+                      playSoftBoopSound(soundMuted);
                       setS2Status("wrong");
+                      setStreak(0);
                       onWrongAttempt();
                     }
                   }}
-                  className={`flex min-h-[54px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-b-4 p-3 text-sm font-extrabold transition-all ${
+                  className={`relative flex min-h-[88px] cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-b-4 p-3 text-sm font-extrabold transition-all duration-200 hover:-translate-y-1 active:scale-95 ${
                     isCorrect
-                      ? "border-emerald-500 border-b-emerald-700 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-300"
+                      ? "animate-pop-in border-emerald-500 border-b-emerald-700 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-300"
                       : isWrong
-                        ? "animate-gentle-shake border-amber-500 border-b-amber-700 bg-amber-50 text-amber-900"
+                        ? "animate-gentle-shake border-rose-400 border-b-rose-600 bg-rose-50 text-rose-900"
                         : "border-slate-200 border-b-slate-300 bg-white text-slate-800 hover:border-purple-400"
                   }`}
                 >
@@ -1697,18 +1862,60 @@ export function DekomposisiBangunMission({
                     {ch.id === "false" && <X className="size-4 text-rose-600" />}
                     <span>{ch.label}</span>
                   </div>
+                  {isCorrect && (
+                    <span
+                      aria-hidden="true"
+                      className="animate-shine-sweep pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/75 to-transparent"
+                    />
+                  )}
                 </button>
               );
             })}
           </div>
 
           {s2Status === "correct" && (
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-bold text-emerald-900 sm:text-sm">
-              {q2.okFeedback}
+            <div className="animate-pop-in relative overflow-hidden rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-bold text-emerald-900 sm:text-sm">
+              {isS2DoneCelebrate && (
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                  {DECOMPOSE_CONFETTI_COLORS.map((color, idx) => (
+                    <span
+                      key={`s2-conf-${idx}`}
+                      style={{
+                        left: `${10 + idx * 15}%`,
+                        backgroundColor: color,
+                        animationDelay: `${idx * 0.08}s`,
+                      }}
+                      className="animate-confetti-fall absolute top-0 h-2.5 w-2 rounded-xs"
+                    />
+                  ))}
+                </div>
+              )}
+              <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
+                <span>{q2.okFeedback}</span>
+                {isS2DoneCelebrate && (
+                  <div className="flex items-center gap-1">
+                    {[0, 1, 2].map((sIdx) => (
+                      <span
+                        key={`s2-star-${sIdx}`}
+                        style={{ animationDelay: `${sIdx * 0.16}s` }}
+                        className="animate-star-reveal text-lg"
+                      >
+                        ⭐
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+              {gradeLevel === "1-2" && (
+                <p className="relative z-10 mt-2 rounded-xl bg-white/80 px-3 py-1.5 text-[11px] font-semibold text-indigo-900 ring-1 ring-indigo-100">
+                  💡 <strong>Tahukah Kamu?</strong> Memecah gambar besar menjadi bagian kecil di
+                  koding disebut <em>Dekomposisi</em>!
+                </p>
+              )}
             </div>
           )}
           {s2Status === "wrong" && (
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs font-bold text-amber-900 sm:text-sm">
+            <div className="rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-bold text-rose-900 sm:text-sm">
               {q2.badFeedback}
             </div>
           )}
@@ -1792,15 +1999,35 @@ export function DekomposisiBangunMission({
         </div>
         {/* Progress & Score Pills */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex size-7 items-center justify-center rounded-full border-b-2 border-amber-600 bg-gradient-to-b from-amber-300 to-amber-500 text-xs font-black text-amber-950 shadow-xs">
               {idx + 1}
             </span>
             <span className="rounded-full bg-indigo-50 px-3 py-1 text-indigo-700 ring-1 ring-indigo-200">
               {solvedProgressCount} / {activeQuestions.length} Soal
             </span>
+            <button
+              type="button"
+              onClick={() => setShowShapeHint((v) => !v)}
+              className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-full border px-3 py-1 text-xs font-extrabold transition ${
+                showShapeHint
+                  ? "border-amber-400 bg-amber-100 text-amber-900"
+                  : "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100"
+              }`}
+            >
+              <Lightbulb className="size-3.5 text-amber-600" />
+              Petunjuk 💡
+            </button>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {streak >= 2 && (
+              <span
+                key={`dec-streak-${streak}`}
+                className="animate-pop-in inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 px-2.5 py-1 text-white shadow-xs"
+              >
+                🔥 Streak x{streak}
+              </span>
+            )}
             <span
               className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 ring-1 ${
                 combo > 1
@@ -1832,10 +2059,25 @@ export function DekomposisiBangunMission({
 
         <div key={q.id} className="animate-slide-fade-in space-y-4">
           {/* Main Image Card */}
-          <div className="flex flex-col items-center rounded-3xl border-2 border-amber-200/90 bg-gradient-to-b from-amber-50/90 via-white to-orange-50/40 p-4 text-center shadow-sm">
-            <span className="mb-2.5 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1 text-xs font-extrabold text-amber-900 shadow-xs ring-1 ring-amber-200">
-              <Sparkles className="size-3.5 text-amber-500" />
-              {q.title}
+          {showShapeHint && (
+            <div className="animate-slide-fade-in flex items-center gap-2 rounded-2xl border border-amber-300 bg-amber-50/90 px-4 py-2.5 text-xs font-bold text-amber-950 shadow-xs sm:text-sm">
+              <Lightbulb className="size-4 shrink-0 text-amber-600" />
+              <span>Lihat bagian atas, tengah, lalu bawah ya!</span>
+            </div>
+          )}
+
+          <div
+            className={`animate-target-pulse-glow flex flex-col items-center rounded-3xl border-2 bg-gradient-to-b from-amber-50/90 via-white to-orange-50/40 p-4 text-center shadow-sm transition-all ${
+              status === "correct"
+                ? "border-emerald-400 ring-4 ring-emerald-200"
+                : showShapeHint
+                  ? "border-amber-400 ring-4 ring-amber-200"
+                  : "border-amber-200/90"
+            }`}
+          >
+            <span className="mb-2.5 inline-flex items-center gap-1.5 rounded-full bg-sky-700 px-3.5 py-1 text-xs font-black tracking-wider text-amber-200 shadow-xs">
+              <Sparkles className="size-3.5 text-amber-300" />
+              {gradeLevel === "1-2" ? "LIHAT GAMBAR INI" : q.title}
             </span>
 
         {q.lineMergePuzzle ? (
@@ -2007,7 +2249,7 @@ export function DekomposisiBangunMission({
         )}
 
         <p className="mt-2 text-xs font-semibold leading-relaxed text-slate-700 sm:text-sm">
-          {q.caption}
+          {gradeLevel === "1-2" ? "Cocokkan bagian yang membentuk gambar di atas!" : q.caption}
         </p>
         {q.subCaption && (
           <p className="mt-1 inline-block rounded-full bg-slate-200/80 px-3 py-0.5 text-[11px] font-bold text-slate-700">
@@ -2017,7 +2259,7 @@ export function DekomposisiBangunMission({
       </div>
 
       {/* 3 Choice Cards (a, b, c) */}
-      <div className="space-y-2.5">
+      <div className="space-y-3">
         {q.options.map((opt) => {
           const isSelected = selectedId === opt.id;
           const isCorrect = status === "correct" && opt.id === q.correctOptionId;
@@ -2030,14 +2272,20 @@ export function DekomposisiBangunMission({
               type="button"
               disabled={status === "correct"}
               onClick={() => handleChoose(opt.id)}
-              className={`flex min-h-[60px] w-full cursor-pointer flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-b-[5px] px-3.5 py-2.5 text-left shadow-sm transition-all duration-150 ${
+              className={`relative flex min-h-[88px] w-full cursor-pointer flex-wrap items-center justify-between gap-3 overflow-hidden rounded-2xl border-2 border-b-[5px] px-4 py-3 text-left shadow-sm transition-all duration-200 hover:-translate-y-1 active:scale-95 ${
                 isCorrect
                   ? "animate-pop-in border-emerald-500 border-b-emerald-700 bg-gradient-to-b from-emerald-50 to-emerald-100/70 ring-4 ring-emerald-200"
                   : isWrong
-                    ? "border-amber-400 border-b-amber-600 bg-amber-50 ring-2 ring-amber-200"
-                    : "border-slate-200 border-b-slate-300 bg-gradient-to-b from-white to-slate-50/80 hover:-translate-y-0.5 hover:border-indigo-400 hover:shadow-md active:translate-y-1 active:border-b-2"
+                    ? "border-rose-400 border-b-rose-600 bg-rose-50 ring-2 ring-rose-200"
+                    : "border-slate-200 border-b-slate-300 bg-gradient-to-b from-white to-slate-50/80 hover:border-indigo-400 hover:shadow-md"
               } ${isShaking && !prefersReducedMotion ? "animate-gentle-shake" : ""}`}
             >
+              {isCorrect && (
+                <span
+                  aria-hidden="true"
+                  className="animate-shine-sweep pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/75 to-transparent"
+                />
+              )}
               <div className="flex items-center gap-2.5">
                 <span
                   className={`inline-flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold uppercase ${
@@ -2140,20 +2388,61 @@ export function DekomposisiBangunMission({
 
       {/* Feedback Banner */}
       {status === "correct" && (
-        <div className="animate-slide-fade-in space-y-1.5 rounded-2xl border border-emerald-200 bg-emerald-50/95 p-3.5 text-emerald-900 shadow-xs">
-          <p className="text-xs font-extrabold sm:text-sm">
-            Benar! Kamu berhasil memecahkan {q.title}!
-          </p>
-          <p className="rounded-lg bg-slate-900 px-3 py-1.5 font-mono text-xs text-emerald-300">
-            {q.pythonToast}
-          </p>
+        <div className="animate-slide-fade-in relative space-y-2 overflow-hidden rounded-2xl border border-emerald-200 bg-emerald-50/95 p-3.5 text-emerald-900 shadow-xs">
+          {isLast && (
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+              {DECOMPOSE_CONFETTI_COLORS.map((color, cIdx) => (
+                <span
+                  key={`dec-conf-${cIdx}`}
+                  style={{
+                    left: `${10 + cIdx * 15}%`,
+                    backgroundColor: color,
+                    animationDelay: `${cIdx * 0.08}s`,
+                  }}
+                  className="animate-confetti-fall absolute top-0 h-2.5 w-2 rounded-xs"
+                />
+              ))}
+            </div>
+          )}
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-extrabold sm:text-sm">
+              Pintar! Potongannya pas membentuk gambar di atas!
+            </p>
+            {isLast && (
+              <div className="flex items-center gap-1">
+                {[0, 1, 2].map((sIdx) => (
+                  <span
+                    key={`dec-star-${sIdx}`}
+                    style={{ animationDelay: `${sIdx * 0.16}s` }}
+                    className="animate-star-reveal text-lg"
+                  >
+                    ⭐
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+          {gradeLevel === "1-2" ? (
+            <p className="relative z-10 rounded-xl bg-white/85 px-3 py-1.5 text-[11px] font-semibold text-indigo-900 ring-1 ring-indigo-100">
+              💡 <strong>Tahukah Kamu?</strong> Di koding, memecah gambar besar menjadi bagian kecil
+              seperti ini disebut <em>Dekomposisi</em>!
+            </p>
+          ) : (
+            <p className="relative z-10 rounded-lg bg-slate-900 px-3 py-1.5 font-mono text-xs text-emerald-300">
+              {q.pythonToast}
+            </p>
+          )}
         </div>
       )}
 
       {status === "wrong" && (
-        <div className="animate-slide-fade-in flex items-start gap-2 rounded-2xl border border-sky-200 bg-sky-50 p-3.5 text-xs font-semibold text-sky-900 sm:text-sm">
-          <HelpCircle className="mt-0.5 size-4 shrink-0 text-sky-600" />
-          <p>{(selectedId && q.wrongHints?.[selectedId]) ?? q.hint}</p>
+        <div className="animate-slide-fade-in flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-semibold text-rose-900 sm:text-sm">
+          <HelpCircle className="mt-0.5 size-4 shrink-0 text-rose-600" />
+          <p>
+            {gradeLevel === "1-2"
+              ? "Hampir pas! Coba cocokkan warna dan bentuknya satu per satu ya."
+              : ((selectedId && q.wrongHints?.[selectedId]) ?? q.hint)}
+          </p>
         </div>
       )}
         </div>

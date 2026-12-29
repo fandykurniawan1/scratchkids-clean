@@ -74,10 +74,11 @@ export const GAME_CARDS: GameCardItem[] = [
   },
   {
     id: "packing-tas",
-    title: "Packing Tas Sekolah",
-    description: "Susun perlengkapan sekolah ke dalam tas sesuai aturan kode rahasia!",
-    focusLabel: "Fokus: Kode Alat Sekolah 1–9",
-    available: false,
+    title: "Tebak Kode Tas Sekolah 🎒",
+    description: "Ketuk benda, koin angka, dan isi tas ajaib sesuai Tabel Kode Alat Sekolah 1–9!",
+    focusLabel: "Fokus: Kode Alat Sekolah 1–9 (3 Ronde)",
+    route: "/game/packing-tas",
+    available: true,
     gradient: "from-amber-300 via-orange-300 to-emerald-400",
   },
   {

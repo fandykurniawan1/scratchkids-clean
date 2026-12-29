@@ -14,6 +14,7 @@ import { KodingMewarnaiGame } from "@/components/KodingMewarnaiGame";
 import { JalurPolaKucingGame } from "@/components/JalurPolaKucingGame";
 import { KamusWarnaAngkaGame } from "@/components/KamusWarnaAngkaGame";
 import { SandiWarnaKataGame } from "@/components/SandiWarnaKataGame";
+import { TebakKodeTasBonusGame } from "@/components/TebakKodeTasBonusGame";
 
 function getNavLinkClass(isActive: boolean): string {
   return `flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all duration-200 sm:flex-initial sm:text-sm ${
@@ -182,6 +183,17 @@ export function App() {
           <Route
             path="/game/sandi-warna-kata"
             element={<SandiWarnaKataGame />}
+          />
+          <Route
+            path="/game/packing-tas"
+            element={
+              <div className="mx-auto max-w-3xl px-3 py-6 sm:px-6">
+                <TebakKodeTasBonusGame
+                  soundMuted={false}
+                  onFinishToMission={() => navigate("/game")}
+                />
+              </div>
+            }
           />
           <Route
             path="/laporan-orang-tua"

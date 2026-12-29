@@ -1156,11 +1156,20 @@ export function PlayLab({
                   >
                     {currentQuestion.type === "twin-match" && selectedGrade === "1-2"
                       ? "Mana yang SAMA PERSIS dengan gambar di kotak?"
-                      : currentQuestion.prompt}
+                      : currentQuestion.type === "shape-decompose" && selectedGrade === "1-2"
+                        ? "Bagian mana saja yang membentuk gambar ini?"
+                        : currentQuestion.type === "school-combined" && selectedGrade === "1-2"
+                          ? "Cocokkan gambar dengan angkanya ya!"
+                          : currentQuestion.prompt}
                   </h2>
 
                   {currentQuestion.contextBox &&
-                    !(currentQuestion.type === "twin-match" && selectedGrade === "1-2") && (
+                    !(
+                      (currentQuestion.type === "twin-match" ||
+                        currentQuestion.type === "shape-decompose" ||
+                        currentQuestion.type === "school-combined") &&
+                      selectedGrade === "1-2"
+                    ) && (
                       <button
                         type="button"
                         onClick={() => setShowHint((v) => !v)}
@@ -1173,7 +1182,12 @@ export function PlayLab({
                 </div>
 
                 {currentQuestion.contextBox &&
-                  !(currentQuestion.type === "twin-match" && selectedGrade === "1-2") &&
+                  !(
+                    (currentQuestion.type === "twin-match" ||
+                      currentQuestion.type === "shape-decompose" ||
+                      currentQuestion.type === "school-combined") &&
+                    selectedGrade === "1-2"
+                  ) &&
                   (showHint || !currentQuestion.storyRule) && (
                     <div className="flex items-start gap-2 rounded-2xl bg-indigo-50/70 px-4 py-3 text-sm text-indigo-900 ring-1 ring-indigo-100">
                       <HelpCircle className="mt-0.5 size-4 shrink-0 text-indigo-600" />
