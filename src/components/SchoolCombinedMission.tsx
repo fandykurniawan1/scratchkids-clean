@@ -432,10 +432,10 @@ export function SchoolCombinedMission({
             </div>
           )}
 
-          <div className="sticky bottom-0 z-20 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur-md">
+          <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-xs">
             {!stage1Solved ? (
               <p className="text-center text-xs font-semibold text-slate-500">
-                Selesaikan minimal 1 ronde (5 kartu) untuk membuka tombol lanjut!
+                Selesaikan minimal 1 ronde (5 kartu) di atas untuk membuka tombol lanjut ke Logika!
               </p>
             ) : (
               <button

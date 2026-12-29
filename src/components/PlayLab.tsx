@@ -1045,6 +1045,70 @@ export function PlayLab({
               ref={modalBodyRef}
               className="min-h-0 min-w-0 flex-1 space-y-4 overflow-x-hidden overflow-y-auto overscroll-contain px-3.5 py-3 sm:space-y-5 sm:px-7 sm:py-5"
             >
+              {/* Story Rule Box + Short Bold Prompt + Toggleable Hint (Above Sticky CodeTableBar so title is never clipped) */}
+              <div className="relative z-10 space-y-3 bg-white pt-1">
+                {currentQuestion.storyRule && (
+                  <div className="rounded-2xl border border-sky-200 bg-sky-50/80 p-3.5 sm:p-4">
+                    <p className="mb-1 text-[11px] font-extrabold uppercase tracking-wider text-sky-700">
+                      ATURAN / CERITA
+                    </p>
+                    <p className="text-sm font-semibold leading-relaxed text-slate-800 sm:text-base">
+                      {renderHighlightedKeywords(currentQuestion.storyRule)}
+                    </p>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <h2
+                    id="mission-modal-title"
+                    className="text-lg font-extrabold leading-snug text-slate-900 sm:text-2xl"
+                  >
+                    {currentQuestion.type === "twin-match" && selectedGrade === "1-2"
+                      ? "Mana yang SAMA PERSIS dengan gambar di kotak?"
+                      : currentQuestion.type === "shape-decompose" && selectedGrade === "1-2"
+                        ? "Bagian mana saja yang membentuk gambar ini?"
+                        : currentQuestion.type === "school-combined" && selectedGrade === "1-2"
+                          ? "Cocokkan gambar dengan angkanya ya!"
+                          : currentQuestion.type === "fondasi-quiz" && selectedGrade === "1-2"
+                            ? "Cocokkan gambar dengan tabel kode di atas ya!"
+                            : currentQuestion.prompt}
+                  </h2>
+
+                  {currentQuestion.contextBox &&
+                    !(
+                      (currentQuestion.type === "twin-match" ||
+                        currentQuestion.type === "shape-decompose" ||
+                        currentQuestion.type === "school-combined" ||
+                        currentQuestion.type === "fondasi-quiz") &&
+                      selectedGrade === "1-2"
+                    ) && (
+                      <button
+                        type="button"
+                        onClick={() => setShowHint((v) => !v)}
+                        className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-extrabold text-amber-800 shadow-xs transition hover:bg-amber-100"
+                      >
+                        <Lightbulb className="size-3.5 text-amber-600" />
+                        <span>{showHint ? "Tutup Petunjuk" : "Lihat Petunjuk"}</span>
+                      </button>
+                    )}
+                </div>
+
+                {currentQuestion.contextBox &&
+                  !(
+                    (currentQuestion.type === "twin-match" ||
+                      currentQuestion.type === "shape-decompose" ||
+                      currentQuestion.type === "school-combined" ||
+                      currentQuestion.type === "fondasi-quiz") &&
+                    selectedGrade === "1-2"
+                  ) &&
+                  (showHint || !currentQuestion.storyRule) && (
+                    <div className="flex items-start gap-2 rounded-2xl bg-indigo-50/70 px-4 py-3 text-sm text-indigo-900 ring-1 ring-indigo-100">
+                      <HelpCircle className="mt-0.5 size-4 shrink-0 text-indigo-600" />
+                      <p>{currentQuestion.contextBox}</p>
+                    </div>
+                  )}
+              </div>
+
               {/* Always-available Code Table inside modal */}
               {currentQuestion.type !== "number-road" &&
                 currentQuestion.type !== "car-word-cipher" &&
@@ -1135,70 +1199,6 @@ export function PlayLab({
                     }
                   />
                 )}
-
-              {/* Story Rule Box + Short Bold Prompt + Toggleable Hint */}
-              <div className="space-y-3">
-                {currentQuestion.storyRule && (
-                  <div className="rounded-2xl border border-sky-200 bg-sky-50/80 p-3.5 sm:p-4">
-                    <p className="mb-1 text-[11px] font-extrabold uppercase tracking-wider text-sky-700">
-                      ATURAN / CERITA
-                    </p>
-                    <p className="text-sm font-semibold leading-relaxed text-slate-800 sm:text-base">
-                      {renderHighlightedKeywords(currentQuestion.storyRule)}
-                    </p>
-                  </div>
-                )}
-
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <h2
-                    id="mission-modal-title"
-                    className="text-lg font-extrabold leading-snug text-slate-900 sm:text-2xl"
-                  >
-                    {currentQuestion.type === "twin-match" && selectedGrade === "1-2"
-                      ? "Mana yang SAMA PERSIS dengan gambar di kotak?"
-                      : currentQuestion.type === "shape-decompose" && selectedGrade === "1-2"
-                        ? "Bagian mana saja yang membentuk gambar ini?"
-                        : currentQuestion.type === "school-combined" && selectedGrade === "1-2"
-                          ? "Cocokkan gambar dengan angkanya ya!"
-                          : currentQuestion.type === "fondasi-quiz" && selectedGrade === "1-2"
-                            ? "Cocokkan gambar dengan tabel kode di atas ya!"
-                            : currentQuestion.prompt}
-                  </h2>
-
-                  {currentQuestion.contextBox &&
-                    !(
-                      (currentQuestion.type === "twin-match" ||
-                        currentQuestion.type === "shape-decompose" ||
-                        currentQuestion.type === "school-combined" ||
-                        currentQuestion.type === "fondasi-quiz") &&
-                      selectedGrade === "1-2"
-                    ) && (
-                      <button
-                        type="button"
-                        onClick={() => setShowHint((v) => !v)}
-                        className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-extrabold text-amber-800 shadow-xs transition hover:bg-amber-100"
-                      >
-                        <Lightbulb className="size-3.5 text-amber-600" />
-                        <span>{showHint ? "Tutup Petunjuk" : "Lihat Petunjuk"}</span>
-                      </button>
-                    )}
-                </div>
-
-                {currentQuestion.contextBox &&
-                  !(
-                    (currentQuestion.type === "twin-match" ||
-                      currentQuestion.type === "shape-decompose" ||
-                      currentQuestion.type === "school-combined" ||
-                      currentQuestion.type === "fondasi-quiz") &&
-                    selectedGrade === "1-2"
-                  ) &&
-                  (showHint || !currentQuestion.storyRule) && (
-                    <div className="flex items-start gap-2 rounded-2xl bg-indigo-50/70 px-4 py-3 text-sm text-indigo-900 ring-1 ring-indigo-100">
-                      <HelpCircle className="mt-0.5 size-4 shrink-0 text-indigo-600" />
-                      <p>{currentQuestion.contextBox}</p>
-                    </div>
-                  )}
-              </div>
 
               {/* ZONA 3 DUAL-VIEW */}
               {currentQuestion.level === 3 &&
