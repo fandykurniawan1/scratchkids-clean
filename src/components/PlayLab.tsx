@@ -1019,14 +1019,25 @@ export function PlayLab({
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={() => setOpenMissionId(null)}
-                aria-label="Tutup misi"
-                className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200 hover:text-slate-900"
-              >
-                <X className="size-5" />
-              </button>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={toggleMute}
+                  title={soundMuted ? "Nyalakan efek suara" : "Matikan efek suara"}
+                  aria-label={soundMuted ? "Nyalakan efek suara" : "Matikan efek suara"}
+                  className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200 hover:text-slate-900"
+                >
+                  {soundMuted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOpenMissionId(null)}
+                  aria-label="Tutup misi"
+                  className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200 hover:text-slate-900"
+                >
+                  <X className="size-5" />
+                </button>
+              </div>
             </div>
 
             {/* Scrollable Modal Body */}

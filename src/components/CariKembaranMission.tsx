@@ -8,7 +8,15 @@ import {
 } from "@/data/logicData";
 import { loadGameBestScores, saveGameBestScore } from "@/lib/gameScores";
 import { shuffleDeterministic, type GradeLevel } from "@/lib/gradeLevel";
-import { playLockedSound, playNodeClickSound } from "@/lib/soundEffects";
+import {
+  playNodeClickSound,
+  playSoftBoopSound,
+  playStreakChimeSound,
+  playWinSound,
+} from "@/lib/soundEffects";
+import { MissionGardenCanvas3D } from "@/components/three/MissionGardenCanvas3D";
+
+const CONFETTI_COLORS = ["#10b981", "#fbbf24", "#6366f1", "#f472b6", "#38bdf8", "#fb923c"];
 
 interface CariKembaranMissionProps {
   gradeLevel?: GradeLevel;
@@ -236,11 +244,14 @@ export function CariKembaranMission({
   );
   const [stepIdx, setStepIdx] = useState(0);
   const [chosenOptIdx, setChosenOptIdx] = useState<number | null>(null);
+  const [wrongOptIdx, setWrongOptIdx] = useState<number | null>(null);
   const [chosenS2Id, setChosenS2Id] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "correct" | "wrong">("idle");
   const [wrongMsg, setWrongMsg] = useState<string | null>(null);
   const [score, setScore] = useState(0);
   const [combo, setCombo] = useState(1);
+  const [streak, setStreak] = useState(0);
+  const [correctBurstKey, setCorrectBurstKey] = useState(0);
   const [bestScore, setBestScore] = useState(
     () => loadGameBestScores()["cari-kembaran"] ?? 0,
   );
@@ -249,11 +260,13 @@ export function CariKembaranMission({
     setRows(build20TwinRows(gradeLevel));
     setStepIdx(0);
     setChosenOptIdx(null);
+    setWrongOptIdx(null);
     setChosenS2Id(null);
     setStatus("idle");
     setWrongMsg(null);
     setScore(0);
     setCombo(1);
+    setStreak(0);
   }, [gradeLevel]);
 
   const stage1Count = rows.length;
@@ -262,11 +275,17 @@ export function CariKembaranMission({
   const currentRow = !isStage2 ? rows[stepIdx] : null;
   const currentS2 = isStage2 ? stage2Questions[stepIdx - stage1Count] : null;
   const isLastStep = stepIdx === totalSteps - 1;
+  const isStageEndCelebration =
+    status === "correct" && (stepIdx + 1 === stage1Count || isLastStep);
+  const progressPct = Math.round(
+    ((stepIdx + (status === "correct" ? 1 : 0)) / totalSteps) * 100,
+  );
 
   if (!currentRow && !currentS2) return null;
 
   const handleOptionClick = (optionId: string, optionIdx: number) => {
     if (!currentRow || status === "correct") return;
+    playNodeClickSound(soundMuted);
     const targetItem = TWIN_ANIMALS[currentRow.targetId];
     const chosenItem = TWIN_ANIMALS[optionId];
     if (!targetItem || !chosenItem) return;
@@ -275,17 +294,27 @@ export function CariKembaranMission({
       chosenItem.shape === targetItem.shape && chosenItem.color === targetItem.color;
 
     if (isExactMatch) {
-      playNodeClickSound(soundMuted);
+      const nextStreak = streak + 1;
+      setStreak(nextStreak);
+      setWrongOptIdx(null);
       setWrongMsg(null);
       setStatus("correct");
       setChosenOptIdx(optionIdx);
+      setCorrectBurstKey((k) => k + 1);
       const nextScore = score + 100 * combo;
       setScore(nextScore);
       setCombo((c) => Math.min(5, c + 1));
+      if (stepIdx + 1 === stage1Count || isLastStep) {
+        playWinSound(soundMuted, isLastStep);
+      } else {
+        playStreakChimeSound(soundMuted, nextStreak);
+      }
     } else {
-      playLockedSound(soundMuted);
+      playSoftBoopSound(soundMuted);
       onWrongAttempt();
       setCombo(1);
+      setStreak(0);
+      setWrongOptIdx(optionIdx);
       setStatus("wrong");
       setWrongMsg("Belum sama persis, cek lagi bentuk & warnanya ya!");
     }
@@ -293,18 +322,27 @@ export function CariKembaranMission({
 
   const handleStage2Click = (choiceId: string) => {
     if (!currentS2 || status === "correct") return;
+    playNodeClickSound(soundMuted);
     setChosenS2Id(choiceId);
     if (choiceId === currentS2.correctId) {
-      playNodeClickSound(soundMuted);
+      const nextStreak = streak + 1;
+      setStreak(nextStreak);
       setStatus("correct");
       setWrongMsg(null);
+      setCorrectBurstKey((k) => k + 1);
       const nextScore = score + 100 * combo;
       setScore(nextScore);
       setCombo((c) => Math.min(5, c + 1));
+      if (isLastStep) {
+        playWinSound(soundMuted, true);
+      } else {
+        playStreakChimeSound(soundMuted, nextStreak);
+      }
     } else {
-      playLockedSound(soundMuted);
+      playSoftBoopSound(soundMuted);
       onWrongAttempt();
       setCombo(1);
+      setStreak(0);
       setStatus("wrong");
       setWrongMsg(currentS2.badFeedback);
     }
@@ -328,6 +366,7 @@ export function CariKembaranMission({
     } else {
       setStepIdx((i) => i + 1);
       setChosenOptIdx(null);
+      setWrongOptIdx(null);
       setChosenS2Id(null);
       setStatus("idle");
       setWrongMsg(null);
@@ -337,19 +376,24 @@ export function CariKembaranMission({
   const jumpToStage = (targetIdx: number) => {
     setStepIdx(targetIdx);
     setChosenOptIdx(null);
+    setWrongOptIdx(null);
     setChosenS2Id(null);
     setStatus("idle");
     setWrongMsg(null);
   };
 
   return (
-    <div className="space-y-4">
+    <div className="relative overflow-hidden rounded-2xl p-1 sm:p-2">
+      {/* Lightweight Three.js Taman Hijau Particle Layer */}
+      <MissionGardenCanvas3D correctBurstKey={correctBurstKey} />
+
+      <div className="relative z-10 space-y-4">
       {/* Stage Stepper (Unlocked / Bebas Pilih) */}
       <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-extrabold">
         <button
           type="button"
           onClick={() => jumpToStage(0)}
-          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 transition-all hover:brightness-95 ${
+          className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 transition-all hover:brightness-95 ${
             !isStage2
               ? "border-emerald-400 bg-emerald-100 text-emerald-900 shadow-xs ring-2 ring-emerald-200"
               : "border-emerald-300 bg-emerald-100 text-emerald-800"
@@ -362,7 +406,7 @@ export function CariKembaranMission({
         <button
           type="button"
           onClick={() => jumpToStage(stage1Count)}
-          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 transition-all hover:brightness-95 ${
+          className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 transition-all hover:brightness-95 ${
             isStage2
               ? "border-purple-400 bg-purple-100 text-purple-900 shadow-xs ring-2 ring-purple-200"
               : "border-purple-200 bg-purple-50 text-purple-700"
@@ -380,7 +424,15 @@ export function CariKembaranMission({
             : `Soal ${stepIdx + 1} / ${stage1Count}`}
         </span>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {streak >= 2 && (
+            <span
+              key={`streak-${streak}`}
+              className="animate-pop-in inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 px-2.5 py-1 text-white shadow-xs"
+            >
+              🔥 Streak x{streak}
+            </span>
+          )}
           <span
             className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 ring-1 ${
               combo > 1
@@ -402,38 +454,47 @@ export function CariKembaranMission({
         </div>
       </div>
 
-      <div className="grid grid-cols-5 gap-1 sm:grid-cols-10">
-        {Array.from({ length: totalSteps }, (_, idx) => (
+      {/* Smooth Animated Gradient Progress Bar */}
+      <div className="space-y-2">
+        <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200/80">
           <div
-            key={`ck-dot-${idx}`}
-            className={`h-2 rounded-full transition-all ${
-              idx < stepIdx || (idx === stepIdx && status === "correct")
-                ? "bg-emerald-500"
-                : idx === stepIdx
-                  ? idx >= stage1Count
-                    ? "bg-purple-600"
-                    : "bg-indigo-600"
-                  : idx >= stage1Count
-                    ? "bg-purple-100"
-                    : "bg-slate-200"
-            }`}
+            className="h-full rounded-full bg-gradient-to-r from-emerald-400 via-teal-500 to-indigo-500 transition-all duration-500 ease-out"
+            style={{ width: `${Math.max(4, progressPct)}%` }}
           />
-        ))}
+        </div>
+        <div className="grid grid-cols-5 gap-1 sm:grid-cols-10">
+          {Array.from({ length: totalSteps }, (_, idx) => (
+            <div
+              key={`ck-dot-${idx}`}
+              className={`h-1.5 rounded-full transition-all duration-300 ${
+                idx < stepIdx || (idx === stepIdx && status === "correct")
+                  ? "bg-emerald-500"
+                  : idx === stepIdx
+                    ? idx >= stage1Count
+                      ? "bg-purple-600"
+                      : "bg-indigo-600"
+                    : idx >= stage1Count
+                      ? "bg-purple-100"
+                      : "bg-slate-200"
+              }`}
+            />
+          ))}
+        </div>
       </div>
 
       {!isStage2 && currentRow ? (
         <div
           key={currentRow.id}
-          className={`flex flex-col gap-3 rounded-2xl border-2 p-4 transition sm:flex-row sm:items-center ${
+          className={`animate-slide-fade-in flex flex-col gap-3 rounded-2xl border-2 p-4 transition sm:flex-row sm:items-center ${
             status === "correct"
-              ? "border-emerald-400 bg-emerald-50/60 shadow-sm"
+              ? "border-emerald-400 bg-emerald-50/70 shadow-sm"
               : status === "wrong"
-                ? "animate-gentle-shake border-amber-400 bg-amber-50/50"
-                : "border-slate-200 bg-white shadow-xs"
+                ? "animate-gentle-shake border-rose-300 bg-rose-50/60"
+                : "border-slate-200 bg-white/95 shadow-xs"
           }`}
         >
-          <div className="flex shrink-0 items-center justify-center gap-2 rounded-2xl border-2 border-indigo-300 border-b-4 border-b-indigo-400 bg-gradient-to-b from-indigo-50 to-white px-4 py-3 shadow-sm sm:w-32 sm:flex-col sm:gap-1.5">
-            <span className="rounded-full bg-indigo-600 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider text-white">
+          <div className="animate-target-pulse-glow flex shrink-0 items-center justify-center gap-2 rounded-2xl border-2 border-emerald-400 border-b-4 border-b-emerald-600 bg-gradient-to-b from-emerald-50 via-white to-indigo-50 px-4 py-3 sm:w-32 sm:flex-col sm:gap-1.5">
+            <span className="rounded-full bg-slate-900 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider text-amber-300 shadow-xs">
               TARGET
             </span>
             {TWIN_ANIMALS[currentRow.targetId] && (
@@ -443,13 +504,14 @@ export function CariKembaranMission({
 
           <div
             className={`grid flex-1 gap-2 ${
-              currentRow.optionIds.length === 3 ? "grid-cols-3" : "grid-cols-5"
+              currentRow.optionIds.length === 3 ? "grid-cols-3" : "grid-cols-3 sm:grid-cols-5"
             }`}
           >
             {currentRow.optionIds.map((optId, optIdx) => {
               const optItem = TWIN_ANIMALS[optId];
               if (!optItem) return null;
               const isChosenCorrect = status === "correct" && chosenOptIdx === optIdx;
+              const isChosenWrong = status === "wrong" && wrongOptIdx === optIdx;
 
               return (
                 <button
@@ -458,19 +520,27 @@ export function CariKembaranMission({
                   disabled={status === "correct"}
                   onClick={() => handleOptionClick(optId, optIdx)}
                   aria-label={optItem.name}
-                  className={`relative flex min-h-[64px] cursor-pointer items-center justify-center rounded-2xl border-2 border-b-4 p-2 shadow-sm transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0.5 disabled:cursor-default ${
+                  className={`relative flex min-h-[64px] cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-b-4 p-2 shadow-sm transition-all duration-200 hover:-translate-y-1 active:scale-95 disabled:cursor-default ${
                     isChosenCorrect
-                      ? "scale-105 border-emerald-500 border-b-emerald-700 bg-gradient-to-b from-emerald-100 to-amber-50 ring-4 ring-emerald-300"
-                      : status === "correct"
-                        ? "border-slate-200 border-b-slate-300 bg-slate-50 opacity-55"
-                        : "border-slate-200 border-b-slate-300 bg-gradient-to-b from-white to-slate-50 hover:border-indigo-400"
+                      ? "animate-pop-in scale-105 border-emerald-500 border-b-emerald-700 bg-gradient-to-b from-emerald-100 to-amber-50 ring-4 ring-emerald-300"
+                      : isChosenWrong
+                        ? "animate-gentle-shake border-rose-400 border-b-rose-600 bg-rose-50"
+                        : status === "correct"
+                          ? "border-slate-200 border-b-slate-300 bg-slate-50 opacity-55"
+                          : "border-slate-200 border-b-slate-300 bg-gradient-to-b from-white to-slate-50 hover:border-indigo-400"
                   }`}
                 >
                   <TwinAnimalIcon item={optItem} />
                   {isChosenCorrect && (
-                    <span className="absolute -top-1.5 -right-1.5 inline-flex size-5 items-center justify-center rounded-full bg-emerald-500 text-white shadow">
-                      <Check className="size-3.5 stroke-[3]" />
-                    </span>
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className="animate-shine-sweep pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/75 to-transparent"
+                      />
+                      <span className="absolute -top-1.5 -right-1.5 inline-flex size-5 items-center justify-center rounded-full bg-emerald-500 text-white shadow">
+                        <Check className="size-3.5 stroke-[3]" />
+                      </span>
+                    </>
                   )}
                 </button>
               );
@@ -478,8 +548,8 @@ export function CariKembaranMission({
           </div>
         </div>
       ) : currentS2 ? (
-        <div key={currentS2.id} className="space-y-4">
-          <div className="rounded-3xl border-2 border-purple-200 bg-gradient-to-b from-purple-50/70 via-white to-emerald-50/40 p-4 shadow-sm">
+        <div key={currentS2.id} className="animate-slide-fade-in space-y-4">
+          <div className="rounded-3xl border-2 border-purple-200 bg-gradient-to-b from-purple-50/80 via-white to-emerald-50/40 p-4 shadow-sm">
             <div className="mb-2 flex items-center justify-between">
               <span className="rounded-full bg-purple-100 px-3 py-1 text-xs font-black text-purple-900">
                 {currentS2.tag}
@@ -523,11 +593,11 @@ export function CariKembaranMission({
                   type="button"
                   disabled={status === "correct"}
                   onClick={() => handleStage2Click(ch.id)}
-                  className={`flex min-h-[56px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-b-4 p-3 font-extrabold transition-all ${
+                  className={`relative flex min-h-[56px] cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-2xl border-2 border-b-4 p-3 font-extrabold transition-all duration-200 hover:-translate-y-1 active:scale-95 ${
                     isCorrect
-                      ? "border-emerald-500 border-b-emerald-700 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-300"
+                      ? "animate-pop-in border-emerald-500 border-b-emerald-700 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-300"
                       : isWrong
-                        ? "animate-gentle-shake border-amber-500 border-b-amber-700 bg-amber-50 text-amber-900"
+                        ? "animate-gentle-shake border-rose-400 border-b-rose-600 bg-rose-50 text-rose-900"
                         : "border-slate-200 border-b-slate-300 bg-white text-slate-800 hover:border-purple-400"
                   }`}
                 >
@@ -537,6 +607,12 @@ export function CariKembaranMission({
                     {ch.id === "false" && <X className="size-4 text-rose-600" />}
                     <span>{ch.label}</span>
                   </div>
+                  {isCorrect && (
+                    <span
+                      aria-hidden="true"
+                      className="animate-shine-sweep pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/75 to-transparent"
+                    />
+                  )}
                 </button>
               );
             })}
@@ -545,20 +621,50 @@ export function CariKembaranMission({
       ) : null}
 
       {status === "correct" && (
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-bold text-emerald-900 sm:text-sm">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="size-5 shrink-0 text-emerald-600" />
-            <span>
-              {isStage2 && currentS2
-                ? currentS2.okFeedback
-                : "✓ Benar! Bentuk DAN warna sama persis (==)!"}
-            </span>
+        <div className="animate-pop-in relative overflow-hidden rounded-2xl border border-emerald-200 bg-emerald-50/95 p-3.5 text-xs font-bold text-emerald-900 sm:text-sm">
+          {isStageEndCelebration && (
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+              {CONFETTI_COLORS.map((color, idx) => (
+                <span
+                  key={`conf-${idx}`}
+                  style={{
+                    left: `${10 + idx * 15}%`,
+                    backgroundColor: color,
+                    animationDelay: `${idx * 0.08}s`,
+                  }}
+                  className="animate-confetti-fall absolute top-0 h-2.5 w-2 rounded-xs"
+                />
+              ))}
+            </div>
+          )}
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="size-5 shrink-0 text-emerald-600" />
+              <span>
+                {isStage2 && currentS2
+                  ? currentS2.okFeedback
+                  : "✓ Benar! Bentuk DAN warna sama persis (==)!"}
+              </span>
+            </div>
+            {isStageEndCelebration && (
+              <div className="flex items-center gap-1" aria-label="Bintang pencapaian">
+                {[0, 1, 2].map((sIdx) => (
+                  <span
+                    key={`star-rev-${sIdx}`}
+                    style={{ animationDelay: `${sIdx * 0.16}s` }}
+                    className="animate-star-reveal text-lg"
+                  >
+                    ⭐
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}
 
       {wrongMsg && status === "wrong" && (
-        <p className="text-center text-xs font-bold text-amber-700 sm:text-sm">{wrongMsg}</p>
+        <p className="text-center text-xs font-bold text-rose-700 sm:text-sm">{wrongMsg}</p>
       )}
 
       <div className="sticky bottom-0 z-20 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur-md">
@@ -590,6 +696,7 @@ export function CariKembaranMission({
             type="button"
             onClick={() => {
               setStatus("idle");
+              setWrongOptIdx(null);
               setWrongMsg(null);
             }}
             className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-b-4 border-amber-700 bg-gradient-to-b from-amber-400 to-amber-600 px-5 py-2.5 text-sm font-extrabold text-white shadow-md transition"
@@ -602,6 +709,7 @@ export function CariKembaranMission({
             Pilih jawaban yang tepat di atas ya!
           </p>
         )}
+      </div>
       </div>
     </div>
   );

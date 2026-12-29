@@ -78,3 +78,18 @@ export function playSplashSound(muted: boolean): void {
   playTone(620, 1040, 0.11, "triangle", 0.07, 0.06);
   playTone(880, 1180, 0.12, "sine", 0.06, 0.12);
 }
+
+export function playStreakChimeSound(muted: boolean, streak: number): void {
+  if (muted) return;
+  const step = Math.min(Math.max(streak, 1), 8) - 1;
+  const semitoneRatio = Math.pow(2, step / 12);
+  const base1 = 523.25 * semitoneRatio;
+  const base2 = 659.25 * semitoneRatio;
+  playTone(base1, base1 * 1.04, 0.11, "triangle", 0.08, 0);
+  playTone(base2, base2 * 1.06, 0.15, "sine", 0.08, 0.07);
+}
+
+export function playSoftBoopSound(muted: boolean): void {
+  if (muted) return;
+  playTone(230, 165, 0.13, "sine", 0.065);
+}
