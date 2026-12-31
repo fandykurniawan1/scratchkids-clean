@@ -65,6 +65,7 @@ export type GameId =
   | "tts-penjumlahan-python"
   | "algoritma-arah"
   | "sandi-cuaca"
+  | "jalan-angka"
   | "detektif-beda"
   | "detektif-beda-2"
   | "detektif-beda-3"
@@ -152,6 +153,7 @@ export function loadGameBestScores(): GameBestScores {
       "tts-penjumlahan-python",
       "algoritma-arah",
       "sandi-cuaca",
+      "jalan-angka",
       "detektif-beda",
       "detektif-beda-2",
       "detektif-beda-3",

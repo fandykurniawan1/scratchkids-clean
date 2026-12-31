@@ -1077,7 +1077,44 @@ export function PlayLab({
                                 ? "Kalau Kotak 1 dan Kotak 2 ditumpuk, jadi gambar yang mana?"
                                 : currentQuestion.type === "table-coord" && selectedGrade === "1-2"
                                   ? "Temukan gambar dari baris dan kolomnya ya!"
-                                  : currentQuestion.prompt}
+                                  : currentQuestion.type === "radar-coord" && selectedGrade === "1-2"
+                                    ? "Di mana letak benda ini di radar?"
+                                    : currentQuestion.type === "count-objects" && selectedGrade === "1-2"
+                                      ? "Ayo hitung ada berapa gambar yang sama!"
+                                      : currentQuestion.type === "block-detective" && selectedGrade === "1-2"
+                                        ? "Ayo cari dan hitung blok yang bentuknya sama!"
+                                        : currentQuestion.type === "triangle-cipher" && selectedGrade === "1-2"
+                                          ? "Ayo ubah angka di segitiga menjadi warna yang pas!"
+                                          : currentQuestion.type === "growing-pattern" &&
+                                              selectedGrade === "1-2"
+                                            ? "Ayo tebak gambar ke-4 yang makin banyak!"
+                                            : currentQuestion.type === "repeat-pattern" &&
+                                                selectedGrade === "1-2"
+                                              ? "Ayo tebak gambar yang berulang di kotak [ ? ]!"
+                                              : currentQuestion.type === "star-sparkle-pattern" &&
+                                                  selectedGrade === "1-2"
+                                                ? "Ayo tebak lencana bintang atau kilau di kotak [ ? ]!"
+                                                : currentQuestion.type === "block-pattern" &&
+                                                    selectedGrade === "1-2"
+                                                  ? "Ayo tebak bentuk blok yang cocok di kotak [ ? ]!"
+                                                  : currentQuestion.type === "edge-puzzle" &&
+                                                      selectedGrade === "1-2"
+                                                    ? "Pilih potongan puzzle yang sisinya cocok dengan kotak [ ? ]!"
+                                                    : currentQuestion.type === "image-grid-sort" &&
+                                                        selectedGrade === "1-2"
+                                                      ? "Susun potongan huruf agar menjadi gambar yang utuh!"
+                                                      : currentQuestion.type === "direction-algo" &&
+                                                          selectedGrade === "1-2"
+                                                        ? "Ikuti panah dari kotak START untuk menemukan kendaraannya!"
+                                                        : currentQuestion.type ===
+                                                              "weather-cipher" &&
+                                                            selectedGrade === "1-2"
+                                                          ? "Ubah gambar cuaca menjadi ●, ▲, atau ■ sesuai kamus!"
+                                                          : currentQuestion.type ===
+                                                                "number-road" &&
+                                                              selectedGrade === "1-2"
+                                                            ? "Isi angka yang hilang di jalan mobil!"
+                                                            : currentQuestion.prompt}
                   </h2>
 
                   {currentQuestion.contextBox &&
@@ -1088,7 +1125,20 @@ export function PlayLab({
                         currentQuestion.type === "fondasi-quiz" ||
                         currentQuestion.type === "fruit-scale" ||
                         currentQuestion.type === "grid-or" ||
-                        currentQuestion.type === "table-coord") &&
+                        currentQuestion.type === "table-coord" ||
+                        currentQuestion.type === "radar-coord" ||
+                        currentQuestion.type === "count-objects" ||
+                        currentQuestion.type === "block-detective" ||
+                        currentQuestion.type === "triangle-cipher" ||
+                        currentQuestion.type === "growing-pattern" ||
+                        currentQuestion.type === "repeat-pattern" ||
+                        currentQuestion.type === "star-sparkle-pattern" ||
+                        currentQuestion.type === "block-pattern" ||
+                        currentQuestion.type === "edge-puzzle" ||
+                        currentQuestion.type === "image-grid-sort" ||
+                        currentQuestion.type === "direction-algo" ||
+                        currentQuestion.type === "weather-cipher" ||
+                        currentQuestion.type === "number-road") &&
                       selectedGrade === "1-2"
                     ) && (
                       <button
@@ -1110,7 +1160,20 @@ export function PlayLab({
                       currentQuestion.type === "fondasi-quiz" ||
                       currentQuestion.type === "fruit-scale" ||
                       currentQuestion.type === "grid-or" ||
-                      currentQuestion.type === "table-coord") &&
+                      currentQuestion.type === "table-coord" ||
+                      currentQuestion.type === "radar-coord" ||
+                      currentQuestion.type === "count-objects" ||
+                      currentQuestion.type === "block-detective" ||
+                      currentQuestion.type === "triangle-cipher" ||
+                      currentQuestion.type === "growing-pattern" ||
+                      currentQuestion.type === "repeat-pattern" ||
+                      currentQuestion.type === "star-sparkle-pattern" ||
+                      currentQuestion.type === "block-pattern" ||
+                      currentQuestion.type === "edge-puzzle" ||
+                      currentQuestion.type === "image-grid-sort" ||
+                      currentQuestion.type === "direction-algo" ||
+                      currentQuestion.type === "weather-cipher" ||
+                      currentQuestion.type === "number-road") &&
                     selectedGrade === "1-2"
                   ) &&
                   (showHint || !currentQuestion.storyRule) && (
@@ -2571,8 +2634,8 @@ export function PlayLab({
                 />
               ) : currentQuestion.type === "weather-cipher" ? (
                 <SandiCuacaMission
-                  key={`${currentQuestion.id}-${selectedGrade}`}
-                  gradeLevel={selectedGrade}
+                  key={`${currentQuestion.id}-${selectedZ2Grade}`}
+                  gradeLevel={selectedZ2Grade}
                   soundMuted={soundMuted}
                   onWrongAttempt={() => {
                     setWrongAttemptsInRun((c) => c + 1);
@@ -2589,7 +2652,7 @@ export function PlayLab({
                       currentQuestion.id,
                       true,
                       wrongAttemptsInRun,
-                      selectedGrade,
+                      selectedZ2Grade,
                     );
                     handleFinishMission();
                   }}
@@ -2748,8 +2811,8 @@ export function PlayLab({
                 />
               ) : currentQuestion.type === "car-parking" ? (
                 <ParkirMobilMission
-                  key={`${currentQuestion.id}-${selectedZ2Grade}`}
-                  gradeLevel={selectedZ2Grade}
+                  key={`${currentQuestion.id}-${selectedGrade}`}
+                  gradeLevel={selectedGrade}
                   soundMuted={soundMuted}
                   onWrongAttempt={() => {
                     setWrongAttemptsInRun((c) => c + 1);
@@ -2766,7 +2829,7 @@ export function PlayLab({
                       currentQuestion.id,
                       true,
                       wrongAttemptsInRun,
-                      selectedZ2Grade,
+                      selectedGrade,
                     );
                     handleFinishMission();
                   }}

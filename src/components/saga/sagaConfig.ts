@@ -92,25 +92,25 @@ export interface GradeNodeLayout {
 
 const ALL_ZONA1_NODE_LAYOUT: GradeNodeLayout[] = [
   { id: "l1-cari-kembaran", shortTitle: "Cari Kembaran (==)", xPct: 38, yPct: 95 },
-  { id: "l1-dekomposisi", shortTitle: "Dekomposisi Bangun", xPct: 70, yPct: 90 },
-  { id: "l1-school-combined", shortTitle: "Alat Sekolah", xPct: 34, yPct: 85.5 },
-  { id: "l1-fondasi", shortTitle: "Fondasi Logika", xPct: 68, yPct: 80.5 },
-  { id: "l1-timbangan-buah", shortTitle: "Timbangan Buah", xPct: 30, yPct: 76 },
-  { id: "l1-gabung-grid", shortTitle: "Gabung Grid (OR)", xPct: 66, yPct: 71 },
-  { id: "l1-koordinat-tabel", shortTitle: "Koordinat Tabel", xPct: 34, yPct: 66.5 },
-  { id: "l1-radar-koordinat", shortTitle: "Radar Koordinat", xPct: 70, yPct: 61.5 },
-  { id: "l1-hitung-objek", shortTitle: "Hitung Objek", xPct: 32, yPct: 57 },
-  { id: "l1-detektif-blok", shortTitle: "Detektif Blok", xPct: 66, yPct: 52 },
-  { id: "l1-sandi-segitiga", shortTitle: "Sandi Segitiga", xPct: 34, yPct: 47.5 },
-  { id: "l1-pola-bertumbuh", shortTitle: "Pola Bertumbuh", xPct: 68, yPct: 42.5 },
-  { id: "l1-pola-berulang", shortTitle: "Pola Berulang", xPct: 32, yPct: 38 },
-  { id: "l1-pola-bintang-kilau", shortTitle: "Bintang & Kilau", xPct: 68, yPct: 33 },
-  { id: "l1-pola-blok", shortTitle: "Pola Blok", xPct: 34, yPct: 28.5 },
-  { id: "l1-puzzle-tepi", shortTitle: "Puzzle Tepi", xPct: 68, yPct: 23.5 },
-  { id: "l1-susun-gambar", shortTitle: "Susun Gambar", xPct: 32, yPct: 19 },
-  { id: "l1-algoritma-arah", shortTitle: "Algoritma Arah", xPct: 68, yPct: 14 },
-  { id: "l1-sandi-cuaca", shortTitle: "Sandi Cuaca", xPct: 34, yPct: 9.5 },
-  { id: "l1-jalan-angka", shortTitle: "Jalan Angka", isBoss: true, xPct: 52, yPct: 4.5 },
+  { id: "l2-parkir-mobil", shortTitle: "Parkir Mobil 1–20", xPct: 70, yPct: 90 },
+  { id: "l1-jalan-angka", shortTitle: "Jalan Angka", xPct: 34, yPct: 85.5 },
+  { id: "l1-dekomposisi", shortTitle: "Dekomposisi Bangun", xPct: 68, yPct: 80.5 },
+  { id: "l1-school-combined", shortTitle: "Alat Sekolah", xPct: 30, yPct: 76 },
+  { id: "l1-fondasi", shortTitle: "Fondasi Logika", xPct: 66, yPct: 71 },
+  { id: "l1-timbangan-buah", shortTitle: "Timbangan Buah", xPct: 34, yPct: 66.5 },
+  { id: "l1-gabung-grid", shortTitle: "Gabung Grid (OR)", xPct: 70, yPct: 61.5 },
+  { id: "l1-koordinat-tabel", shortTitle: "Koordinat Tabel", xPct: 32, yPct: 57 },
+  { id: "l1-radar-koordinat", shortTitle: "Radar Koordinat", xPct: 66, yPct: 52 },
+  { id: "l1-hitung-objek", shortTitle: "Hitung Objek", xPct: 34, yPct: 47.5 },
+  { id: "l1-detektif-blok", shortTitle: "Detektif Blok", xPct: 68, yPct: 42.5 },
+  { id: "l1-sandi-segitiga", shortTitle: "Sandi Segitiga", xPct: 32, yPct: 38 },
+  { id: "l1-pola-bertumbuh", shortTitle: "Pola Bertumbuh", xPct: 68, yPct: 33 },
+  { id: "l1-pola-berulang", shortTitle: "Pola Berulang", xPct: 34, yPct: 28.5 },
+  { id: "l1-pola-bintang-kilau", shortTitle: "Bintang & Kilau", xPct: 68, yPct: 23.5 },
+  { id: "l1-pola-blok", shortTitle: "Pola Blok", xPct: 32, yPct: 19 },
+  { id: "l1-puzzle-tepi", shortTitle: "Puzzle Tepi", xPct: 68, yPct: 14 },
+  { id: "l1-susun-gambar", shortTitle: "Susun Gambar", xPct: 34, yPct: 9.5 },
+  { id: "l1-algoritma-arah", shortTitle: "Algoritma Arah", isBoss: true, xPct: 52, yPct: 4.5 },
 ];
 
 export const ZONA1_GRADE_NODE_LAYOUTS: Record<GradeLevel, GradeNodeLayout[]> = {
@@ -126,7 +126,7 @@ export const ZONA2_GRADE_NODE_LAYOUTS: Record<
   "1-2": {
     svgHeight: 3320,
     nodes: [
-      { id: "l2-parkir-mobil", shortTitle: "Parkir Mobil 1–20", xPct: 32, yPct: 96 },
+      { id: "l1-sandi-cuaca", shortTitle: "Sandi Cuaca", xPct: 32, yPct: 96 },
       { id: "l2-sandi-cupcake", shortTitle: "Sandi Cupcake", xPct: 72, yPct: 92 },
       { id: "l2-ukur-panjang", shortTitle: "Ukur Panjang", xPct: 28, yPct: 89 },
       { id: "l2-pola-nanas", shortTitle: "Pola Bilangan Nanas", xPct: 72, yPct: 86 },
@@ -168,7 +168,7 @@ export const ZONA2_GRADE_NODE_LAYOUTS: Record<
   "3-4": {
     svgHeight: 3420,
     nodes: [
-      { id: "l2-parkir-mobil", shortTitle: "Parkir Mobil 1–20", xPct: 32, yPct: 96 },
+      { id: "l1-sandi-cuaca", shortTitle: "Sandi Cuaca", xPct: 32, yPct: 96 },
       { id: "l2-sandi-mobil-kata", shortTitle: "Sandi Mobil Kata", xPct: 72, yPct: 92 },
       { id: "l2-sandi-cupcake", shortTitle: "Sandi Cupcake", xPct: 28, yPct: 89 },
       { id: "l2-ukur-panjang", shortTitle: "Ukur Panjang", xPct: 72, yPct: 86 },
@@ -211,9 +211,9 @@ export const ZONA2_GRADE_NODE_LAYOUTS: Record<
   "5-6": {
     svgHeight: 3320,
     nodes: [
-      { id: "l2-sandi-mobil-kata", shortTitle: "Sandi Mobil Kata", xPct: 32, yPct: 96 },
-      { id: "l2-ukur-panjang", shortTitle: "Ukur Panjang", xPct: 72, yPct: 92 },
-      { id: "l2-parkir-mobil", shortTitle: "Parkir Mobil 1–20", xPct: 28, yPct: 89 },
+      { id: "l1-sandi-cuaca", shortTitle: "Sandi Cuaca", xPct: 32, yPct: 96 },
+      { id: "l2-sandi-mobil-kata", shortTitle: "Sandi Mobil Kata", xPct: 72, yPct: 92 },
+      { id: "l2-ukur-panjang", shortTitle: "Ukur Panjang", xPct: 28, yPct: 89 },
       { id: "l2-pola-nanas", shortTitle: "Pola Bilangan Nanas", xPct: 72, yPct: 86 },
       { id: "l2-pola-pir", shortTitle: "Pola Bilangan Pir", xPct: 28, yPct: 83 },
       { id: "l2-rantai-angka", shortTitle: "Rantai Angka", xPct: 72, yPct: 80 },

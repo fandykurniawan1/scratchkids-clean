@@ -5,6 +5,8 @@ export const Z2_GRADE_STORAGE_KEY = "nalarkode_z2_grade";
 
 export const ALL_LEVEL1_MISSION_IDS: string[] = [
   "l1-cari-kembaran",
+  "l2-parkir-mobil",
+  "l1-jalan-angka",
   "l1-dekomposisi",
   "l1-school-combined",
   "l1-fondasi",
@@ -22,8 +24,6 @@ export const ALL_LEVEL1_MISSION_IDS: string[] = [
   "l1-puzzle-tepi",
   "l1-susun-gambar",
   "l1-algoritma-arah",
-  "l1-sandi-cuaca",
-  "l1-jalan-angka",
 ];
 
 export const GRADE_MISSION_IDS: Record<GradeLevel, string[]> = {
@@ -33,9 +33,9 @@ export const GRADE_MISSION_IDS: Record<GradeLevel, string[]> = {
 };
 
 export const GRADE_BOSS_ID: Record<GradeLevel, string> = {
-  "1-2": "l1-jalan-angka",
-  "3-4": "l1-jalan-angka",
-  "5-6": "l1-jalan-angka",
+  "1-2": "l1-algoritma-arah",
+  "3-4": "l1-algoritma-arah",
+  "5-6": "l1-algoritma-arah",
 };
 
 export function getGradeMissionKey(grade: GradeLevel, missionId: string): string {
@@ -45,7 +45,7 @@ export function getGradeMissionKey(grade: GradeLevel, missionId: string): string
 
 export const GRADE_Z2_MISSION_IDS: Record<GradeLevel, string[]> = {
   "1-2": [
-    "l2-parkir-mobil",
+    "l1-sandi-cuaca",
     "l2-sandi-cupcake",
     "l2-ukur-panjang",
     "l2-pola-nanas",
@@ -78,7 +78,7 @@ export const GRADE_Z2_MISSION_IDS: Record<GradeLevel, string[]> = {
     "l2-jalur-profesi",
   ],
   "3-4": [
-    "l2-parkir-mobil",
+    "l1-sandi-cuaca",
     "l2-sandi-mobil-kata",
     "l2-sandi-cupcake",
     "l2-ukur-panjang",
@@ -112,9 +112,9 @@ export const GRADE_Z2_MISSION_IDS: Record<GradeLevel, string[]> = {
     "l2-jalur-profesi",
   ],
   "5-6": [
+    "l1-sandi-cuaca",
     "l2-sandi-mobil-kata",
     "l2-ukur-panjang",
-    "l2-parkir-mobil",
     "l2-pola-nanas",
     "l2-pola-pir",
     "l2-rantai-angka",

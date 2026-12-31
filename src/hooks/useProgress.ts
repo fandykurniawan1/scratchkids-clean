@@ -342,6 +342,39 @@ function loadProgressFromStorage(): ProgressState {
       };
     }
 
+    // Preserve swapped missions ("l1-sandi-cuaca" <-> "l2-parkir-mobil") across Level 1 and Level 2 buckets
+    (["1-2", "3-4", "5-6"] as GradeLevel[]).forEach((g) => {
+      const rawZ1 = (parsed?.gradeProgress as Record<string, Record<string, unknown>> | undefined)?.[g];
+      const rawZ2 = (parsed?.z2GradeProgress as Record<string, Record<string, unknown>> | undefined)?.[g];
+      const validZ1 = new Set(GRADE_MISSION_IDS[g]);
+      const validZ2 = new Set(GRADE_Z2_MISSION_IDS[g]);
+
+      if (rawZ1 && Array.isArray(rawZ1.solvedIds)) {
+        for (const id of rawZ1.solvedIds) {
+          if (typeof id === "string" && validZ2.has(id) && !base.z2GradeProgress[g].solvedIds.includes(id)) {
+            base.z2GradeProgress[g].solvedIds.push(id);
+            const rawStars = rawZ1.nodeStars as Record<string, unknown> | undefined;
+            const st = rawStars?.[id];
+            if (typeof st === "number" && st >= 1 && st <= 3) {
+              base.z2GradeProgress[g].nodeStars[id] = st;
+            }
+          }
+        }
+      }
+      if (rawZ2 && Array.isArray(rawZ2.solvedIds)) {
+        for (const id of rawZ2.solvedIds) {
+          if (typeof id === "string" && validZ1.has(id) && !base.gradeProgress[g].solvedIds.includes(id)) {
+            base.gradeProgress[g].solvedIds.push(id);
+            const rawStars = rawZ2.nodeStars as Record<string, unknown> | undefined;
+            const st = rawStars?.[id];
+            if (typeof st === "number" && st >= 1 && st <= 3) {
+              base.gradeProgress[g].nodeStars[id] = st;
+            }
+          }
+        }
+      }
+    });
+
     if (typeof parsed?.retryCount === "number" && parsed.retryCount >= 0) {
       base.retryCount = parsed.retryCount;
     }

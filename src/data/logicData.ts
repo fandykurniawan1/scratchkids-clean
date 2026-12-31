@@ -1647,6 +1647,32 @@ export const QUESTIONS: LogicQuestion[] = [
       "Keren! Mencari gambar yang sama persis di dalam barisan seperti ini di Python ditulis dengan operator ==, misalnya if hewan == target:.",
   },
   {
+    id: "l2-parkir-mobil",
+    level: 1,
+    type: "car-parking",
+    categoryTag: "Parkir Mobil 1–20",
+    prompt: "Temukan angka yang tertutup 6 mobil di grid 1–20, lalu jawab 3 soal logikanya!",
+    contextBox:
+      "Ketuk setiap mobil untuk menebak angka parkirnya. Setelah semua terbuka, selesaikan 3 tantangan logika bonus!",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Keren! Tabel 1–20 ini bisa dibuat otomatis di Python hanya dengan 1 baris kode: for i in range(1, 21): print(i)!",
+  },
+  {
+    id: "l1-jalan-angka",
+    level: 1,
+    type: "number-road",
+    categoryTag: "Jalan Angka",
+    prompt: "Lengkapi urutan angka di jalan mobil, lalu pecahkan 6 tantangan logikanya!",
+    contextBox:
+      "Tahap 1: isi angka yang hilang agar mobil bisa melaju. Tahap 2: jawab 6 soal logika berdasarkan ke-5 jalur mobil.",
+    choices: [],
+    correctChoiceId: "all-solved",
+    explanation:
+      "Hebat! Kamu menuntaskan urutan angka (konsep Loop/range di Python) dan seluruh tantangan logika Jalan Angka!",
+  },
+  {
     id: "l1-dekomposisi",
     level: 1,
     type: "shape-decompose",
@@ -1867,9 +1893,10 @@ export const QUESTIONS: LogicQuestion[] = [
     explanation:
       "Hebat! Mengikuti langkah-langkah berurutan seperti panah arah ini adalah inti dari Algoritma di pemrograman Python!",
   },
+  // ================= LEVEL 2 =================
   {
     id: "l1-sandi-cuaca",
-    level: 1,
+    level: 2,
     type: "weather-cipher",
     categoryTag: "Sandi Cuaca",
     prompt:
@@ -1880,33 +1907,6 @@ export const QUESTIONS: LogicQuestion[] = [
     correctChoiceId: "all-solved",
     explanation:
       "Keren! Mengubah satu simbol menjadi simbol lain berdasarkan aturan kamus adalah konsep Encode & Decode dalam pemrograman!",
-  },
-  {
-    id: "l1-jalan-angka",
-    level: 1,
-    type: "number-road",
-    categoryTag: "Jalan Angka",
-    prompt: "Lengkapi urutan angka di jalan mobil, lalu pecahkan 6 tantangan logikanya!",
-    contextBox:
-      "Tahap 1: isi angka yang hilang agar mobil bisa melaju. Tahap 2: jawab 6 soal logika berdasarkan ke-5 jalur mobil.",
-    choices: [],
-    correctChoiceId: "all-solved",
-    explanation:
-      "Hebat! Kamu menuntaskan urutan angka (konsep Loop/range di Python) dan seluruh tantangan logika Jalan Angka!",
-  },
-  // ================= LEVEL 2 =================
-  {
-    id: "l2-parkir-mobil",
-    level: 2,
-    type: "car-parking",
-    categoryTag: "Parkir Mobil 1–20",
-    prompt: "Temukan angka yang tertutup 6 mobil di grid 1–20, lalu jawab 3 soal logikanya!",
-    contextBox:
-      "Ketuk setiap mobil untuk menebak angka parkirnya. Setelah semua terbuka, selesaikan 3 tantangan logika bonus!",
-    choices: [],
-    correctChoiceId: "all-solved",
-    explanation:
-      "Keren! Tabel 1–20 ini bisa dibuat otomatis di Python hanya dengan 1 baris kode: for i in range(1, 21): print(i)!",
   },
   {
     id: "l2-sandi-mobil-kata",
